@@ -8,21 +8,20 @@ export type RootStackParamList = {
     Tabs: undefined;
     CourseDetail: { slug: string };
     Learning: { slug: string; lessonId?: number };
-    ProductDetail: { slug: string };
-    Settings: undefined;
-    Reminders: undefined;
+    Roadmap: undefined;
+    FutureFile: undefined;
+    ParentView: undefined;
+    CoachQueue: undefined;
+    AssessmentRequest: undefined;
     Sessions: undefined;
-    Goals: undefined;
     Support: undefined;
-    AdminPanel: undefined;
-    Upsell: { source?: 'learning' | 'course_detail'; courseSlug?: string; courseTitle?: string } | undefined;
+    Settings: undefined;
 };
 
 export type TabsParamList = {
     Home: undefined;
-    Courses: undefined;
-    Chat: undefined;
-    Shop: undefined;
+    Roadmap: undefined;
+    FutureFile: undefined;
     Dashboard: undefined;
     ProfileTab: undefined;
 };

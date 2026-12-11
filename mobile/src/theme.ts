@@ -1,5 +1,5 @@
-// Design tokens shared across the mobile app — aligned with the web palette
-// (Forest Green #0B3B2B + Gold #D4AF37 + Warm Cream #FAFBF7) with Dark Mode support.
+// Design tokens shared across the mobile app — strictly aligned with Roshd Mansion identity
+// (Deep Forest Green #072118 / #0C261B + Golden Arch #C89A54 + Warm Ivory #FAF8F2).
 
 export interface ThemeColors {
     bg: string;
@@ -21,36 +21,36 @@ export interface ThemeColors {
 }
 
 export const lightColors: ThemeColors = {
-    bg: '#FAFBF7',
+    bg: '#FAF8F2',
     surface: '#FFFFFF',
-    surfaceAlt: '#F3F6F1',
-    primary: '#166534',
-    primaryDark: '#0B3B2B',
-    primarySoft: '#DCFCE7',
-    gold: '#D4AF37',
-    goldSoft: '#FEF9C3',
-    text: '#0F172A',
-    muted: '#64748B',
-    border: '#E2E8F0',
+    surfaceAlt: '#F0ECE1',
+    primary: '#0B2F22',
+    primaryDark: '#072118',
+    primarySoft: '#E6F0EC',
+    gold: '#C89A54',
+    goldSoft: '#FDF6EC',
+    text: '#072118',
+    muted: '#526B61',
+    border: '#D8CFC4',
     danger: '#DC2626',
     dangerSoft: '#FEE2E2',
-    success: '#16A34A',
+    success: '#15803D',
     successSoft: '#DCFCE7',
     white: '#FFFFFF',
 };
 
 export const darkColors: ThemeColors = {
-    bg: '#061811',
-    surface: '#0C261B',
-    surfaceAlt: '#123526',
-    primary: '#22C55E',
-    primaryDark: '#14532D',
-    primarySoft: '#133826',
-    gold: '#FACC15',
+    bg: '#072118',
+    surface: '#0B2F22',
+    surfaceAlt: '#0E3A2A',
+    primary: '#C89A54',
+    primaryDark: '#072118',
+    primarySoft: '#154835',
+    gold: '#D4AF37',
     goldSoft: '#3B2F0C',
-    text: '#F8FAFC',
-    muted: '#94A3B8',
-    border: '#1E3A2F',
+    text: '#FAF8F2',
+    muted: '#B0C4BC',
+    border: '#1E523F',
     danger: '#F87171',
     dangerSoft: '#3B1818',
     success: '#4ADE80',
@@ -58,8 +58,7 @@ export const darkColors: ThemeColors = {
     white: '#FFFFFF',
 };
 
-// Default static palette for backward compatibility
-export const colors: ThemeColors = lightColors;
+export const colors: ThemeColors = darkColors;
 
 export const spacing = {
     xs: 4,
@@ -87,7 +86,6 @@ export const typography = {
     tiny: { fontFamily: 'Vazirmatn', fontSize: 11, fontWeight: '500' as const, lineHeight: 20 },
 };
 
-// Format numbers using Persian digits for a native feel.
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
 export function faNum(value: number | string | null | undefined): string {
@@ -96,7 +94,7 @@ export function faNum(value: number | string | null | undefined): string {
     return num.replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
 }
 
-export function price(value: number | null | undefined): string {
-    if (!value || value <= 0) return 'رایگان';
+export function formatToman(value: number | null | undefined): string {
+    if (!value || value <= 0) return 'به‌زودی اعلام می‌شود';
     return `${faNum(value)} تومان`;
 }

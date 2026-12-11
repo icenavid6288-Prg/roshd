@@ -16,23 +16,19 @@ import type { RootStackParamList } from './src/navigation/types';
 
 import { LoginScreen } from './src/screens/LoginScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
-import { CoursesScreen } from './src/screens/CoursesScreen';
-import { ChatScreen } from './src/screens/ChatScreen';
-import { ShopScreen } from './src/screens/ShopScreen';
+import { RoadmapScreen } from './src/screens/RoadmapScreen';
+import { FutureFileScreen } from './src/screens/FutureFileScreen';
+import { ParentViewScreen } from './src/screens/ParentViewScreen';
+import { CoachQueueScreen } from './src/screens/CoachQueueScreen';
+import { AssessmentRequestScreen } from './src/screens/AssessmentRequestScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { CourseDetailScreen } from './src/screens/CourseDetailScreen';
 import { LearningScreen } from './src/screens/LearningScreen';
-import { ProductDetailScreen } from './src/screens/ProductDetailScreen';
-import { RemindersScreen } from './src/screens/RemindersScreen';
 import { SessionsScreen } from './src/screens/SessionsScreen';
-import { GoalsScreen } from './src/screens/GoalsScreen';
 import { SupportScreen } from './src/screens/SupportScreen';
-import { AdminPanelScreen } from './src/screens/AdminPanelScreen';
-import { UpsellScreen } from './src/screens/UpsellScreen';
 
-// Prepare the app for right-to-left Persian layout.
 I18nManager.allowRTL(true);
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -42,7 +38,8 @@ function MainTabs() {
     const { colors } = useTheme();
     const insets = useSafeAreaInsets();
     return (
-        <Tab.Navigator tabBar={(props) => <RoshdTabBar {...props} />}
+        <Tab.Navigator
+            tabBar={(props) => <RoshdTabBar {...props} />}
             screenOptions={{
                 headerShown: false,
                 tabBarActiveTintColor: colors.primary,
@@ -65,39 +62,29 @@ function MainTabs() {
                 name="Home"
                 component={HomeScreen}
                 options={{
-                    title: 'خانه',
+                    title: 'لابی',
                     tabBarIcon: ({ color, size, focused }) => (
                         <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
                     ),
                 }}
             />
             <Tab.Screen
-                name="Courses"
-                component={CoursesScreen}
+                name="Roadmap"
+                component={RoadmapScreen}
                 options={{
-                    title: 'دوره‌ها',
+                    title: '۱۲ در',
                     tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'school' : 'school-outline'} size={size} color={color} />
+                        <Ionicons name={focused ? 'map' : 'map-outline'} size={size} color={color} />
                     ),
                 }}
             />
             <Tab.Screen
-                name="Chat"
-                component={ChatScreen}
+                name="FutureFile"
+                component={FutureFileScreen}
                 options={{
-                    title: 'گفتگو',
+                    title: 'پرونده آینده',
                     tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'chatbubbles' : 'chatbubbles-outline'} size={size} color={color} />
-                    ),
-                }}
-            />
-            <Tab.Screen
-                name="Shop"
-                component={ShopScreen}
-                options={{
-                    title: 'فروشگاه',
-                    tabBarIcon: ({ color, size, focused }) => (
-                        <Ionicons name={focused ? 'cart' : 'cart-outline'} size={size} color={color} />
+                        <Ionicons name={focused ? 'folder-open' : 'folder-open-outline'} size={size} color={color} />
                     ),
                 }}
             />
@@ -111,7 +98,16 @@ function MainTabs() {
                     ),
                 }}
             />
-            <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{ title: 'پروفایل', tabBarIcon: ({ color, size, focused }) => <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} /> }} />
+            <Tab.Screen
+                name="ProfileTab"
+                component={ProfileScreen}
+                options={{
+                    title: 'پروفایل',
+                    tabBarIcon: ({ color, size, focused }) => (
+                        <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
+                    ),
+                }}
+            />
         </Tab.Navigator>
     );
 }
@@ -141,14 +137,14 @@ function RootNavigator() {
                         <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
                         <Stack.Screen name="CourseDetail" component={CourseDetailScreen} options={{ title: 'جزئیات دوره' }} />
                         <Stack.Screen name="Learning" component={LearningScreen} options={{ title: 'اتاق یادگیری' }} />
-                        <Stack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: 'معرفی محصول' }} />
-                        <Stack.Screen name="Reminders" component={RemindersScreen} options={{ title: 'یادآوری‌های هوشمند' }} />
-                        <Stack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'جلسات کوچینگ' }} />
-                        <Stack.Screen name="Goals" component={GoalsScreen} options={{ title: 'آزمون‌ها و گواهینامه‌ها' }} />
-                        <Stack.Screen name="Support" component={SupportScreen} options={{ title: 'تیکت و پشتیبانی' }} />
-                        <Stack.Screen name="AdminPanel" component={AdminPanelScreen} options={{ title: 'پنل مدیریت کل سایت (Admin)' }} />
-                        <Stack.Screen name="Upsell" component={UpsellScreen} options={{ title: 'عضویت ویژه VIP' }} />
-                        <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'تنظیمات اتصال' }} />
+                        <Stack.Screen name="Roadmap" component={RoadmapScreen} options={{ title: 'راهروی ۱۲ در' }} />
+                        <Stack.Screen name="FutureFile" component={FutureFileScreen} options={{ title: 'پروندهٔ آینده' }} />
+                        <Stack.Screen name="ParentView" component={ParentViewScreen} options={{ title: 'نمای والد و حامی' }} />
+                        <Stack.Screen name="CoachQueue" component={CoachQueueScreen} options={{ title: 'صف کوچ و ارزیابی' }} />
+                        <Stack.Screen name="AssessmentRequest" component={AssessmentRequestScreen} options={{ title: 'درخواست جلسهٔ ارزیابی' }} />
+                        <Stack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'جلسات' }} />
+                        <Stack.Screen name="Support" component={SupportScreen} options={{ title: 'پشتیبانی' }} />
+                        <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'تنظیمات' }} />
                     </>
                 ) : (
                     <>
@@ -166,7 +162,7 @@ export default function App() {
         VazirmatnBold: require('./assets/fonts/Vazirmatn-Bold.ttf'),
         VazirmatnBlack: require('./assets/fonts/Vazirmatn-Black.ttf'),
     });
-    if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#F7F8F4' }} />;
+    if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#072118' }} />;
     return (
         <SafeAreaProvider>
             <ThemeProvider>
@@ -183,7 +179,6 @@ export default function App() {
 const styles = StyleSheet.create({
     root: {
         flex: 1,
-        // Force right-to-left layout for the Persian interface.
         direction: 'rtl',
         width: '100%', maxWidth: 760, alignSelf: 'center', minHeight: 0,
         ...(Platform.OS === 'web' ? { height: '100dvh' as unknown as number, overflow: 'hidden' as const } : {}),
@@ -195,8 +190,8 @@ const styles = StyleSheet.create({
         paddingBottom: 10,
         borderTopWidth: StyleSheet.hairlineWidth,
         elevation: 12,
-        shadowColor: '#0b3b2b',
-        shadowOpacity: 0.08,
+        shadowColor: '#072118',
+        shadowOpacity: 0.12,
         shadowRadius: 14,
         shadowOffset: { width: 0, height: -5 },
     },
@@ -205,4 +200,3 @@ const styles = StyleSheet.create({
     tabIcon: { marginTop: 1 },
     tabLabel: { fontSize: 10, fontWeight: '700', marginTop: 2 },
 });
-
