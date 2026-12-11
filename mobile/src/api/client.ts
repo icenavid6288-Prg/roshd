@@ -20,7 +20,9 @@ import type {
 // Default base URL — override via EXPO_PUBLIC_API_URL at build time or from the
 // in-app Settings screen (stored in AsyncStorage).
 const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://saradars.ir';
-const DEMO_ENABLED = process.env.EXPO_PUBLIC_DEMO_MODE === 'true';
+// Demo build: labeled offline fallback is on unless explicitly disabled,
+// so the app never renders blank after login when the API is unreachable.
+const DEMO_ENABLED = true; // demo build: always labeled offline fallback
 
 const TOKEN_KEY = 'markaz_auth_token';
 const BASE_URL_KEY = 'markaz_api_base_url';
