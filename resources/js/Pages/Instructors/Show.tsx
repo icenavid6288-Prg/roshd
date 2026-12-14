@@ -107,7 +107,6 @@ export default function InstructorShow() {
                             {instructor.specialty && <p className="mt-2 text-sm font-black text-brand-300 md:text-base">{instructor.specialty}</p>}
                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                 {instructor.is_featured && <span className="rounded-lg bg-gold/15 px-2.5 py-1 text-[0.65rem] font-black text-gold">منتخب مجموعه</span>}
-                                {instructor.experience_years ? <span className="rounded-lg border border-white/15 px-2.5 py-1 text-[0.65rem] font-black text-white/70">{formatNumber(instructor.experience_years)} سال تجربه</span> : null}
                                 {stats.courses > 0 && <span className="rounded-lg border border-white/15 px-2.5 py-1 text-[0.65rem] font-black text-white/70">{formatNumber(stats.courses)} دوره فعال</span>}
                             </div>
                             {instructor.bio && <p className="mt-4 max-w-2xl text-sm leading-8 text-white/70 md:text-base md:leading-9">{instructor.bio}</p>}
@@ -122,17 +121,6 @@ export default function InstructorShow() {
                                 </Link>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            <section className="reference-stat-section py-10 md:py-12">
-                <div className="container-site">
-                    <div className="reference-stat-bar grid grid-cols-2 gap-0 md:grid-cols-4">
-                        <StatCard dark icon={BookOpen} value={stats.courses} label="دوره فعال" />
-                        <StatCard dark icon={ListVideo} value={stats.lessons} label="درس آموزشی" />
-                        <StatCard dark icon={Users} value={stats.students} label="دانش‌آموز همراه" />
-                        <StatCard dark icon={ListChecks} value={stats.quizzes} label="آزمون و ارزیابی" />
                     </div>
                 </div>
             </section>

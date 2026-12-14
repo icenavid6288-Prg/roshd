@@ -13,11 +13,10 @@ import {
     MessageSquare,
     Play,
     Send,
-    Sparkles,
     Star,
     Video,
-    BookOpen,
 } from 'lucide-react';
+import { AcademyBookIcon, TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import {
     CourseAssignment,
     CourseQuiz,
@@ -56,7 +55,6 @@ interface MyGrowthCoursesViewProps {
 export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
     enrolledCourses,
     onOpenCourseLearning,
-    isDark = false,
 }) => {
     const [forceSingleCourseDemo, setForceSingleCourseDemo] = useState<boolean>(false);
 
@@ -129,33 +127,24 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
         });
     };
 
-    // =========================================================================
-    // VIEW 0: EMPTY STATE (بدون دوره فعال)
-    // =========================================================================
+    // VIEW 0: EMPTY STATE
     if (viewMode === 'empty') {
         return (
-            <div
-                className={`rounded-3xl border p-8 text-center space-y-3 ${
-                    isDark ? 'bg-[#12231E] border-emerald-800/40 text-white' : 'bg-white border-stone-200'
-                }`}
-            >
-                <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
+            <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-8 text-center space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--site-primary-ink)] flex items-center justify-center mx-auto">
                     <Layers className="w-8 h-8" />
                 </div>
             </div>
         );
     }
 
-    // =========================================================================
-    // VIEW 1: MULTI-COURSE PURELY MINIMAL GRAPHIC ICON CARDS (ZERO TEXT / DESCRIPTIONS)
-    // =========================================================================
+    // VIEW 1: MULTI-COURSE GRID
     if (viewMode === 'multi_grid' || !currentCourse) {
         return (
             <div className="space-y-3.5" data-testid="growth-multi-course-grid">
-                {/* Pure Minimal Icon Bar */}
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
+                        <div className="w-10 h-10 rounded-2xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] flex items-center justify-center shadow-sm">
                             <LayoutGrid className="w-5 h-5" />
                         </div>
                     </div>
@@ -166,95 +155,82 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                             data-testid="toggle-single-course-mode"
                             onClick={handleToggleCourseCountMode}
                             title="نمای تک‌دوره تمام‌صفحه"
-                            className="w-10 h-10 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center justify-center transition cursor-pointer"
+                            className="w-10 h-10 rounded-2xl bg-[var(--site-card)] hover:border-[var(--site-accent)] text-[var(--site-accent-ink)] border border-[var(--site-border)] flex items-center justify-center transition cursor-pointer"
                         >
-                            <Maximize2 className="w-4 h-4 text-amber-700" />
+                            <Maximize2 className="w-4 h-4" />
                         </button>
                     )}
                 </div>
 
-                {/* 2-Column Purely Graphic Icon-Driven Grid (No Text / Descriptions in Cards) */}
                 <div className="grid grid-cols-2 gap-3">
-                    {activeCourses.map((c) => {
-                        return (
-                            <div
-                                key={c.id}
-                                data-testid={`growth-course-card-${c.slug}`}
-                                onClick={() => {
-                                    setSelectedCourseSlug(c.slug);
-                                    setActiveTab('assignments');
-                                }}
-                                className={`group rounded-3xl border overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                                    isDark
-                                        ? 'bg-[#12231E] border-emerald-800/40 hover:border-emerald-500'
-                                        : 'bg-white border-stone-200/90 hover:border-emerald-600 shadow-sm'
-                                }`}
-                            >
-                                {/* Cover Image with Icon Overlays */}
-                                <div className="relative h-44 w-full bg-stone-900 overflow-hidden flex items-center justify-center">
-                                    <img
-                                        src={c.poster || c.thumbnail}
-                                        alt={c.title}
-                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#071A12] via-[#071A12]/35 to-black/15" />
+                    {activeCourses.map((c) => (
+                        <div
+                            key={c.id}
+                            data-testid={`growth-course-card-${c.slug}`}
+                            onClick={() => {
+                                setSelectedCourseSlug(c.slug);
+                                setActiveTab('assignments');
+                            }}
+                            className="group rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-[var(--site-primary)] shadow-[var(--site-shadow-card)]"
+                        >
+                            <div className="relative h-44 w-full bg-[var(--site-bg)] overflow-hidden flex items-center justify-center">
+                                <img
+                                    src={c.poster || c.thumbnail}
+                                    alt={c.title}
+                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
 
-                                    {/* Top Floating Large Graphic Icon Badges */}
-                                    <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between">
-                                        <span
-                                            className={`w-9 h-9 rounded-2xl flex items-center justify-center shadow-md ${
-                                                c.isVip
-                                                    ? 'bg-amber-400 text-amber-950'
-                                                    : 'bg-black/50 backdrop-blur-md text-white border border-white/15'
-                                            }`}
-                                        >
-                                            {c.isVip ? (
-                                                <Crown className="w-5 h-5" />
-                                            ) : (
-                                                <Video className="w-5 h-5" />
-                                            )}
-                                        </span>
+                                <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between">
+                                    <span
+                                        className={`w-9 h-9 rounded-2xl flex items-center justify-center shadow-md ${
+                                            c.isVip
+                                                ? 'bg-[var(--site-accent)] text-[var(--site-primary-contrast)]'
+                                                : 'bg-black/55 backdrop-blur-md text-white border border-white/15'
+                                        }`}
+                                    >
+                                        {c.isVip ? (
+                                            <Crown className="w-5 h-5" />
+                                        ) : (
+                                            <Video className="w-5 h-5" />
+                                        )}
+                                    </span>
 
-                                        <span className="w-9 h-9 rounded-2xl bg-black/55 backdrop-blur-md border border-white/15 text-[#D6F39A] flex items-center justify-center shadow-md">
-                                            <Sparkles className="w-5 h-5" />
-                                        </span>
-                                    </div>
-
-                                    {/* Center Large Graphic Play Icon */}
-                                    <div className="relative w-12 h-12 rounded-full bg-[#D6F39A] text-[#0D2E22] flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
-                                        <Play className="w-6 h-6 fill-current ml-0.5" />
-                                    </div>
-                                </div>
-
-                                {/* Pure Graphic Icons Footer Bar (No Text / Descriptions) */}
-                                <div className="p-3 flex items-center justify-between gap-1.5">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center">
-                                            <Video className="w-4 h-4" />
-                                        </div>
-                                        <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center">
-                                            <FileText className="w-4 h-4" />
-                                        </div>
-                                        <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center">
-                                            <Award className="w-4 h-4" />
-                                        </div>
-                                    </div>
-
-                                    <span className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm shrink-0">
-                                        <ArrowRight className="w-4 h-4 rotate-180" />
+                                    <span className="w-9 h-9 rounded-2xl bg-black/55 backdrop-blur-md border border-white/15 text-[var(--site-primary)] flex items-center justify-center shadow-md">
+                                        <TalentCompassIcon className="w-5 h-5" />
                                     </span>
                                 </div>
+
+                                <div className="relative w-12 h-12 rounded-full bg-[var(--site-primary)] text-[var(--site-primary-contrast)] flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
+                                    <Play className="w-6 h-6 fill-current ml-0.5" />
+                                </div>
                             </div>
-                        );
-                    })}
+
+                            <div className="p-3 flex items-center justify-between gap-1.5">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-8 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--site-primary-ink)] flex items-center justify-center">
+                                        <Video className="w-4 h-4" />
+                                    </div>
+                                    <div className="w-8 h-8 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--site-primary-ink)] flex items-center justify-center">
+                                        <FileText className="w-4 h-4" />
+                                    </div>
+                                    <div className="w-8 h-8 rounded-xl bg-[var(--site-card)] border border-[var(--site-border)] text-[var(--site-accent-ink)] flex items-center justify-center">
+                                        <Award className="w-4 h-4" />
+                                    </div>
+                                </div>
+
+                                <span className="w-8 h-8 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] flex items-center justify-center shadow-sm shrink-0">
+                                    <ArrowRight className="w-4 h-4 rotate-180" />
+                                </span>
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </div>
         );
     }
 
-    // =========================================================================
-    // VIEW 2: FULL-SCREEN COURSE WITH ATTRACTIVE BACKGROUND IMAGE
-    // =========================================================================
+    // VIEW 2: FULL-SCREEN COURSE WITH PHOTOGRAPH BACKDROP
     const isSingleCourseDirectMode = viewMode === 'single_full_page';
     const circleRadius = 38;
     const circleCircumference = 2 * Math.PI * circleRadius;
@@ -264,24 +240,23 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
     return (
         <div
             data-testid="growth-single-fullpage-card"
-            className="relative min-h-[650px] rounded-3xl overflow-hidden shadow-2xl border border-emerald-800/40 flex flex-col justify-between text-white"
+            className="relative min-h-[650px] rounded-3xl overflow-hidden shadow-2xl border border-[var(--site-border)] flex flex-col justify-between text-white"
         >
-            {/* Full-Screen Attractive Course Background Image */}
             <img
                 src={currentCourse.poster || currentCourse.thumbnail}
                 alt={currentCourse.title}
                 className="absolute inset-0 w-full h-full object-cover scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-[#071A12]/80 to-[#05120D]/95 backdrop-blur-[2px]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black/90 backdrop-blur-[2px]" />
 
             {toastMessage && (
-                <div className="fixed top-4 inset-x-4 max-w-md mx-auto z-50 bg-[#123E30] text-white border border-[#D6F39A]/40 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <div className="fixed top-4 inset-x-4 max-w-md mx-auto z-50 bg-[var(--site-surface)] text-[var(--site-text)] border border-[var(--site-primary)] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold">
+                    <CheckCircle2 className="w-4 h-4 text-[var(--site-primary-ink)]" />
                     <span>{toastMessage}</span>
                 </div>
             )}
 
-            {/* 1. Floating Top Glass Bar */}
+            {/* 1. Floating Top Bar */}
             <div className="relative z-10 p-4 flex items-center justify-between gap-2">
                 {!isSingleCourseDirectMode ? (
                     <button
@@ -294,7 +269,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                         <ArrowRight className="w-5 h-5" />
                     </button>
                 ) : (
-                    <span className="px-3 py-1.5 rounded-2xl bg-amber-400 text-amber-950 text-xs font-black inline-flex items-center gap-1.5 shadow-lg">
+                    <span className="px-3 py-1.5 rounded-2xl bg-[var(--site-accent)] text-[var(--site-primary-contrast)] text-xs font-black inline-flex items-center gap-1.5 shadow-lg">
                         <Crown className="w-4 h-4" />
                         <span>VIP</span>
                     </span>
@@ -304,7 +279,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                     <button
                         type="button"
                         onClick={() => onOpenCourseLearning(currentCourse.slug)}
-                        className="px-3.5 py-2 rounded-2xl bg-[#D6F39A] hover:bg-[#c8eb82] text-[#0F3528] font-black text-xs inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer"
+                        className="px-3.5 py-2 rounded-2xl bg-[var(--site-primary)] hover:opacity-90 text-[var(--site-primary-contrast)] font-black text-xs inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer"
                     >
                         <Play className="w-4 h-4 fill-current" />
                         <span>اتاق یادگیری</span>
@@ -316,7 +291,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                             data-testid="toggle-multi-course-mode"
                             onClick={handleToggleCourseCountMode}
                             title={forceSingleCourseDemo ? 'نمای چند دوره (گرید)' : 'نمای تک‌دوره'}
-                            className="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 flex items-center justify-center text-[#D6F39A] transition cursor-pointer"
+                            className="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition cursor-pointer"
                         >
                             <LayoutGrid className="w-4 h-4" />
                         </button>
@@ -324,12 +299,11 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                 </div>
             </div>
 
-            {/* 2. Center Full-Screen Visual Showcase */}
+            {/* 2. Center Showcase */}
             <div className="relative z-10 px-4 py-2 flex flex-col items-center text-center space-y-3">
-                {/* Glowing Circular Progress Ring */}
                 <div
                     onClick={() => onOpenCourseLearning(currentCourse.slug)}
-                    className="relative w-24 h-24 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl cursor-pointer group"
+                    className="relative w-24 h-24 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl cursor-pointer group"
                 >
                     <svg className="w-22 h-22 -rotate-90" viewBox="0 0 92 92">
                         <circle
@@ -344,7 +318,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                             cx="46"
                             cy="46"
                             r={circleRadius}
-                            stroke="#D6F39A"
+                            stroke="var(--site-primary)"
                             strokeWidth="6.5"
                             strokeDasharray={circleCircumference}
                             strokeDashoffset={strokeDashoffset}
@@ -353,7 +327,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                         />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="font-black text-base text-[#D6F39A]">
+                        <span className="font-black text-base text-white">
                             {toFa(currentCourse.progress)}٪
                         </span>
                     </div>
@@ -363,35 +337,33 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                     {currentCourse.title}
                 </h2>
 
-                {/* 4 Pure Icon Glass KPI Tiles */}
                 <div className="grid grid-cols-4 gap-2 w-full">
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
-                        <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
+                    <div className="rounded-2xl bg-white/15 border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
+                        <Star className="w-5 h-5 text-[var(--site-accent)] fill-current" />
                         <span className="font-black text-xs text-white">{toFa(avgGrade)}</span>
                     </div>
 
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
-                        <Award className="w-5 h-5 text-[#D6F39A]" />
+                    <div className="rounded-2xl bg-white/15 border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
+                        <Award className="w-5 h-5 text-[var(--site-primary)]" />
                         <span className="font-black text-xs text-white">{toFa(avgQuizScore)}٪</span>
                     </div>
 
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
-                        <Video className="w-5 h-5 text-sky-300" />
+                    <div className="rounded-2xl bg-white/15 border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
+                        <Video className="w-5 h-5 text-white/90" />
                         <span className="font-black text-xs text-white">
                             {toFa(currentCourse.completedLessons)}/{toFa(currentCourse.totalLessons)}
                         </span>
                     </div>
 
-                    <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
-                        <Calendar className="w-5 h-5 text-pink-300" />
+                    <div className="rounded-2xl bg-white/15 border border-white/15 p-2.5 flex flex-col items-center justify-center gap-1">
+                        <Calendar className="w-5 h-5 text-[var(--site-accent)]" />
                         <span className="font-black text-xs text-white">{toFa(95)}٪</span>
                     </div>
                 </div>
             </div>
 
-            {/* 3. Bottom Glassmorphic Interactive Sheet for Assignments & Quizzes */}
-            <div className="relative z-10 m-3 p-3.5 rounded-3xl bg-black/55 backdrop-blur-xl border border-white/15 space-y-3">
-                {/* Icon-Only Segmented Navigation Bar */}
+            {/* 3. Bottom Sheet */}
+            <div className="relative z-10 m-3 p-3.5 rounded-3xl bg-[#072118]/92 border border-white/15 space-y-3">
                 <div className="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-white/10 border border-white/10">
                     <button
                         type="button"
@@ -399,7 +371,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                         onClick={() => setActiveTab('assignments')}
                         className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                             activeTab === 'assignments'
-                                ? 'bg-[#D6F39A] text-[#0D2E22] shadow-sm'
+                                ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] shadow-sm'
                                 : 'text-white/75 hover:text-white'
                         }`}
                     >
@@ -413,7 +385,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                         onClick={() => setActiveTab('quizzes')}
                         className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                             activeTab === 'quizzes'
-                                ? 'bg-[#D6F39A] text-[#0D2E22] shadow-sm'
+                                ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] shadow-sm'
                                 : 'text-white/75 hover:text-white'
                         }`}
                     >
@@ -427,7 +399,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                         onClick={() => setActiveTab('sessions')}
                         className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                             activeTab === 'sessions'
-                                ? 'bg-[#D6F39A] text-[#0D2E22] shadow-sm'
+                                ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] shadow-sm'
                                 : 'text-white/75 hover:text-white'
                         }`}
                     >
@@ -440,11 +412,11 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                         onClick={() => setActiveTab('notes')}
                         className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                             activeTab === 'notes'
-                                ? 'bg-[#D6F39A] text-[#0D2E22] shadow-sm'
+                                ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] shadow-sm'
                                 : 'text-white/75 hover:text-white'
                         }`}
                     >
-                        <BookOpen className="w-4 h-4" />
+                        <AcademyBookIcon className="w-4 h-4" />
                     </button>
                 </div>
 
@@ -469,7 +441,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                             <div
                                                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                                                     asg.status === 'reviewed'
-                                                        ? 'bg-[#D6F39A]/20 text-[#D6F39A]'
+                                                        ? 'bg-emerald-500/20 text-emerald-300'
                                                         : asg.status === 'submitted'
                                                           ? 'bg-amber-400/20 text-amber-300'
                                                           : 'bg-rose-400/20 text-rose-300'
@@ -491,7 +463,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
 
                                         <div className="shrink-0">
                                             {asg.status === 'reviewed' ? (
-                                                <div className="px-2.5 py-1 rounded-xl bg-[#D6F39A] text-[#0D2E22] font-black text-xs inline-flex items-center gap-1">
+                                                <div className="px-2.5 py-1 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] font-black text-xs inline-flex items-center gap-1">
                                                     <Star className="w-3 h-3 fill-current" />
                                                     <span>{toFa(asg.grade)}</span>
                                                 </div>
@@ -508,7 +480,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                                         );
                                                         setSubmissionInputText('');
                                                     }}
-                                                    className="w-8 h-8 rounded-xl bg-[#D6F39A] text-[#0D2E22] inline-flex items-center justify-center transition cursor-pointer"
+                                                    className="w-8 h-8 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] inline-flex items-center justify-center transition cursor-pointer"
                                                 >
                                                     <Send className="w-3.5 h-3.5" />
                                                 </button>
@@ -525,7 +497,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                             )}
                                             {asg.feedback && (
                                                 <div className="p-2 rounded-xl bg-white/10 flex items-start gap-2 text-[11px]">
-                                                    <MessageSquare className="w-3.5 h-3.5 text-[#D6F39A] shrink-0 mt-0.5" />
+                                                    <MessageSquare className="w-3.5 h-3.5 text-[var(--site-accent)] shrink-0 mt-0.5" />
                                                     <span className="text-white/90">{asg.feedback}</span>
                                                 </div>
                                             )}
@@ -545,7 +517,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleSendAssignment(asg.id)}
-                                                    className="flex-1 py-2 rounded-xl bg-[#D6F39A] text-[#0D2E22] font-black text-xs flex items-center justify-center gap-1 cursor-pointer"
+                                                    className="flex-1 py-2 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] font-black text-xs flex items-center justify-center gap-1 cursor-pointer"
                                                 >
                                                     <CheckCircle2 className="w-4 h-4" />
                                                     <span>ارسال</span>
@@ -571,7 +543,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                     <div
                                         className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                                             quiz.status === 'completed'
-                                                ? 'bg-[#D6F39A]/20 text-[#D6F39A]'
+                                                ? 'bg-emerald-500/20 text-emerald-300'
                                                 : 'bg-amber-400/20 text-amber-300'
                                         }`}
                                     >
@@ -584,7 +556,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
 
                                 <div className="shrink-0">
                                     {quiz.status === 'completed' ? (
-                                        <span className="px-2.5 py-1 rounded-xl bg-[#D6F39A] text-[#0D2E22] font-black text-xs inline-flex items-center gap-1">
+                                        <span className="px-2.5 py-1 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] font-black text-xs inline-flex items-center gap-1">
                                             <CheckCircle2 className="w-3.5 h-3.5" />
                                             <span>{toFa(quiz.score)}٪</span>
                                         </span>
@@ -592,7 +564,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                         <button
                                             type="button"
                                             onClick={() => handleTakeQuiz(quiz.id)}
-                                            className="w-8 h-8 rounded-xl bg-[#D6F39A] text-[#0D2E22] inline-flex items-center justify-center transition cursor-pointer"
+                                            className="w-8 h-8 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] inline-flex items-center justify-center transition cursor-pointer"
                                         >
                                             <Play className="w-3.5 h-3.5 fill-current" />
                                         </button>
@@ -607,10 +579,10 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                 {activeTab === 'sessions' && (
                     <div className="grid grid-cols-2 gap-2" data-testid="sessions-panel">
                         {[
-                            { id: 1, title: 'کارگاه ۱', date: '۱۸ اردیبهشت', attended: true },
-                            { id: 2, title: 'کارگاه ۲', date: '۲۵ اردیبهشت', attended: true },
-                            { id: 3, title: 'کارگاه ۳', date: '۱ خرداد', attended: false },
-                            { id: 4, title: 'دمودی VIP', date: '۸ خرداد', attended: false },
+                            { id: 1, title: 'کارگاه ۱', date: 'به‌زودی اعلام می‌شود', attended: true },
+                            { id: 2, title: 'کارگاه ۲', date: 'به‌زودی اعلام می‌شود', attended: true },
+                            { id: 3, title: 'کارگاه ۳', date: 'به‌زودی اعلام می‌شود', attended: false },
+                            { id: 4, title: 'دمودی VIP', date: 'به‌زودی اعلام می‌شود', attended: false },
                         ].map((s) => (
                             <div
                                 key={s.id}
@@ -619,7 +591,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                                 <div
                                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                                         s.attended
-                                            ? 'bg-[#D6F39A]/20 text-[#D6F39A]'
+                                            ? 'bg-emerald-500/20 text-emerald-300'
                                             : 'bg-amber-400/20 text-amber-300'
                                     }`}
                                 >
@@ -643,7 +615,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                     <div className="space-y-2" data-testid="notes-panel">
                         <div className="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
-                                <BookOpen className="w-4 h-4 text-[#D6F39A] shrink-0" />
+                                <AcademyBookIcon className="w-4 h-4 text-[var(--site-accent)] shrink-0" />
                                 <span className="text-xs font-bold text-white truncate">
                                     استعدادهای برتر: استراتژیست و ایده‌پرداز
                                 </span>
@@ -651,7 +623,7 @@ export const MyGrowthCoursesView: React.FC<MyGrowthCoursesViewProps> = ({
                             <button
                                 type="button"
                                 onClick={() => onOpenCourseLearning(currentCourse.slug)}
-                                className="w-8 h-8 rounded-xl bg-[#D6F39A] text-[#0D2E22] flex items-center justify-center shrink-0 cursor-pointer"
+                                className="w-8 h-8 rounded-xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] flex items-center justify-center shrink-0 cursor-pointer"
                             >
                                 <Play className="w-3.5 h-3.5 fill-current" />
                             </button>

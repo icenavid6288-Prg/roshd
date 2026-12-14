@@ -1,196 +1,378 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, BookOpen, Filter, GraduationCap, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { CourseCard, type CourseCardData } from '@/Components/CourseCard';
-import { Pagination, type PaginationMeta } from '@/Components/ui/Pagination';
-import { PageHeader } from '@/Components/ui/PageHeader';
-import { formatNumber } from '@/lib/format';
+import { Head, Link, usePage } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    BookOpenCheck,
+    Briefcase,
+    CalendarCheck2,
+    CheckCircle2,
+    Compass,
+    DoorOpen,
+    HelpCircle,
+    Info,
+    ShieldAlert,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { PublicNextRoomBar } from '@/Components/Mansion/PublicRoomFrame';
+import {
+    useVisitorRole,
+    WorkshopAtmosphereHeader,
+} from '@/Components/Mansion/RoomAtmospheres';
 import PublicLayout from '@/Layouts/PublicLayout';
+import { PROGRAM_AGE_RANGE } from '@/lib/curriculum';
+import { formatNumber } from '@/lib/format';
+import {
+    CORE_DISTINCTION_TITLE,
+    MAIN_COURSE_HREF,
+    PARENT_PROBLEM_STATEMENT,
+    PROMISE_BOUNDARY_STATEMENT,
+    WORKSHOP_TANGIBLE_OUTPUTS,
+} from '@/lib/mansionPhase2Content';
+import {
+    ASSESSMENT_SESSION_CTA,
+    MAIN_COURSE_TITLE,
+} from '@/lib/mansionRooms';
+
+import { buildPublicExecutiveProjection } from '@/lib/executiveSpecs';
 import type { PageProps } from '@/types';
 
-interface CategoryData {
-    id: number;
-    name: string;
-    slug: string;
-}
-
-interface PaginatedCourses extends PaginationMeta {
-    data: CourseCardData[];
-}
-
-const levels = [
-    { key: '', label: 'همه سطوح' },
-    { key: 'beginner', label: 'مقدماتی' },
-    { key: 'intermediate', label: 'متوسط' },
-    { key: 'advanced', label: 'پیشرفته' },
-];
-
-const sortOptions = [
-    { value: 'latest', label: 'جدیدترین دوره‌ها' },
-    { value: 'popular', label: 'محبوب‌ترین دوره‌ها' },
-    { value: 'price_asc', label: 'ارزان‌ترین' },
-    { value: 'price_desc', label: 'گران‌ترین' },
-    { value: 'title', label: 'الفبایی' },
-];
-
-import { useDynamicAppStore } from '@/lib/dynamicAppStore';
-
 export default function CoursesIndex() {
-    const { courses: fallbackCourses, categories, filters } = usePage<
-        PageProps & {
-            courses: PaginatedCourses;
-            categories: CategoryData[];
-            filters: { q: string; level: string; category: string; sort: string; in_person: boolean };
-        }
-    >().props;
+    const { public_executive_specs } = usePage<PageProps>().props;
+    const projection = public_executive_specs || buildPublicExecutiveProjection(null);
+    const [visitorRole, setVisitorRole] = useVisitorRole();
+    const isTeen = visitorRole === 'teen';
 
-    const { appState } = useDynamicAppStore();
-    const [q, setQ] = useState(filters.q ?? '');
-    const [selectedCategory, setSelectedCategory] = useState(filters.category ?? '');
-    const [selectedLevel, setSelectedLevel] = useState(filters.level ?? '');
-    const [selectedSort, setSelectedSort] = useState(filters.sort || 'latest');
-    const [onlyInPerson, setOnlyInPerson] = useState<boolean>(Boolean(filters.in_person));
+    const workbenchOverviewSection = (
+        <section
+            aria-label={`معرفی دورهٔ اصلی ${MAIN_COURSE_TITLE}`}
+            data-testid="workshop-flagship-workbench"
+            className="grid gap-6 rounded-3xl border-2 p-6 md:p-8 lg:grid-cols-12"
+            style={{
+                backgroundColor: '#FFFFFF',
+                borderColor: '#C89A54',
+            }}
+        >
+            <div className="space-y-4 lg:col-span-7">
+                <div className="text-xs font-black" style={{ color: '#C9652B' }}>
+                    میز طراحی تنها دورهٔ اصلی عمارت · ردهٔ سنی {PROGRAM_AGE_RANGE}
+                </div>
+                <h2 className="text-2xl font-black leading-snug md:text-3xl" style={{ color: '#0B2F22' }}>
+                    دورهٔ «{MAIN_COURSE_TITLE}» — {CORE_DISTINCTION_TITLE}
+                </h2>
+                <p className="text-sm font-bold leading-7" style={{ color: '#0B2F22' }}>
+                    «{PARENT_PROBLEM_STATEMENT}»
+                </p>
+                <p className="text-sm leading-8" style={{ color: '#274639' }}>
+                    اینجا فهرست دوره‌های جداجدا نیست؛ همهٔ تمرین‌ها روی یک میز کار پیوسته کنار هم چیده شده‌اند تا نوجوان از شناخت خود تا ساخت پروژهٔ آزمایشی و تکمیل <strong>Future Portfolio</strong> کارنامهٔ عملی خودش را بسازد.
+                </p>
 
-    useEffect(() => {
-        setQ(filters.q ?? '');
-    }, [filters.q]);
+                <div className="flex flex-wrap gap-3 pt-1">
+                    <Link
+                        href={MAIN_COURSE_HREF}
+                        data-testid="workshop-to-flagship-course-cta"
+                        className="inline-flex min-h-[46px] items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black transition hover:opacity-92"
+                        style={{ backgroundColor: '#0B2F22', color: '#FAF8F2' }}
+                    >
+                        <BookOpenCheck className="size-4 text-[#F5CE85]" aria-hidden />
+                        <span>پروندهٔ کامل دورهٔ «{MAIN_COURSE_TITLE}»</span>
+                        <ArrowLeft className="size-4" aria-hidden />
+                    </Link>
+                    <Link
+                        href="/curriculum-roadmap"
+                        className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border-2 px-5 py-2.5 text-xs font-black transition hover:bg-[#0B2F22] hover:text-[#FAF8F2]"
+                        style={{
+                            backgroundColor: '#FAF8F2',
+                            borderColor: '#0B2F22',
+                            color: '#0B2F22',
+                        }}
+                    >
+                        <DoorOpen className="size-4 shrink-0" aria-hidden />
+                        <span>قدم‌زدن در راهروی ۱۲ در</span>
+                    </Link>
+                </div>
+            </div>
 
-    const publishedCourses = (appState.courses.length > 0 ? appState.courses : fallbackCourses.data).filter(
-        (c: any) => c.is_published !== false
+            {/* Studio Blueprint Note — Clean Reference to Course Page without Repeating TBD Lists */}
+            <aside
+                className="flex flex-col justify-between gap-4 rounded-2xl border p-5 lg:col-span-5"
+                style={{
+                    backgroundColor: '#F5F0E3',
+                    borderColor: 'rgba(11, 47, 34, 0.2)',
+                    color: '#0B2F22',
+                }}
+            >
+                <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-black" style={{ color: '#C9652B' }}>
+                        <ShieldAlert className="size-4 shrink-0" aria-hidden />
+                        <span>اصل کار در کارگاه ساختن</span>
+                    </div>
+                    <p className="text-xs font-bold leading-7 sm:text-sm" style={{ color: '#0B2F22' }}>
+                        {PROMISE_BOUNDARY_STATEMENT}
+                    </p>
+                    <p className="text-xs leading-6" style={{ color: '#274639' }}>
+                        در این کارگاه هیچ وعدهٔ میان‌بری داده نمی‌شود؛ معیار پیشرفت، تمرین واقعی و دست‌ساخته‌هایی‌ست که نوجوان مرحله‌به‌مرحله تولید می‌کند.
+                    </p>
+                </div>
+
+                <div className="space-y-2.5 border-t pt-4" style={{ borderColor: 'rgba(11, 47, 34, 0.16)' }}>
+                    <Link
+                        href={`${MAIN_COURSE_HREF}#execution-status`}
+                        className="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-black transition hover:border-[#C9652B]"
+                        style={{
+                            backgroundColor: '#FFFFFF',
+                            borderColor: 'rgba(11, 47, 34, 0.18)',
+                            color: '#0B2F22',
+                        }}
+                    >
+                        <span className="inline-flex items-center gap-1.5">
+                            <Info className="size-3.5 text-[#C9652B]" aria-hidden />
+                            <span>
+                                وضعیت جزئیات اجرایی دوره (
+                                {projection.hasAnyFinalizedCourseSpec
+                                    ? `${formatNumber(projection.finalizedCourseLabels.length)} مورد اعلام‌شده`
+                                    : 'به‌زودی اعلام می‌شود'}
+                                )
+                            </span>
+                        </span>
+                        <ArrowLeft className="size-3.5 text-[#C9652B]" aria-hidden />
+                    </Link>
+                    <Link
+                        href={`${MAIN_COURSE_HREF}#faq`}
+                        className="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-black transition hover:border-[#C9652B]"
+                        style={{
+                            backgroundColor: '#FFFFFF',
+                            borderColor: 'rgba(11, 47, 34, 0.18)',
+                            color: '#0B2F22',
+                        }}
+                    >
+                        <span className="inline-flex items-center gap-1.5">
+                            <HelpCircle className="size-3.5 text-[#C9652B]" aria-hidden />
+                            <span>مطالعهٔ ۷ پرسش پرتکرار خانواده‌ها</span>
+                        </span>
+                        <ArrowLeft className="size-3.5 text-[#C9652B]" aria-hidden />
+                    </Link>
+                </div>
+            </aside>
+        </section>
     );
 
-    const filteredCourses = publishedCourses
-        .filter((c: any) => {
-            const query = q.trim().toLowerCase();
-            if (
-                query &&
-                !c.title.toLowerCase().includes(query) &&
-                !(c.summary || '').toLowerCase().includes(query) &&
-                !(c.instructor?.name || '').toLowerCase().includes(query)
-            ) {
-                return false;
-            }
-            if (onlyInPerson && !c.is_in_person && !c.is_vip) {
-                return false;
-            }
-            return true;
-        })
-        .sort((a: any, b: any) => {
-            if (selectedSort === 'price_asc') return (a.discount_price ?? a.price) - (b.discount_price ?? b.price);
-            if (selectedSort === 'price_desc') return (b.discount_price ?? b.price) - (a.discount_price ?? a.price);
-            if (selectedSort === 'popular') return (b.students_count ?? 0) - (a.students_count ?? 0);
-            if (selectedSort === 'title') return a.title.localeCompare(b.title, 'fa');
-            return 0;
-        });
+    const pinnedOutputsWallSection = (
+        <section
+            aria-label="دیوار ۹ دست‌ساختهٔ واقعی کارگاه"
+            data-testid="workshop-outputs-grid"
+            className="rounded-3xl border p-5 sm:p-7 md:p-8"
+            style={{
+                backgroundColor: '#F5F0E3',
+                backgroundImage:
+                    'radial-gradient(rgba(11, 47, 34, 0.09) 1px, transparent 1px)',
+                backgroundSize: '18px 18px',
+                borderColor: 'rgba(11, 47, 34, 0.2)',
+            }}
+        >
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="max-w-3xl space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs font-black" style={{ color: '#C9652B' }}>
+                        <Briefcase className="size-4 shrink-0" aria-hidden />
+                        <span>دیوار دست‌ساخته‌ها · {MAIN_COURSE_TITLE}</span>
+                    </div>
+                    <h2 className="text-xl font-black md:text-2xl" style={{ color: '#0B2F22' }}>
+                        {isTeen
+                            ? '۹ دست‌ساخته‌ای که روی میز کارگاه می‌سازی'
+                            : '۹ دست‌ساختهٔ واقعی که نوجوان در کارگاه تولید می‌کند'}
+                    </h2>
+                    <p className="text-xs leading-7 sm:text-sm" style={{ color: '#274639' }}>
+                        {isTeen
+                            ? 'به‌جای حفظ‌کردن جزوه، روی هر برگه یک کار واقعی جلو می‌بری و در پایان همه را در کیف نمونه‌کار آینده می‌گذاری.'
+                            : 'هر برگه به یک یا چند در از راهروی ۱۲ در وصل است و در پایان مجموعهٔ آن‌ها پروندهٔ عملی آیندهٔ نوجوان (Future Portfolio) را می‌سازد.'}
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    {isTeen && (
+                        <Link
+                            href="/discover"
+                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-black transition hover:opacity-92"
+                            style={{ backgroundColor: '#C9652B', color: '#FAF8F2' }}
+                        >
+                            <Compass className="size-3.5" aria-hidden />
+                            <span>نقطهٔ شروع تو کجاست؟</span>
+                        </Link>
+                    )}
+                    <Link
+                        href="/curriculum-roadmap?view=list"
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-black transition hover:bg-[#0B2F22] hover:text-[#FAF8F2]"
+                        style={{
+                            backgroundColor: '#FFFFFF',
+                            borderColor: '#0B2F22',
+                            color: '#0B2F22',
+                        }}
+                    >
+                        <span>مشاهدهٔ کل ۱۲ در</span>
+                        <ArrowLeft className="size-3.5" aria-hidden />
+                    </Link>
+                </div>
+            </div>
 
-    const applyFilters = (next: Partial<typeof filters> = {}) => {
-        if (next.q !== undefined) setQ(next.q);
-        if (next.category !== undefined) setSelectedCategory(next.category);
-        if (next.level !== undefined) setSelectedLevel(next.level);
-        if (next.sort !== undefined) setSelectedSort(next.sort);
-        if (next.in_person !== undefined) setOnlyInPerson(Boolean(next.in_person));
-    };
+            {/* Pinned Architectural Drafting Sheets */}
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {WORKSHOP_TANGIBLE_OUTPUTS.map((output) => {
+                    const doorsText =
+                        output.doorNumbers.length === 1
+                            ? `در ${formatNumber(output.doorNumbers[0])}`
+                            : `درهای ${output.doorNumbers.map((n) => formatNumber(n)).join(' و ')}`;
+                    return (
+                        <article
+                            key={output.id}
+                            data-testid={`workshop-output-${output.id}`}
+                            className="relative flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-colors hover:border-[#C9652B]"
+                            style={{
+                                backgroundColor: '#FFFFFF',
+                                borderColor: 'rgba(11, 47, 34, 0.2)',
+                            }}
+                        >
+                            {/* Drafting Sheet Top Pin Bar */}
+                            <div
+                                className="mb-3 flex items-center justify-between gap-2 border-b pb-2.5 text-xs font-black"
+                                style={{ borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                            >
+                                <span className="inline-flex items-center gap-1.5" style={{ color: '#C9652B' }}>
+                                    <span
+                                        className="inline-block size-2 rounded-full"
+                                        style={{ backgroundColor: '#C9652B' }}
+                                        aria-hidden
+                                    />
+                                    <span>برگهٔ {formatNumber(output.order)} از ۹</span>
+                                </span>
+                                <span
+                                    className="rounded-md px-2 py-0.5 text-[11px] font-bold"
+                                    style={{
+                                        backgroundColor: '#FAF8F2',
+                                        color: '#0B2F22',
+                                        border: '1px solid rgba(11, 47, 34, 0.16)',
+                                    }}
+                                >
+                                    {doorsText}
+                                </span>
+                            </div>
 
-    const submitSearch = (event: FormEvent) => {
-        event.preventDefault();
-        applyFilters({ q });
-    };
+                            <div className="flex-1">
+                                <h3
+                                    className="text-base font-black leading-snug sm:text-lg"
+                                    style={{ color: '#0B2F22' }}
+                                >
+                                    {output.title}
+                                </h3>
 
-    const hasFilters = Boolean(q || selectedLevel || selectedCategory || selectedSort !== 'latest' || onlyInPerson);
+                                <p className="mt-2 text-xs leading-6 sm:text-sm" style={{ color: '#274639' }}>
+                                    {output.whatTeenBuilds}
+                                </p>
+
+                                <div
+                                    className="mt-3.5 flex items-start gap-2 rounded-xl border-r-2 p-3 text-xs leading-6"
+                                    style={{
+                                        backgroundColor: '#FAF8F2',
+                                        borderColor: '#C89A54',
+                                        color: '#2E4E40',
+                                    }}
+                                >
+                                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#C9652B]" aria-hidden />
+                                    <span>{output.whyItMatters}</span>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 border-t pt-3" style={{ borderColor: 'rgba(11, 47, 34, 0.12)' }}>
+                                <Link
+                                    href={output.stageHref}
+                                    className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-black hover:underline"
+                                    style={{ color: '#0B2F22' }}
+                                >
+                                    <DoorOpen className="size-3.5 text-[#C9652B]" aria-hidden />
+                                    <span>دیدن این دست‌ساخته در راهروی ۱۲ در</span>
+                                    <ArrowLeft className="size-3.5 text-[#C9652B]" aria-hidden />
+                                </Link>
+                            </div>
+                        </article>
+                    );
+                })}
+            </div>
+        </section>
+    );
 
     return (
-        <div>
-            <PageHeader
-                eyebrow="آکادمی مسیر رشد"
-                title="دوره‌هایی برای ساختن مهارت‌های آینده"
-                subtitle="یادگیری از جایی شروع می‌شود که مسیر مناسب خودت را پیدا کنی. دوره‌های کاربردی مرکز رشد برای نوجوانان، والدین و مدرسین طراحی شده‌اند."
-                actions={
-                    <Link href="/coaching" className="inline-flex items-center gap-2 rounded-2xl border border-white/30 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
-                        <GraduationCap className="size-4" aria-hidden />
-                        مشاوره برای انتخاب مسیر
+        <div
+            className="min-h-screen transition-colors"
+            style={{ backgroundColor: '#FAF8F2', color: '#0B2F22' }}
+            data-testid="public-workshop-page"
+        >
+            <Head title={`کارگاه ساختن · دست‌ساخته‌های دورهٔ ${MAIN_COURSE_TITLE} | عمارت رشد`} />
+
+            <WorkshopAtmosphereHeader
+                eyebrow="بال شرقی عمارت · کارگاه ساختن"
+                title="میز کار و دیوار دست‌ساخته‌ها"
+                subtitle={
+                    isTeen
+                        ? `اینجا کارگاه تو در دورهٔ «${MAIN_COURSE_TITLE}» است؛ هر برگه روی این دیوار یک دست‌ساختهٔ واقعی است که قدم‌به‌قدم می‌سازی و به پروندهٔ آینده‌ات اضافه می‌کنی.`
+                        : `به‌جای فهرست کلاس‌های پراکنده، اینجا ۹ دست‌ساختهٔ واقعی دورهٔ «${MAIN_COURSE_TITLE}» (${PROGRAM_AGE_RANGE}) را می‌بینید که نوجوان روی میز کار می‌سازد.`
+                }
+                role={visitorRole}
+                onRoleChange={setVisitorRole}
+                action={
+                    <Link
+                        href={MAIN_COURSE_HREF}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-black transition hover:opacity-92"
+                        style={{ backgroundColor: '#0B2F22', color: '#FAF8F2' }}
+                    >
+                        <BookOpenCheck className="size-3.5 text-[#F5CE85]" aria-hidden />
+                        <span>صفحهٔ کامل دوره</span>
                     </Link>
                 }
             />
 
-            <section className="relative overflow-hidden bg-white py-10 md:py-14">
-                <div className="ambient ambient-green ambient-a" aria-hidden />
-                <div className="ambient ambient-teal ambient-b" aria-hidden />
-                <div className="container-site relative">
-                    <div className="courses-catalog-intro">
-                        <div className="flex items-center gap-3">
-                            <span className="courses-catalog-icon"><Sparkles className="size-5" aria-hidden /></span>
-                            <div>
-                                <p className="text-xs font-black text-brand-700">مسیر خودت را انتخاب کن</p>
-                                <h2 className="mt-1 text-xl font-black text-navy md:text-2xl">یادگیری با هدف، نه فقط تماشای درس</h2>
-                            </div>
+            <div className="container-site space-y-8 py-8 md:py-10">
+                {/* Real Role-Based Section Priority: Teen sees the 9-Artifact Wall FIRST; Parent sees the Flagship Course Desk FIRST */}
+                {isTeen ? (
+                    <>
+                        {pinnedOutputsWallSection}
+                        {workbenchOverviewSection}
+                    </>
+                ) : (
+                    <>
+                        {workbenchOverviewSection}
+                        {pinnedOutputsWallSection}
+                    </>
+                )}
+
+                {/* Room-Specific Closing Workbench Invitation */}
+                <section
+                    aria-label="گفت‌وگو دربارهٔ دست‌ساخته‌های کارگاه"
+                    className="flex flex-col justify-between gap-4 rounded-3xl border p-6 sm:flex-row sm:items-center md:p-7"
+                    style={{
+                        backgroundColor: '#FFFFFF',
+                        borderColor: 'rgba(11, 47, 34, 0.18)',
+                    }}
+                >
+                    <div className="max-w-2xl space-y-1">
+                        <div className="text-xs font-black" style={{ color: '#C9652B' }}>
+                            از دیوار کارگاه تا نقطهٔ شروع اختصاصی
                         </div>
-                        <div className="flex items-center gap-5 text-xs font-bold text-navy/50">
-                            <span className="flex items-center gap-1.5"><BookOpen className="size-4 text-brand-600" /> {formatNumber(filteredCourses.length)} دوره</span>
-                            <span className="hidden sm:inline">آموزش مرحله‌به‌مرحله و کاربردی</span>
-                        </div>
+                        <p className="text-xs leading-7 sm:text-sm" style={{ color: '#274639' }}>
+                            می‌خواهید بدانید فرزندتان یا خودتان با کدام دست‌ساخته‌ها بهتر ارتباط می‌گیرید؟ در گفت‌وگوی ارزیابی، وضعیت فعلی و نقطهٔ ورود متناسب بررسی می‌شود.
+                        </p>
                     </div>
+                    <Link
+                        href={ASSESSMENT_SESSION_CTA.href}
+                        className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-black transition hover:opacity-92"
+                        style={{ backgroundColor: '#C9652B', color: '#FAF8F2' }}
+                    >
+                        <CalendarCheck2 className="size-4 shrink-0" aria-hidden />
+                        <span>{ASSESSMENT_SESSION_CTA.label}</span>
+                    </Link>
+                </section>
+            </div>
 
-                    <div className="liquid-card relative mt-7 p-4 md:p-5">
-                        <span className="liquid-blob blob-a" aria-hidden />
-                        <div className="relative flex flex-col gap-4">
-                            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-                                <form onSubmit={submitSearch} className="relative flex-1">
-                                    <Search className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-navy/40" aria-hidden />
-                                    <input
-                                        type="search"
-                                        value={q}
-                                        onChange={(event) => setQ(event.target.value)}
-                                        placeholder="جستجو در عنوان، توضیحات یا مدرس..."
-                                        className="w-full rounded-xl border border-navy/10 bg-white/85 py-3 pl-4 pr-11 text-sm text-navy outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
-                                    />
-                                </form>
-                                <label className="flex min-w-56 items-center gap-2 rounded-xl border border-navy/10 bg-white/75 px-3 text-sm text-navy/60">
-                                    <SlidersHorizontal className="size-4 shrink-0 text-brand-600" aria-hidden />
-                                    <span className="sr-only">مرتب‌سازی دوره‌ها</span>
-                                    <select value={selectedSort} onChange={(event) => applyFilters({ sort: event.target.value })} className="w-full bg-transparent py-3 text-sm font-bold text-navy outline-none" aria-label="مرتب‌سازی دوره‌ها">
-                                        {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                    </select>
-                                </label>
-                            </div>
-
-                            <div className="flex flex-col gap-3 border-t border-navy/5 pt-3 lg:flex-row lg:items-center">
-                                <div className="flex items-center gap-2 text-xs font-black text-navy/45"><Filter className="size-4 text-brand-600" aria-hidden /> دسته‌بندی:</div>
-                                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
-                                    <button type="button" onClick={() => applyFilters({ category: '' })} className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition-all ${!selectedCategory ? 'bg-deep-green text-white shadow-soft' : 'border border-navy/10 bg-white/70 text-navy/60 hover:border-brand-300 hover:text-brand-700'}`}>همه دسته‌ها</button>
-                                    {categories.map((category) => <button key={category.id} type="button" onClick={() => applyFilters({ category: category.slug })} className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition-all ${selectedCategory === category.slug ? 'bg-deep-green text-white shadow-soft' : 'border border-navy/10 bg-white/70 text-navy/60 hover:border-brand-300 hover:text-brand-700'}`}>{category.name}</button>)}
-                                </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2 border-t border-navy/5 pt-3">
-                                <span className="ml-1 text-xs font-black text-navy/45">سطح:</span>
-                                {levels.map((level) => <button key={level.key} type="button" onClick={() => applyFilters({ level: level.key })} className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${selectedLevel === level.key ? 'bg-brand-100 text-brand-800' : 'text-navy/50 hover:bg-brand-50 hover:text-brand-700'}`}>{level.label}</button>)}
-                                <span className="mr-3 ml-1 text-xs font-black text-navy/45">نوع برگزاری:</span>
-                                <button type="button" onClick={() => applyFilters({ in_person: false })} className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${!onlyInPerson ? 'bg-brand-100 text-brand-800' : 'text-navy/50 hover:bg-brand-50 hover:text-brand-700'}`}>همه / آنلاین</button>
-                                <button type="button" onClick={() => applyFilters({ in_person: true })} className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${onlyInPerson ? 'bg-emerald-100 text-emerald-800' : 'text-navy/50 hover:bg-emerald-50 hover:text-emerald-700'}`}><MapPin className="size-3" /> حضوری و VIP</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between gap-4 text-xs font-bold text-navy/45">
-                        <span>{formatNumber(filteredCourses.length)} دوره یافت شد</span>
-                        {hasFilters && <button type="button" onClick={() => { setQ(''); setSelectedCategory(''); setSelectedLevel(''); setSelectedSort('latest'); setOnlyInPerson(false); }} className="inline-flex items-center gap-1 text-brand-700 hover:text-brand-800">حذف فیلترها <ArrowLeft className="size-3.5" /></button>}
-                    </div>
-
-                    {filteredCourses.length > 0 ? (
-                        <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                            {filteredCourses.map((course: any) => <CourseCard key={course.id} course={course} />)}
-                        </div>
-                    ) : (
-                        <div className="liquid-card mt-5 flex flex-col items-center gap-3 p-12 text-center">
-                            <span className="glass-tile glass-tile-lg"><Search className="size-6" aria-hidden /></span>
-                            <p className="text-sm font-bold text-navy/60">دوره‌ای با این مشخصات پیدا نشد.</p>
-                            <button type="button" onClick={() => { setQ(''); setSelectedCategory(''); setSelectedLevel(''); setSelectedSort('latest'); setOnlyInPerson(false); }} className="text-sm font-bold text-brand-700 hover:text-brand-800">نمایش همه دوره‌ها ←</button>
-                        </div>
-                    )}
-
-                    <Pagination meta={fallbackCourses} path="/courses" filters={{ q: filters.q, level: filters.level, category: filters.category, sort: filters.sort === 'latest' ? undefined : filters.sort, in_person: filters.in_person ? '1' : undefined }} />
-                </div>
-            </section>
+            <PublicNextRoomBar
+                currentPath="/courses"
+                variant="light"
+                roomNote="از میز کارگاه به ایوان روشن بروید تا مرز حمایت خانواده و جایگاه کوچ را در عمل ببینید."
+            />
         </div>
     );
 }

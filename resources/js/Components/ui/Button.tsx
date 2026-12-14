@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'gold' | 'outline' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
@@ -11,19 +11,44 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     children: ReactNode;
 }
 
-const variants: Record<Variant, string> = {
-    primary:
-        'bg-gradient-to-l from-brand-600 to-brand-500 text-white shadow-glow hover:from-brand-700 hover:to-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600',
-    secondary: 'bg-deep-green text-white hover:bg-brand-900 shadow-soft',
-    ghost: 'text-brand-700 hover:bg-brand-50',
-    gold: 'bg-gradient-to-l from-[#d9b94e] to-gold text-white hover:opacity-90 shadow-soft',
-    outline:
-        'border border-brand-200 text-brand-700 bg-white hover:border-brand-400 hover:bg-brand-50',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
+const variantClasses: Record<Variant, string> = {
+    primary: 'hover:opacity-92 focus-visible:outline-2 focus-visible:outline-offset-2',
+    secondary: 'border hover:opacity-92',
+    ghost: 'hover:bg-black/5 dark:hover:bg-white/5',
+    gold: 'hover:opacity-92',
+    outline: 'border hover:bg-black/[0.03] dark:hover:bg-white/[0.04]',
+    danger: 'bg-rose-700 text-white hover:bg-rose-800',
+};
+
+const variantStyles: Record<Variant, CSSProperties> = {
+    primary: {
+        backgroundColor: 'var(--site-primary)',
+        color: 'var(--site-primary-contrast)',
+        outlineColor: 'var(--site-primary)',
+    },
+    secondary: {
+        backgroundColor: 'var(--site-card)',
+        color: 'var(--site-text)',
+        borderColor: 'var(--site-border)',
+    },
+    ghost: {
+        backgroundColor: 'transparent',
+        color: 'var(--site-primary-ink)',
+    },
+    gold: {
+        backgroundColor: 'var(--site-accent)',
+        color: 'var(--site-accent-contrast)',
+    },
+    outline: {
+        backgroundColor: 'var(--site-surface)',
+        color: 'var(--site-text)',
+        borderColor: 'var(--site-border-strong, var(--site-border))',
+    },
+    danger: {},
 };
 
 const sizes: Record<Size, string> = {
-    sm: 'px-3.5 py-2 text-sm rounded-xl gap-1.5',
+    sm: 'px-3.5 py-2 text-xs rounded-xl gap-1.5',
     md: 'px-5 py-2.5 text-sm rounded-xl gap-2',
     lg: 'px-7 py-3.5 text-base rounded-2xl gap-2',
 };
@@ -33,13 +58,15 @@ export function Button({
     size = 'md',
     loading = false,
     className = '',
+    style,
     children,
     disabled,
     ...props
 }: ButtonProps) {
     return (
         <button
-            className={`inline-flex items-center justify-center font-bold transition-all duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 ${variants[variant]} ${sizes[size]} ${className}`}
+            className={`inline-flex items-center justify-center font-bold whitespace-nowrap shrink-0 transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 cursor-pointer ${variantClasses[variant]} ${sizes[size]} ${className}`}
+            style={{ ...variantStyles[variant], ...style }}
             disabled={disabled || loading}
             {...props}
         >

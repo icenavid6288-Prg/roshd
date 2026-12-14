@@ -20,7 +20,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import { PodcastPlayer } from '@/Components/PodcastPlayer';
 import { PageHeader } from '@/Components/ui/PageHeader';
-import { formatDate, formatNumber, formatPrice } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { resolveProductConsumptionMode, type InAppChapterOrEpisode } from '@/lib/mobileAppLogic';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { PageProps } from '@/types';
@@ -59,12 +59,12 @@ const defaultBookChapters: InAppChapterOrEpisode[] = [
     {
         id: 1,
         number: 1,
-        title: 'فصل اول: چرا ۹۰ روز؟ معماری تمرکز و عادت‌های پایدار نوجوان',
+        title: 'فصل اول: معماری تمرکز و عادت‌های پایدار نوجوان',
         durationOrPages: '۲۴ صفحه',
         isFreeSample: true,
         contentOrTranscript:
-            'تغییر واقعی در زندگی نوجوان با برنامه‌های مبهم یک‌ساله اتفاق نمی‌افتد. مغز نوجوان به بازه‌های ملموس ۹۰ روزه (یک فصل کامل) بهترین واکنش را نشان می‌دهد. در این فصل یاد می‌گیریم چگونه ۳ اولویت اصلی فصل را انتخاب کنیم و از تله چندکارگی خارج شویم.',
-        keyTakeaway: 'هر فصل فقط ۳ هدف کلیدی؛ تمرکز عمیق روی عادت‌های کوچک روزانه.',
+            'تغییر واقعی در زندگی نوجوان با برنامه‌های مبهم اتفاق نمی‌افتد. در مدل ۱۲ مرحله‌ای رشد، هر گام با هدف روشن و خروجی قابل مشاهده طراحی می‌شود. در این فصل یاد می‌گیریم چگونه اولویت‌های اصلی مسیر را انتخاب کنیم و از تله چندکارگی خارج شویم.',
+        keyTakeaway: 'تمرکز بر گام‌های مرحله‌به‌مرحله؛ ساخت عادت‌های پایدار روزانه در مسیر ۱۲ مرحله‌ای.',
     },
     {
         id: 2,
@@ -139,21 +139,27 @@ export default function ShopShow() {
     };
 
     const productTypeLabel = isBook ? 'کتاب و ورک‌بوک درون‌برنامه‌ای' : isPodcast ? 'پادکست اختصاصی درون‌برنامه‌ای' : 'محصول آموزشی';
-    const finalPrice = product.discount_price ?? product.price;
-    const hasDiscount = product.discount_price !== null && product.discount_price !== undefined;
 
     return (
         <div>
             <PageHeader
                 eyebrow="فروشگاه و کتابخانه درون‌برنامه‌ای رشد"
+                badgeLabel={productTypeLabel}
                 title={product.title}
                 subtitle={product.description}
+                backgroundImage={
+                    product.image && product.image.trim().length > 0 && !product.image.includes('placeholder')
+                        ? product.image
+                        : isPodcast
+                        ? '/src/assets/images/studio_podcast_audio_1794427665752.jpg'
+                        : '/src/assets/images/studio_book_journal_1794427664605.jpg'
+                }
                 actions={
                     <div className="flex flex-wrap items-center gap-3">
                         <button
                             type="button"
                             onClick={() => setShowInAppViewport(true)}
-                            className="inline-flex items-center gap-2 rounded-2xl bg-[#D6F39A] px-5 py-3 text-sm font-black text-[#123E30] shadow-glow transition-all hover:brightness-105"
+                            className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--site-primary)] px-5 py-3 text-xs font-black text-[var(--site-primary-contrast)] shadow-lg transition-all hover:opacity-90 cursor-pointer"
                         >
                             {isPodcast ? <Headphones className="size-4" aria-hidden /> : <BookOpen className="size-4" aria-hidden />}
                             {consumptionMode.primaryCtaLabel}
@@ -162,41 +168,38 @@ export default function ShopShow() {
                             type="button"
                             onClick={() => addToCart('online')}
                             disabled={cartForm.processing}
-                            className="inline-flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur transition-colors hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
+                            className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl border border-white/25 bg-white/10 px-5 py-3 text-xs font-bold text-white backdrop-blur transition-colors hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
                         >
                             <ShoppingBag className="size-4" aria-hidden />
-                            {cartForm.processing ? 'در حال ثبت...' : `خرید دسترسی کامل (${formatPrice(finalPrice)})`}
+                            {cartForm.processing ? 'در حال ثبت...' : 'افزودن به سبد (قیمت به‌زودی اعلام می‌شود)'}
                         </button>
-                        <div className="flex flex-col text-right">
-                            {hasDiscount && <span className="text-sm text-white/50 line-through">{formatPrice(product.price)}</span>}
-                            <span className="text-xl font-black text-white">{formatPrice(finalPrice)}</span>
-                        </div>
                     </div>
                 }
             />
 
-            <section className="relative overflow-hidden bg-white py-12 md:py-16">
-                <div className="ambient ambient-green ambient-a" aria-hidden />
-                <div className="ambient ambient-gold ambient-b" aria-hidden />
+            <section className="relative overflow-hidden bg-[var(--site-bg)] py-12 md:py-16">
                 <div className="container-site relative grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
                     {/* cover */}
                     <div>
-                        <div className="liquid-card relative overflow-hidden p-6">
-                            <span className="liquid-blob blob-a" aria-hidden />
-                            <span className="liquid-blob blob-b" aria-hidden />
-                            <div className="shop-detail-cover">
-                                {product.image ? (
-                                    <img src={product.image} alt={product.title} loading="eager" />
-                                ) : isPodcast ? (
-                                    <div className="flex flex-col items-center gap-4 p-6 text-center"><Headphones className="size-20" aria-hidden /><span className="text-sm font-black">{product.title}</span></div>
-                                ) : (
-                                    <div className="flex flex-col items-center gap-3 p-6 text-center"><BookOpen className="size-14" aria-hidden /><span className="text-sm font-black">{product.title}</span>{product.author && <span className="text-xs text-white/70">{product.author}</span>}</div>
-                                )}
+                        <div className="overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5 shadow-[var(--site-shadow-card)]">
+                            <div className="shop-detail-cover overflow-hidden rounded-2xl">
+                                <img
+                                    src={
+                                        product.image && product.image.trim().length > 0 && !product.image.includes('placeholder')
+                                            ? product.image
+                                            : isPodcast
+                                            ? '/src/assets/images/studio_podcast_audio_1794427665752.jpg'
+                                            : '/src/assets/images/studio_book_journal_1794427664605.jpg'
+                                    }
+                                    alt={product.title}
+                                    referrerPolicy="no-referrer"
+                                    loading="eager"
+                                />
                             </div>
                         </div>
 
-                        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-brand-200 bg-brand-50/70 p-4 text-xs font-bold text-brand-900">
-                            <ShieldCheck className="size-5 shrink-0 text-brand-700" />
+                        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-4 text-xs font-bold text-[var(--site-primary-ink)]">
+                            <ShieldCheck className="size-5 shrink-0" />
                             <span>{consumptionMode.badgeLabel} — بدون نیاز به دانلود فایل خام، همیشه در حساب کاربری و اپلیکیشن شما در دسترس است.</span>
                         </div>
                     </div>
@@ -236,15 +239,15 @@ export default function ShopShow() {
 
                         {/* Interactive In-App Book Reader / In-App Podcast Audio Player */}
                         {showInAppViewport && (
-                            <div className="mt-8 overflow-hidden rounded-3xl border border-navy/15 shadow-lift">
-                                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#123E30] px-5 py-4 text-white">
+                            <div className="mt-8 overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] shadow-[var(--site-shadow-card)]">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--site-border)] bg-[var(--site-surface)] px-5 py-4 text-[var(--site-text)]">
                                     <div className="flex items-center gap-2.5">
-                                        {isPodcast ? <Headphones className="size-5 text-[#D6F39A]" /> : <BookOpen className="size-5 text-[#D6F39A]" />}
+                                        {isPodcast ? <Headphones className="size-5 text-[var(--site-primary-ink)]" /> : <BookOpen className="size-5 text-[var(--site-primary-ink)]" />}
                                         <div>
                                             <div className="text-sm font-black">
                                                 {isPodcast ? 'پلیر صوتی اختصاصی رشد' : 'کتاب‌خوان درون‌برنامه‌ای رشد'}
                                             </div>
-                                            <div className="text-[0.7rem] text-[#D6F39A]">
+                                            <div className="text-[0.7rem] text-[var(--site-accent-ink)]">
                                                 محافظت‌شده (غیرقابل دانلود بیرونی) · همگام با اپلیکیشن
                                             </div>
                                         </div>
@@ -255,14 +258,14 @@ export default function ShopShow() {
                                             <button
                                                 type="button"
                                                 onClick={() => setReaderFontSize((s) => Math.max(13, s - 1))}
-                                                className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-black text-white hover:bg-white/20"
+                                                className="rounded-lg border border-[var(--site-border)] bg-[var(--site-card)] px-2.5 py-1 text-xs font-black text-[var(--site-text)] hover:border-[var(--site-primary)] cursor-pointer"
                                             >
                                                 A-
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => setReaderFontSize((s) => Math.min(22, s + 1))}
-                                                className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-black text-white hover:bg-white/20"
+                                                className="rounded-lg border border-[var(--site-border)] bg-[var(--site-card)] px-2.5 py-1 text-xs font-black text-[var(--site-text)] hover:border-[var(--site-primary)] cursor-pointer"
                                             >
                                                 A+
                                             </button>
@@ -271,10 +274,10 @@ export default function ShopShow() {
                                                     key={mode}
                                                     type="button"
                                                     onClick={() => setReaderTheme(mode)}
-                                                    className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                                                    className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition ${
                                                         readerTheme === mode
-                                                            ? 'bg-[#D6F39A] text-[#123E30]'
-                                                            : 'bg-white/10 text-white/80'
+                                                            ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)]'
+                                                            : 'border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-text-muted)]'
                                                     }`}
                                                 >
                                                     {mode === 'light' ? 'روشن' : mode === 'sepia' ? 'کاغذی' : 'تاریک'}
@@ -288,10 +291,10 @@ export default function ShopShow() {
                                                     key={rate}
                                                     type="button"
                                                     onClick={() => setPlaybackRate(rate)}
-                                                    className={`rounded-lg px-2.5 py-1 text-xs font-bold ${
+                                                    className={`rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer transition ${
                                                         playbackRate === rate
-                                                            ? 'bg-[#D6F39A] text-[#123E30]'
-                                                            : 'bg-white/10 text-white/80'
+                                                            ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)]'
+                                                            : 'border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-text-muted)]'
                                                     }`}
                                                 >
                                                     سرعت {rate}
@@ -302,7 +305,7 @@ export default function ShopShow() {
                                 </div>
 
                                 {/* Chapter / Episode Selector Tabs */}
-                                <div className="flex gap-2 overflow-x-auto border-b border-navy/10 bg-[#f4f8f5] p-3">
+                                <div className="flex gap-2 overflow-x-auto border-b border-[var(--site-border)] bg-[var(--site-card)] p-3">
                                     {chaptersOrEpisodes.map((item) => {
                                         const active = item.id === activeChapter.id;
                                         return (
@@ -310,10 +313,10 @@ export default function ShopShow() {
                                                 key={item.id}
                                                 type="button"
                                                 onClick={() => setActiveChapterId(item.id)}
-                                                className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                                                className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-black transition cursor-pointer ${
                                                     active
-                                                        ? 'bg-[#123E30] text-[#D6F39A]'
-                                                        : 'bg-white text-navy/70 hover:text-navy'
+                                                        ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)]'
+                                                        : 'border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)] hover:text-[var(--site-text)]'
                                                 }`}
                                             >
                                                 {item.title} ({item.durationOrPages})
@@ -326,10 +329,10 @@ export default function ShopShow() {
                                 <div
                                     className={`p-6 transition-colors ${
                                         readerTheme === 'dark'
-                                            ? 'bg-[#0c1d16] text-emerald-50'
+                                            ? 'bg-[#0E1512] text-[#F3F1EC]'
                                             : readerTheme === 'sepia'
-                                            ? 'bg-[#fdf8ee] text-[#2c2216]'
-                                            : 'bg-white text-navy'
+                                            ? 'bg-[#F8F3E8] text-[#2B241A]'
+                                            : 'bg-white text-[#18201D]'
                                     }`}
                                 >
                                     <div className="flex items-center justify-between gap-2 text-xs font-bold opacity-70">
@@ -338,11 +341,11 @@ export default function ShopShow() {
                                     </div>
 
                                     {isPodcast && (
-                                        <div className="my-4 flex items-center gap-4 rounded-2xl bg-[#123E30] p-4 text-white">
+                                        <div className="my-4 flex items-center gap-4 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-4 text-[var(--site-text)]">
                                             <button
                                                 type="button"
                                                 onClick={() => setIsPlayingAudio((p) => !p)}
-                                                className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#D6F39A] text-[#123E30] transition hover:scale-105"
+                                                className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--site-primary)] text-[var(--site-primary-contrast)] transition hover:scale-105 cursor-pointer"
                                                 aria-label={isPlayingAudio ? 'توقف پخش' : 'پخش صوت'}
                                             >
                                                 {isPlayingAudio ? <Pause className="size-6" /> : <Play className="size-6" />}
@@ -352,11 +355,11 @@ export default function ShopShow() {
                                                     <span>{isPlayingAudio ? 'در حال پخش درون‌برنامه‌ای...' : 'آماده پخش'}</span>
                                                     <span>سرعت {playbackRate}</span>
                                                 </div>
-                                                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
-                                                    <div className={`h-full rounded-full bg-[#D6F39A] transition-all ${isPlayingAudio ? 'w-2/3' : 'w-1/3'}`} />
+                                                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--site-border)]">
+                                                    <div className={`h-full rounded-full bg-[var(--site-primary)] transition-all ${isPlayingAudio ? 'w-2/3' : 'w-1/3'}`} />
                                                 </div>
                                             </div>
-                                            <Volume2 className="size-5 text-[#D6F39A]" />
+                                            <Volume2 className="size-5 text-[var(--site-primary-ink)]" />
                                         </div>
                                     )}
 
@@ -367,8 +370,8 @@ export default function ShopShow() {
                                         {activeChapter.contentOrTranscript}
                                     </p>
 
-                                    <div className="mt-5 rounded-2xl border border-brand-500/30 bg-brand-500/10 p-4 text-xs font-bold">
-                                        <strong className="block text-brand-700">نکته کلیدی این بخش:</strong>
+                                    <div className="mt-5 rounded-2xl border border-[var(--site-border)] bg-[var(--site-primary)]/10 p-4 text-xs font-bold">
+                                        <strong className="block text-[var(--site-primary-ink)]">نکته کلیدی این بخش:</strong>
                                         <span className="mt-1 block">{activeChapter.keyTakeaway}</span>
                                     </div>
                                 </div>
@@ -382,7 +385,7 @@ export default function ShopShow() {
                                 disabled={cartForm.processing}
                                 className="inline-flex items-center gap-2 rounded-2xl bg-deep-green px-6 py-3.5 text-sm font-bold text-white shadow-soft transition-all hover:bg-brand-800 active:scale-[0.97] disabled:cursor-wait disabled:opacity-60"
                             >
-                                <Eye className="size-5" aria-hidden /> خرید دسترسی درون‌برنامه‌ای · {formatPrice(finalPrice)}
+                                <Eye className="size-5" aria-hidden /> افزودن به سبد خرید · به‌زودی اعلام می‌شود
                             </button>
                             <span className="inline-flex items-center gap-1.5 rounded-2xl border border-navy/15 bg-navy/5 px-4 py-3.5 text-xs font-bold text-navy/60">
                                 <Lock className="size-4 text-brand-700" />
@@ -405,7 +408,7 @@ export default function ShopShow() {
                     <div className="ambient ambient-teal ambient-a" aria-hidden />
                     <div className="container-site relative">
                         <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div><div className="hero-kicker"><span className="hero-kicker-line" /><span>تجربه خریداران</span></div><h2 className="mt-3 text-2xl font-black text-navy md:text-3xl">نظرات درباره {product.type === 'podcast' ? 'این پادکست' : 'این محصول'}</h2><p className="mt-1 text-xs font-bold text-navy/40">{formatNumber(product.review_summary.count)} نظر ثبت‌شده</p></div>
+                            <div><div className="hero-kicker"><span className="hero-kicker-line" /><span>تجربه خریداران</span></div><h2 className="mt-3 text-2xl font-black text-navy md:text-3xl">نظرات درباره {product.type === 'podcast' ? 'این پادکست' : 'این محصول'}</h2>{product.review_summary.count > 0 && <p className="mt-1 text-xs font-bold text-navy/40">{formatNumber(product.review_summary.count)} نظر ثبت‌شده</p>}</div>
                             {product.review_summary.average > 0 && <div className="flex items-center gap-2 text-gold"><Star className="size-5 fill-gold" /><strong className="text-xl">{formatNumber(product.review_summary.average)}</strong><span className="text-xs font-bold text-navy/40">از ۵</span></div>}
                         </div>
                         <div className="mt-7"><ReviewComposer action={`/products/${product.slug}/reviews`} canReview={Boolean(product.can_review)} isAuthenticated={Boolean(auth?.user)} existingReview={product.my_review} subjectLabel={product.type === 'podcast' ? 'این پادکست' : 'این محصول'} /></div>
@@ -436,9 +439,8 @@ export default function ShopShow() {
                                             {item.title}
                                         </h3>
                                         {item.author && <p className="text-xs text-navy/45">{item.author}</p>}
-                                        <span className="mt-auto flex items-center gap-1 pt-1 text-sm font-black text-brand-700">
-                                            {formatPrice(item.discount_price ?? item.price)}
-                                            <Star className="size-3.5 text-gold" aria-hidden />
+                                        <span className="mt-auto flex items-center gap-1 pt-1 text-xs font-black text-brand-700">
+                                            به‌زودی اعلام می‌شود
                                         </span>
                                     </div>
                                 </Link>

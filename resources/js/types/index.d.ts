@@ -1,3 +1,5 @@
+import type { ExecutiveSpecsConfig, PublicExecutiveProjection } from '../lib/executiveSpecs';
+
 export interface User {
     id: number;
     name: string;
@@ -8,6 +10,7 @@ export interface User {
     permissions?: string[];
     unread_notifications?: number;
     email_verified_at?: string | null;
+    is_first_login?: boolean;
 }
 
 export interface SiteData {
@@ -97,6 +100,20 @@ export interface PageContentData {
     fields: Record<string, PageContentField>;
 }
 
+export type DemoRole = 'student' | 'parent' | 'instructor' | 'coach' | 'admin';
+
+export interface DemoSessionState {
+    activeRole: DemoRole;
+    isDemoMode: boolean;
+    isDemoAuthEnabled?: boolean;
+    personas: Array<{
+        role: DemoRole;
+        name: string;
+        label: string;
+        defaultPath: string;
+    }>;
+}
+
 export interface SharedData {
     auth: { user: User };
     csp_nonce?: string | null;
@@ -106,6 +123,11 @@ export interface SharedData {
     seo?: SeoData | null;
     menus: { header: MenuItem[]; footer: MenuItem[] };
     flash: { success: string | null; error: string | null };
+    demoSession?: DemoSessionState;
+    parentNavChildren?: Array<{ id: number; name: string }>;
+    selected_child_id?: number | null;
+    public_executive_specs?: PublicExecutiveProjection;
+    executive_specs?: ExecutiveSpecsConfig;
 }
 
 export type PageProps<

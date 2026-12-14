@@ -1,15 +1,14 @@
 import {
     ArrowUpLeft,
     BriefcaseBusiness,
-    Compass,
     GraduationCap,
     Lightbulb,
     Route,
-    Sparkles,
     TrendingUp,
     Users,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { MentorshipArchIcon, TalentCompassIcon } from '@/Components/ui/StudioIcons';
 
 export type ServiceVisualVariant =
     | 'coaching'
@@ -25,22 +24,24 @@ interface ServiceVisualProps {
     compact?: boolean;
 }
 
+type VisualIcon = ComponentType<{ className?: string; strokeWidth?: number }>;
+
 interface VisualConfig {
-    Icon: LucideIcon;
+    Icon: VisualIcon;
     label: string;
     index: string;
 }
 
 const visuals: Record<ServiceVisualVariant, VisualConfig> = {
-    coaching: { Icon: Compass, label: 'همراهی', index: '۰۱' },
-    talent: { Icon: Sparkles, label: 'کشف', index: '۰۲' },
+    coaching: { Icon: MentorshipArchIcon, label: 'همراهی', index: '۰۱' },
+    talent: { Icon: TalentCompassIcon, label: 'کشف', index: '۰۲' },
     academic: { Icon: GraduationCap, label: 'یادگیری', index: '۰۳' },
     trainer: { Icon: Users, label: 'توانمندسازی', index: '۰۴' },
     business: { Icon: BriefcaseBusiness, label: 'رشد حرفه‌ای', index: '۰۵' },
     default: { Icon: Lightbulb, label: 'رشد', index: '—' },
 };
 
-export function getServiceVisualIcon(variant: ServiceVisualVariant): LucideIcon {
+export function getServiceVisualIcon(variant: ServiceVisualVariant): VisualIcon {
     return visuals[variant].Icon;
 }
 

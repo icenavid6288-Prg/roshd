@@ -1,5 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
-import { ArrowRight, Save, SendHorizontal, Sparkles } from 'lucide-react';
+import { ArrowRight, Save, SendHorizontal } from 'lucide-react';
+import { DesignSystemSwatchIcon } from '@/Components/ui/StudioIcons';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Button } from '@/Components/ui/Button';
@@ -65,7 +66,7 @@ export default function EitaaAi() {
     return <div className="flex flex-col gap-6">
         <div>
             <a href="/admin/eitaa" className="inline-flex items-center gap-2 text-xs font-bold text-navy/50 hover:text-brand-700"><ArrowRight className="size-4" /> بازگشت به داشبورد ایتا</a>
-            <h1 className="mt-3 flex items-center gap-2 text-2xl font-black text-navy"><Sparkles className="size-6 text-brand-600" /> هوش مصنوعی برای پیش‌نویس پیام</h1>
+            <h1 className="mt-3 flex items-center gap-2 text-2xl font-black text-navy"><DesignSystemSwatchIcon className="size-6 text-[var(--site-primary-ink)]" /> هوش مصنوعی برای پیش‌نویس پیام</h1>
             <p className="mt-2 text-sm text-navy/50">اتصال به OpenAI یا سرویس سازگار برای تولید متن پیام‌های ایتا.</p>
         </div>
 
@@ -115,7 +116,7 @@ export default function EitaaAi() {
                             <option value="sales">تبلیغاتی</option>
                         </select></label>
                     <Button type="button" variant="outline" loading={drafting} disabled={!ai.enabled || !draftBrief.trim()} onClick={runDraft}>
-                        <Sparkles className="size-4" /> تولید پیش‌نویس
+                        <DesignSystemSwatchIcon className="size-4" /> تولید پیش‌نویس
                     </Button>
                     {!ai.enabled && <p className="text-[0.68rem] font-bold text-amber-600">ابتدا قابلیت هوش مصنوعی را فعال و کلید API را ذخیره کنید.</p>}
                     {draftError && <p className="rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-600">{draftError}</p>}

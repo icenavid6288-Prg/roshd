@@ -38,10 +38,10 @@ function summarize(map: ServiceStatusMap | null, pseudoKeys: string[]): HealthSu
 }
 
 const meta: Record<HealthSummary['state'], { dot: string; pill: string; text: string }> = {
-    ok: { dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700', text: 'متصل' },
-    error: { dot: 'bg-red-500', pill: 'bg-red-50 text-red-600', text: 'خطا' },
-    not_configured: { dot: 'bg-navy/35', pill: 'bg-navy/10 text-navy/55', text: 'تنظیم نشده' },
-    loading: { dot: 'bg-navy/25 animate-pulse', pill: 'bg-navy/10 text-navy/55', text: 'در حال بررسی…' },
+    ok: { dot: 'bg-[var(--site-primary)]', pill: 'border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-primary-ink)]', text: 'متصل' },
+    error: { dot: 'bg-rose-500', pill: 'border border-rose-500/30 bg-rose-500/10 text-rose-500', text: 'خطا' },
+    not_configured: { dot: 'bg-[var(--site-text-muted)]', pill: 'border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-text-muted)]', text: 'تنظیم نشده' },
+    loading: { dot: 'bg-[var(--site-text-muted)] opacity-50', pill: 'border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-text-muted)]', text: 'در حال بررسی…' },
 };
 
 export default function ServicesHealthWidget() {
@@ -112,16 +112,16 @@ export default function ServicesHealthWidget() {
     ];
 
     return (
-        <section className="rounded-2xl bg-white p-6 shadow-soft ring-1 ring-navy/5">
+        <section className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 shadow-[var(--site-shadow-card)]">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-sm font-black text-navy">سلامت سرویس‌ها</h2>
+                <h2 className="text-sm font-black text-[var(--site-text)]">سلامت سرویس‌ها</h2>
                 <Button type="button" variant="outline" size="sm" onClick={load} disabled={loading}>
                     <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} /> به‌روزرسانی
                 </Button>
             </div>
 
             {failed && (
-                <p className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-600">
+                <p className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-bold text-rose-500">
                     دریافت وضعیت سرویس‌ها ناموفق بود؛ دوباره امتحان کنید.
                 </p>
             )}
@@ -132,31 +132,33 @@ export default function ServicesHealthWidget() {
                     const rowMeta = meta[summary.state];
 
                     return (
-                        <div key={row.key} className="rounded-2xl border border-navy/5 bg-soft-gray/60 p-4">
+                        <div key={row.key} className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-4">
                             <div className="flex items-center gap-2.5">
-                                <span className="glass-tile"><row.icon className="size-4" /></span>
-                                <span className="truncate text-xs font-black text-navy">{row.title}</span>
+                                <span className="flex size-8 items-center justify-center rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-primary-ink)]">
+                                    <row.icon className="size-4" />
+                                </span>
+                                <span className="truncate text-xs font-black text-[var(--site-text)]">{row.title}</span>
                                 <span className={`mr-auto shrink-0 rounded-md px-2 py-0.5 text-[0.62rem] font-black ${rowMeta.pill}`}>
                                     {rowMeta.text}
                                 </span>
                             </div>
-                            <p className="mt-2 text-[0.68rem] leading-5 text-navy/55" title={summary.message}>{summary.message}</p>
+                            <p className="mt-2 text-[0.68rem] leading-5 text-[var(--site-text-muted)]" title={summary.message}>{summary.message}</p>
                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                 {row.providers.map((provider) => {
                                     const status = row.map?.[provider.key];
                                     const dot = status
-                                        ? (status.state === 'ok' ? 'bg-emerald-500' : status.state === 'error' ? 'bg-red-500' : 'bg-navy/30')
-                                        : 'bg-navy/25 animate-pulse';
+                                        ? (status.state === 'ok' ? 'bg-[var(--site-primary)]' : status.state === 'error' ? 'bg-rose-500' : 'bg-[var(--site-text-muted)]')
+                                        : 'bg-[var(--site-text-muted)] opacity-50';
 
                                     return (
-                                        <span key={provider.key} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[0.62rem] font-bold text-navy/65 ring-1 ring-navy/5">
+                                        <span key={provider.key} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] px-2 py-1 text-[0.62rem] font-bold text-[var(--site-text-muted)]">
                                             <span className={`size-1.5 rounded-full ${dot}`} aria-hidden />
                                             {provider.label}
                                         </span>
                                     );
                                 })}
                             </div>
-                            <Link href={row.href} className="mt-3 inline-flex items-center gap-1 text-[0.68rem] font-black text-brand-700 hover:text-brand-800">
+                            <Link href={row.href} className="mt-3 inline-flex items-center gap-1 text-[0.68rem] font-black text-[var(--site-primary-ink)] hover:underline">
                                 مشاهده تنظیمات <span aria-hidden>←</span>
                             </Link>
                         </div>

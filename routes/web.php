@@ -213,6 +213,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/notifications', [NotificationCenterController::class, 'index'])->name('dashboard.notifications.index');
     Route::post('/dashboard/notifications/read-all', [NotificationCenterController::class, 'markAllRead'])->name('dashboard.notifications.read-all');
     Route::post('/dashboard/notifications/{notification}/read', [NotificationCenterController::class, 'markRead'])->name('dashboard.notifications.read');
+    Route::get('/dashboard/reminders', fn () => \Inertia\Inertia::render('Dashboard/Reminders'))->name('dashboard.reminders');
+
+    Route::middleware('role:coach|admin|super-admin')->get('/crm', fn () => \Inertia\Inertia::render('Crm/Index', ['authorized' => true]))->name('crm.index');
 
     Route::middleware('role:instructor')->prefix('panel/instructor')->name('panel.instructor.')->group(function () {
         Route::get('/', [InstructorDashboardController::class, 'index'])->name('dashboard');
@@ -252,6 +255,8 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:super-admin|admin|editor|instructor|coach', 'admin.audit'])
     ->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/coaching', fn () => \Inertia\Inertia::render('Admin/Coaching/Index'))->name('coaching.index');
+        Route::get('/talents', fn () => \Inertia\Inertia::render('Admin/Talents/Index'))->name('talents.index');
 
         Route::middleware('permission:view reports|manage all')->group(function () {
             Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');

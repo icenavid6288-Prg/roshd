@@ -7,7 +7,6 @@ interface SectionHeadingProps {
     align?: 'center' | 'start';
     dark?: boolean;
     action?: ReactNode;
-    /** نمایش برچسب به‌سبک «ایستگاه» (قرص طلایی) در روایت سفر قهرمانی */
     station?: boolean;
 }
 
@@ -16,9 +15,7 @@ export function SectionHeading({
     title,
     description,
     align = 'center',
-    dark = false,
     action,
-    station = false,
 }: SectionHeadingProps) {
     const alignCls = align === 'center' ? 'text-center items-center' : 'text-start items-start';
 
@@ -26,20 +23,29 @@ export function SectionHeading({
         <div className={`flex flex-col gap-3 ${alignCls} ${action ? 'md:flex-row md:items-end md:justify-between' : ''}`}>
             <div className={`flex flex-col gap-3 ${alignCls} max-w-2xl`}>
                 {eyebrow && (
-                    <span className={`section-eyebrow ${station ? 'station-eyebrow' : ''}`}>
-                        {!station && <span className="section-eyebrow-mark" />}
-                        {eyebrow}
-                    </span>
+                    <div
+                        className="inline-flex items-center gap-2.5 text-xs font-bold tracking-tight"
+                        style={{ color: 'var(--site-accent-ink)' }}
+                    >
+                        <span
+                            className="inline-block h-px w-6"
+                            style={{ backgroundColor: 'var(--site-accent-ink)' }}
+                            aria-hidden="true"
+                        />
+                        <span>{eyebrow}</span>
+                    </div>
                 )}
                 <h2
-                    className={`text-4xl font-black leading-tight md:text-5xl ${
-                        dark ? 'text-white' : 'text-navy'
-                    }`}
+                    className="text-3xl font-black leading-tight md:text-4xl"
+                    style={{ color: 'var(--site-text)', textWrap: 'balance' }}
                 >
                     {title}
                 </h2>
                 {description && (
-                    <p className={`text-base leading-8 md:text-lg ${dark ? 'text-white/70' : 'text-navy/60'}`}>
+                    <p
+                        className="text-sm leading-7 md:text-base"
+                        style={{ color: 'var(--site-text-muted)' }}
+                    >
                         {description}
                     </p>
                 )}

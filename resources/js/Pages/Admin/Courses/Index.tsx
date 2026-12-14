@@ -1,82 +1,110 @@
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     CheckCircle2,
     Crown,
     ExternalLink,
     Pencil,
-    Plus,
-    Search,
-    Sparkles,
+    Save,
+    SlidersHorizontal,
     Trash2,
+    UserPlus,
     Users,
 } from 'lucide-react';
+import { GoalFocusIcon } from '@/Components/ui/StudioIcons';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Badge } from '@/Components/ui/Badge';
-import { formatPrice, toFa } from '@/lib/format';
-import {
-    deleteCourseFromState,
-    saveCourseInState,
-    useDynamicAppStore,
-    type DynamicCourseItem,
-} from '@/lib/dynamicAppStore';
+import type { CurriculumPhase, CurriculumStage } from '@/lib/curriculum';
+import { toFa } from '@/lib/format';
+import { sanitizeDemoPersonaLabel } from '@/lib/mansionDemoAuth';
+import { MAIN_COURSE_TITLE } from '@/lib/mansionRooms';
+import { useDynamicAppStore } from '@/lib/dynamicAppStore';
+import { buildPublicExecutiveProjection } from '@/lib/executiveSpecs';
+import { TBD_LABEL } from '@/lib/mansionPhase2Content';
+import type { PageProps } from '@/types';
+
+interface MvpStudentItem {
+    id: number;
+    name: string;
+    phone: string;
+    grade: string;
+}
+
+interface ParentLinkItem {
+    id: number;
+    parentId: number;
+    studentId: number;
+    relation: string;
+    linkedAt: string;
+}
 
 export default function CoursesIndex() {
+    const {
+        mvpStages = [],
+        mvpStudents = [],
+        parentChildLinks = [],
+        parentProfile,
+        phases = [],
+        public_executive_specs,
+    } = usePage<
+        PageProps & {
+            mvpStages?: CurriculumStage[];
+            mvpStudents?: MvpStudentItem[];
+            parentChildLinks?: ParentLinkItem[];
+            parentProfile?: { name: string };
+            phases?: CurriculumPhase[];
+        }
+    >().props;
+
+    const projection = public_executive_specs || buildPublicExecutiveProjection(null);
+    const tuitionSummary = projection.courseCards.find((c) => c.key === 'tuition')?.value || TBD_LABEL;
+    const finalizedCount = projection.finalizedCourseLabels.length;
+
     const { appState, updateAppState } = useDynamicAppStore();
     const { courses, vipConfig, courseItems, vipSessions, vipStudents } = appState;
 
-    const [search, setSearch] = useState('');
-    const [status, setStatus] = useState('');
     const [toast, setToast] = useState<string | null>(null);
 
-    const notify = (msg: string) => {
-        setToast(msg);
-        setTimeout(() => {
-            setToast((prev) => (prev === msg ? null : prev));
-        }, 3200);
-    };
+    const [selectedStageNum, setSelectedStageNum] = useState<number>(
+        mvpStages[0]?.stageNumber ?? 1
+    );
+    const activeStage =
+        mvpStages.find((s) => s.stageNumber === selectedStageNum) ?? mvpStages[0];
+    const [stageEdits, setStageEdits] = useState<
+        Record<number, { title: string; goal: string; deliverable: string }>
+    >({});
+    const currentStageDraft = activeStage
+        ? stageEdits[activeStage.stageNumber] ?? {
+              title: activeStage.title,
+              goal: activeStage.goal,
+              deliverable: activeStage.deliverable,
+          }
+        : null;
+
+    const [linkStudentId, setLinkStudentId] = useState<number>(mvpStudents[0]?.id ?? 1);
+    const [linkRelation, setLinkRelation] = useState<string>('والد');
 
     const vipCourse =
         courses.find(
             (c) => c.is_vip || c.id === 100 || c.slug === 'designing-teen-future-vip'
         ) || courses[0];
 
-    const filteredCourses = courses.filter((course) => {
-        const q = search.trim().toLowerCase();
-        const matchesQuery =
-            !q ||
-            course.title.toLowerCase().includes(q) ||
-            course.slug.toLowerCase().includes(q) ||
-            (course.category || '').toLowerCase().includes(q) ||
-            (course.instructor?.name || '').toLowerCase().includes(q);
-
-        const matchesStatus =
-            !status ||
-            (status === 'published' && course.is_published) ||
-            (status === 'draft' && !course.is_published) ||
-            (status === 'vip' && course.is_vip);
-
-        return matchesQuery && matchesStatus;
-    });
-
-    const togglePublished = (course: DynamicCourseItem) => {
-        updateAppState((prev) =>
-            saveCourseInState(prev, {
-                ...course,
-                is_published: !course.is_published,
-            })
-        );
-        notify(
-            !course.is_published
-                ? `دوره «${course.title}» منتشر شد و در سایت و اپ فعال گردید.`
-                : `دوره «${course.title}» به حالت پیش‌نویس تغییر یافت.`
+    const saveStageQuickEdit = () => {
+        if (!activeStage || !currentStageDraft) return;
+        router.post(
+            `/admin/curriculum/stages/${activeStage.stageNumber}`,
+            currentStageDraft,
+            { preserveScroll: true }
         );
     };
 
-    const destroy = (course: DynamicCourseItem) => {
-        updateAppState((prev) => deleteCourseFromState(prev, course.id));
-        notify(`دوره «${course.title}» از لیست دوره‌ها حذف شد.`);
+    const addParentLink = (e: React.FormEvent) => {
+        e.preventDefault();
+        router.post(
+            '/admin/parent-links',
+            { student_id: linkStudentId, relation: linkRelation },
+            { preserveScroll: true }
+        );
     };
 
     return (
@@ -90,228 +118,300 @@ export default function CoursesIndex() {
 
             {/* Flagship VIP Course Command Card */}
             {vipCourse && (
-                <section className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-l from-[#10382B] via-[#164A39] to-[#0D2A20] p-6 text-white shadow-lift">
+                <section className="relative overflow-hidden rounded-[1.75rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-[var(--site-shadow-card)]">
                     <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                         <div className="space-y-2.5 max-w-2xl">
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-400/40 px-3 py-1 text-[11px] font-black text-amber-300">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--site-border)] bg-[var(--site-card)] px-3 py-1 text-[11px] font-black text-[var(--site-accent-ink)]">
                                     <Crown className="size-3.5" />
-                                    <span>دوره پرچمدار پریمیوم VIP (داینامیک و همگام با سایت و اپ)</span>
+                                    <span>برنامه جامع رشد نوجوانان (۱۳ تا ۲۰ سال)</span>
                                 </span>
-                                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
-                                    <Sparkles className="size-3" />
-                                    <span>{toFa(courseItems.length)} آیتم تخصصی و مدرس</span>
+                                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--site-border)] bg-[var(--site-card)] px-2.5 py-1 text-[11px] font-bold text-[var(--site-primary-ink)]">
+                                    <GoalFocusIcon className="size-3.5" />
+                                    <span>{toFa(phases.length || 6)} فاز · {toFa(mvpStages.length || 12)} مرحله</span>
+                                </span>
+                                <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
+                                    حالت نمایشی (دورهٔ واحد فعال)
                                 </span>
                             </div>
 
                             <h2 className="text-xl font-black md:text-2xl">
-                                {vipConfig.title || vipCourse.title}
+                                دورهٔ «{MAIN_COURSE_TITLE}»
                             </h2>
-                            <p className="text-xs leading-6 text-white/80">
+                            <p className="text-xs leading-6 text-[var(--site-text-muted)]">
                                 {vipConfig.subtitle || vipCourse.summary}
                             </p>
 
-                            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold text-emerald-200">
+                            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-bold text-[var(--site-primary-ink)]">
                                 <span>
-                                    شهریه نهایی:{' '}
-                                    <strong className="text-white">
-                                        {formatPrice(vipCourse.discount_price ?? vipCourse.price)}
+                                    وضعیت مشخصات اجرایی:{' '}
+                                    <strong className="text-[var(--site-text)]">
+                                        {finalizedCount > 0
+                                            ? `${toFa(finalizedCount)} مورد از ۵ مورد منتشرشده (شهریه: ${tuitionSummary})`
+                                            : `${TBD_LABEL} (در انتظار تنظیم در منبع واحد حقیقت)`}
                                     </strong>
                                 </span>
                                 <span>•</span>
                                 <span>
-                                    اعضای VIP: <strong className="text-white">{toFa(vipStudents.length)} نفر فعال</strong> (ظرفیت {toFa(vipConfig.capacity)} نفر)
+                                    مسیر یکپارچه سایت:{' '}
+                                    <code dir="ltr" className="rounded bg-[var(--site-card)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--site-text)]">
+                                        /courses/designing-teen-future
+                                    </code>
                                 </span>
                                 <span>•</span>
                                 <span>
-                                    جلسات تقویم: <strong className="text-white">{toFa(vipSessions.length)} جلسه</strong>
+                                    نوجوانان نمونه:{' '}
+                                    <strong className="text-[var(--site-text)]">
+                                        {toFa(mvpStudents.length || vipStudents.length)} پروندهٔ نمایشی
+                                    </strong>
                                 </span>
                             </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                             <Link
-                                href={`/admin/courses/${vipCourse.id}/edit`}
-                                className="inline-flex items-center gap-2 rounded-xl bg-[#D6F39A] px-4 py-3 text-xs font-black text-[#10382B] shadow-md transition hover:opacity-95"
+                                href="/admin/executive-specs"
+                                className="inline-flex items-center gap-2 rounded-xl border border-[#C89A54] bg-[#0B2F22] px-4 py-3 text-xs font-black text-[#F5CE85] shadow-sm transition hover:bg-[#15543A]"
                             >
-                                <Pencil className="size-4" />
-                                <span>ویرایش کامل دوره VIP و ۴ آیتم</span>
+                                <SlidersHorizontal className="size-4" />
+                                <span>مشخصات اجرایی و تماس</span>
                             </Link>
                             <Link
-                                href={`/courses/${vipCourse.slug}`}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-3 text-xs font-bold text-white transition hover:bg-white/20"
+                                href={`/admin/courses/${vipCourse.id}/edit`}
+                                className="inline-flex items-center gap-2 rounded-xl bg-[var(--site-primary)] px-4 py-3 text-xs font-black text-[var(--site-primary-contrast)] shadow-md transition hover:opacity-90"
+                            >
+                                <Pencil className="size-4" />
+                                <span>ویرایش محتوای دوره</span>
+                            </Link>
+                            <Link
+                                href="/courses/designing-teen-future"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-3.5 py-3 text-xs font-bold text-[var(--site-text)] transition hover:border-[var(--site-primary)]"
                             >
                                 <span>مشاهده در سایت</span>
                                 <ExternalLink className="size-3.5" />
-                            </Link>
-                            <Link
-                                href="/"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-3 text-xs font-bold text-white transition hover:bg-white/20"
-                            >
-                                <Users className="size-3.5" />
-                                <span>مشاهده در اپلیکیشن</span>
                             </Link>
                         </div>
                     </div>
                 </section>
             )}
 
-            {/* Search, Filter & New Course Bar */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="relative">
-                        <Search className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-navy/35" aria-hidden />
-                        <input
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="جستجوی عنوان، اسلاگ یا مدرس..."
-                            className="w-64 rounded-xl border border-navy/10 bg-white py-2.5 pl-3 pr-9 text-sm text-navy outline-none transition-colors focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
-                        />
-                    </div>
-                    <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        className="rounded-xl border border-navy/10 bg-white px-3 py-2.5 text-sm text-navy outline-none"
-                    >
-                        <option value="">همه دوره‌ها ({toFa(courses.length)})</option>
-                        <option value="vip">دوره پریمیوم VIP</option>
-                        <option value="published">منتشرشده</option>
-                        <option value="draft">پیش‌نویس</option>
-                    </select>
-                </div>
-                <Link
-                    href="/admin/courses/create"
-                    className="inline-flex items-center gap-2 self-start rounded-xl bg-gradient-to-l from-brand-600 to-brand-500 px-4 py-2.5 text-sm font-bold text-white shadow-glow transition-all hover:from-brand-700 hover:to-brand-600"
-                >
-                    <Plus className="size-4" aria-hidden /> ایجاد دوره جدید
-                </Link>
-            </div>
+            {/* 12-Stage Curriculum Quick Editor + Parent-Child Links Manager */}
+            {mvpStages.length > 0 && activeStage && currentStageDraft && (
+                <section className="grid gap-6 lg:grid-cols-2">
+                    <div className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-navy/5 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="text-sm font-black text-navy">
+                                ویرایش سریع نقشه ۱۲ مرحله‌ای (ذخیره در فایل سرور)
+                            </h3>
+                            <select
+                                value={selectedStageNum}
+                                onChange={(e) => setSelectedStageNum(Number(e.target.value))}
+                                className="rounded-xl border border-navy/10 bg-soft-gray/50 px-3 py-1.5 text-xs font-black text-navy"
+                            >
+                                {mvpStages.map((s, idx) => (
+                                    <option key={`stage-${s.stageNumber}-${idx}`} value={s.stageNumber}>
+                                        مرحله {s.stageNumber}: {s.title}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
-            {/* Courses Table */}
-            <div className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-navy/5">
-                <div className="overflow-x-auto">
-                    <table className="w-full min-w-[780px] text-right">
-                        <thead>
-                            <tr className="border-b border-navy/5 bg-soft-gray/60 text-xs font-black text-navy/50">
-                                <th className="px-5 py-3.5">دوره آموزشی</th>
-                                <th className="px-5 py-3.5">دسته‌بندی</th>
-                                <th className="px-5 py-3.5">مدرس / راهبر</th>
-                                <th className="px-5 py-3.5">سطح و نوع</th>
-                                <th className="px-5 py-3.5">شهریه</th>
-                                <th className="px-5 py-3.5">دانش‌پذیران</th>
-                                <th className="px-5 py-3.5">وضعیت انتشار</th>
-                                <th className="px-5 py-3.5">عملیات مدیریت</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredCourses.map((course) => (
-                                <tr
-                                    key={course.id}
-                                    className={`border-b border-navy/5 text-sm transition-colors last:border-0 hover:bg-soft-gray/50 ${
-                                        course.is_vip ? 'bg-amber-50/35' : ''
-                                    }`}
-                                >
-                                    <td className="px-5 py-4">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-black text-navy">{course.title}</span>
-                                            {course.is_vip && (
-                                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
-                                                    <Crown className="size-3" />
-                                                    VIP
-                                                </span>
-                                            )}
+                        <div>
+                            <label className="mb-1 block text-xs font-bold text-navy/65">عنوان مرحله</label>
+                            <input
+                                value={currentStageDraft.title}
+                                onChange={(e) =>
+                                    setStageEdits((prev) => ({
+                                        ...prev,
+                                        [activeStage.stageNumber]: {
+                                            ...currentStageDraft,
+                                            title: e.target.value,
+                                        },
+                                    }))
+                                }
+                                className="w-full rounded-xl border border-navy/10 px-3 py-2 text-xs font-bold"
+                            />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-bold text-navy/65">هدف مرحله</label>
+                            <input
+                                value={currentStageDraft.goal}
+                                onChange={(e) =>
+                                    setStageEdits((prev) => ({
+                                        ...prev,
+                                        [activeStage.stageNumber]: {
+                                            ...currentStageDraft,
+                                            goal: e.target.value,
+                                        },
+                                    }))
+                                }
+                                className="w-full rounded-xl border border-navy/10 px-3 py-2 text-xs"
+                            />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-xs font-bold text-navy/65">خروجی قابل تحویل</label>
+                            <input
+                                value={currentStageDraft.deliverable}
+                                onChange={(e) =>
+                                    setStageEdits((prev) => ({
+                                        ...prev,
+                                        [activeStage.stageNumber]: {
+                                            ...currentStageDraft,
+                                            deliverable: e.target.value,
+                                        },
+                                    }))
+                                }
+                                className="w-full rounded-xl border border-navy/10 px-3 py-2 text-xs"
+                            />
+                        </div>
+                        <button
+                            type="button"
+                            onClick={saveStageQuickEdit}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-black text-white hover:bg-brand-700 cursor-pointer"
+                        >
+                            <Save className="size-3.5" /> ذخیره تغییرات مرحله
+                        </button>
+                    </div>
+
+                    <div className="rounded-2xl bg-white p-5 shadow-soft ring-1 ring-navy/5 space-y-3">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-black text-navy">
+                                مدیریت پیوند والد و دانش‌آموز ({sanitizeDemoPersonaLabel(parentProfile?.name) || 'والد نمونه'})
+                            </h3>
+                            <span className="rounded-lg bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
+                                داده آزمایشی
+                            </span>
+                        </div>
+                        <form onSubmit={addParentLink} className="grid gap-2 sm:grid-cols-[1fr_8rem_auto]">
+                            <select
+                                value={linkStudentId}
+                                onChange={(e) => setLinkStudentId(Number(e.target.value))}
+                                className="rounded-xl border border-navy/10 px-3 py-2 text-xs font-bold"
+                            >
+                                {mvpStudents.map((st, idx) => (
+                                    <option key={`st-${st.id}-${idx}`} value={st.id}>
+                                        {sanitizeDemoPersonaLabel(st.name)} ({st.grade})
+                                    </option>
+                                ))}
+                            </select>
+                            <input
+                                value={linkRelation}
+                                onChange={(e) => setLinkRelation(e.target.value)}
+                                placeholder="نسبت (والد)"
+                                className="rounded-xl border border-navy/10 px-3 py-2 text-xs"
+                            />
+                            <button
+                                type="submit"
+                                className="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white hover:bg-emerald-700 cursor-pointer"
+                            >
+                                <UserPlus className="size-3.5" /> اتصال
+                            </button>
+                        </form>
+
+                        <div className="space-y-2 pt-1">
+                            {parentChildLinks.map((link, idx) => {
+                                const st = mvpStudents.find((s) => s.id === link.studentId);
+                                return (
+                                    <div
+                                        key={`link-${link.id}-${link.studentId}-${idx}`}
+                                        className="flex items-center justify-between rounded-xl border border-navy/8 bg-soft-gray/40 px-3 py-2 text-xs"
+                                    >
+                                        <div>
+                                            <strong className="font-black text-navy">
+                                                {sanitizeDemoPersonaLabel(st?.name) || `دانش‌آموز #${link.studentId}`}
+                                            </strong>
+                                            <span className="mr-2 text-navy/55">
+                                                ({link.relation}) · ثبت: {link.linkedAt}
+                                            </span>
                                         </div>
-                                        <div className="mt-0.5 text-xs text-navy/40" dir="ltr">
-                                            /courses/{course.slug}
-                                        </div>
-                                    </td>
-                                    <td className="px-5 py-4 text-xs font-bold text-navy/65">
-                                        {course.category || 'نوجوانان و والدین'}
-                                    </td>
-                                    <td className="px-5 py-4 text-xs font-bold text-navy/65">
-                                        {course.instructor?.name ?? 'دکتر علیرضا بیدی'}
-                                    </td>
-                                    <td className="px-5 py-4">
-                                        <div className="flex flex-col gap-1 items-start">
-                                            <Badge tone="navy">{course.level}</Badge>
-                                            <span className="text-[11px] text-navy/50">{course.delivery_mode}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-5 py-4">
-                                        <div className="font-black text-brand-700">
-                                            {formatPrice(course.discount_price ?? course.price)}
-                                        </div>
-                                        {course.discount_price && course.discount_price < course.price && (
-                                            <div className="text-xs text-navy/35 line-through">
-                                                {formatPrice(course.price)}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="px-5 py-4 text-xs font-black text-navy/70">
-                                        {toFa(course.students_count)} نفر
-                                    </td>
-                                    <td className="px-5 py-4">
-                                        <div className="flex flex-wrap gap-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => togglePublished(course)}
-                                                className="cursor-pointer"
-                                                title="کلیک برای تغییر وضعیت انتشار"
-                                            >
-                                                {course.is_published ? (
-                                                    <Badge tone="green">منتشرشده</Badge>
-                                                ) : (
-                                                    <Badge tone="gray">پیش‌نویس</Badge>
-                                                )}
-                                            </button>
-                                            {course.is_featured && <Badge tone="gold">ویژه</Badge>}
-                                            {course.is_in_person && <Badge tone="navy">حضوری</Badge>}
-                                        </div>
-                                    </td>
-                                    <td className="px-5 py-4">
-                                        <div className="flex items-center gap-1.5">
-                                            <Link
-                                                href={`/admin/courses/${course.id}/edit`}
-                                                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-black text-brand-700 transition-colors hover:bg-brand-100"
-                                                aria-label="ویرایش"
-                                            >
-                                                <Pencil className="size-3.5" />
-                                                <span>ویرایش</span>
-                                            </Link>
-                                            <Link
-                                                href={`/courses/${course.slug}`}
-                                                className="flex size-8 items-center justify-center rounded-lg bg-soft-gray text-navy/60 transition-colors hover:bg-brand-100 hover:text-brand-700"
-                                                title="مشاهده در سایت"
-                                            >
-                                                <ExternalLink className="size-3.5" />
-                                            </Link>
-                                            {!course.is_vip && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => destroy(course)}
-                                                    className="flex size-8 items-center justify-center rounded-lg bg-soft-gray text-navy/60 transition-colors hover:bg-red-50 hover:text-red-600"
-                                                    aria-label="حذف"
-                                                >
-                                                    <Trash2 className="size-3.5" />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                            {filteredCourses.length === 0 && (
-                                <tr>
-                                    <td colSpan={8} className="px-5 py-12 text-center text-sm text-navy/45">
-                                        دوره‌ای با این مشخصات یافت نشد.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                router.delete(`/admin/parent-links/${link.id}`, {
+                                                    preserveScroll: true,
+                                                })
+                                            }
+                                            className="rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-100 cursor-pointer"
+                                            title="حذف اتصال"
+                                        >
+                                            <Trash2 className="size-3.5" />
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {/* Canonical Single-Course Mansion View (Replaces Legacy Multi-Course Catalog) */}
+            <div className="flex flex-col gap-5 rounded-3xl border border-[#C89A54]/30 bg-[#0B2F22]/90 p-6 text-[#FAF8F2] shadow-sm">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <div className="inline-flex items-center gap-2 rounded-full border border-[#C89A54]/35 bg-[#072118]/70 px-3 py-1 text-xs font-semibold text-[#C89A54]">
+                            <Crown className="size-3.5" />
+                            <span>برنامهٔ مرجع و انحصاری عمارت رشد</span>
+                        </div>
+                        <h2 className="mt-3 text-xl font-black text-[#FAF8F2]">
+                            طراحی آینده نوجوان (designing-teen-future)
+                        </h2>
+                        <p className="mt-1.5 max-w-2xl text-xs leading-6 text-[#FAF8F2]/75">
+                            تنها برنامهٔ فعال عمارت رشد؛ مقادیر اجرایی مستقیماً از منبع واحد حقیقت بارگذاری می‌شوند و در صورت خالی بودن مقادیر تصمیم مالک، عبارت «به‌زودی اعلام می‌شود» نمایش داده می‌شود.
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <Link
+                            href="/admin/executive-specs"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#C89A54] px-4 py-2.5 text-xs font-bold text-[#072118] transition hover:bg-[#D8AA64]"
+                        >
+                            <SlidersHorizontal className="size-4" />
+                            <span>ویرایش مشخصات اجرایی ←</span>
+                        </Link>
+                        <Link
+                            href="/courses/designing-teen-future"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#C89A54]/40 bg-[#072118]/60 px-4 py-2.5 text-xs font-bold text-[#FAF8F2] transition hover:bg-[#072118]"
+                        >
+                            <ExternalLink className="size-4 text-[#C89A54]" />
+                            <span>مشاهده صفحه عمومی دوره</span>
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Dynamic Executive Cards */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {projection.courseCards.map((card) => (
+                        <div
+                            key={card.key}
+                            className="flex flex-col justify-between rounded-2xl border border-[#C89A54]/20 bg-[#072118]/60 p-4"
+                        >
+                            <span className="text-xs font-medium text-[#FAF8F2]/60">{card.label}</span>
+                            <div className="mt-2 flex items-baseline justify-between">
+                                <span className={`text-base font-black ${card.isFinalized ? 'text-[#FAF8F2]' : 'text-[#C89A54]'}`}>
+                                    {card.value}
+                                </span>
+                                {card.isFinalized ? (
+                                    <span className="text-[10px] font-bold text-emerald-400">تأییدشده</span>
+                                ) : (
+                                    <span className="text-[10px] text-[#C89A54]/80">تصمیم مالک</span>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Retired Legacy Courses Note */}
+                <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#072118]/40 p-4 text-xs text-[#FAF8F2]/70">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#C89A54]" />
+                    <p className="leading-6">
+                        <strong className="text-[#FAF8F2]">وضعیت دوره‌های کاتالوگی قدیمی:</strong> دوره‌های متفرقه (آموزش هوش مصنوعی، کارآفرینی عمومی و کمپ تابستانه) جهت جلوگیری از درج ارقام، اساتید یا ظرفیت‌های تأییدنشده بازنشسته شده‌اند. همهٔ دسترسی‌های عمومی و لینک‌ها منحصراً به برنامهٔ ۱۲ دری هدایت می‌شوند.
+                    </p>
                 </div>
             </div>
         </div>
     );
 }
 
-CoursesIndex.layout = (page: ReactNode) => <AdminLayout title="مدیریت دوره‌ها و دوره پریمیوم VIP">{page}</AdminLayout>;
+CoursesIndex.layout = (page: ReactNode) => (
+    <AdminLayout title="مدیریت دوره‌ها، مراحل ۱۲گانه و پیوند والدین">{page}</AdminLayout>
+);

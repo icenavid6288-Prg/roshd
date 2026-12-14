@@ -3,12 +3,9 @@ import {
     Bell,
     CheckCheck,
     CreditCard,
-    MessageSquare,
     ShieldCheck,
-    Sparkles,
     Target,
     Ticket,
-    X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -53,7 +50,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     {
         id: 'n4',
         title: 'تیکت پشتیبانی جدید',
-        description: 'سارا محمدی: سوال پیرامون نحوه دریافت گواهینامه پایان دوره کارآفرینی.',
+        description: 'دانش‌پذیر: سوال پیرامون نحوه دریافت گواهینامه پایان دوره.',
         time: '۴ ساعت پیش',
         type: 'ticket',
         read: true,
@@ -110,12 +107,12 @@ export default function AdminNotificationsPopover() {
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative rounded-xl p-2 text-navy/60 transition-colors hover:bg-soft-gray hover:text-navy"
+                className="relative rounded-xl p-2 text-[var(--site-text-muted)] transition-colors hover:bg-[var(--site-card)] hover:text-[var(--site-text)]"
                 aria-label="اعلان‌ها"
             >
                 <Bell className="size-5" />
                 {unreadCount > 0 && (
-                    <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white shadow-sm ring-2 ring-white">
+                    <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-black text-white ring-2 ring-[var(--site-surface)]">
                         {unreadCount}
                     </span>
                 )}
@@ -123,15 +120,15 @@ export default function AdminNotificationsPopover() {
 
             {isOpen && (
                 <div
-                    className="absolute left-0 top-full z-50 mt-2 w-80 sm:w-96 overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-navy/10"
+                    className="absolute left-0 top-full z-50 mt-2 w-80 sm:w-96 overflow-hidden rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] shadow-2xl"
                     dir="rtl"
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between border-b border-navy/5 px-4 py-3">
+                    <div className="flex items-center justify-between border-b border-[var(--site-border)] px-4 py-3">
                         <div className="flex items-center gap-2">
-                            <h3 className="text-xs font-black text-navy">مرکز اعلان‌های زنده</h3>
+                            <h3 className="text-xs font-black text-[var(--site-text)]">مرکز اعلان‌های زنده</h3>
                             {unreadCount > 0 && (
-                                <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                                <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-500">
                                     {unreadCount} خوانده نشده
                                 </span>
                             )}
@@ -140,7 +137,7 @@ export default function AdminNotificationsPopover() {
                             <button
                                 type="button"
                                 onClick={markAllAsRead}
-                                className="flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-800"
+                                className="flex items-center gap-1 text-[11px] font-bold text-[var(--site-primary-ink)] hover:underline"
                             >
                                 <CheckCheck className="size-3.5" />
                                 خواندن همه
@@ -149,12 +146,14 @@ export default function AdminNotificationsPopover() {
                     </div>
 
                     {/* Filter tabs */}
-                    <div className="flex border-b border-navy/5 bg-soft-gray/40 px-3 py-1.5 text-xs font-bold">
+                    <div className="flex border-b border-[var(--site-border)] bg-[var(--site-card)] px-3 py-1.5 text-xs font-bold">
                         <button
                             type="button"
                             onClick={() => setTab('all')}
                             className={`rounded-lg px-2.5 py-1 transition-colors ${
-                                tab === 'all' ? 'bg-white text-navy font-black shadow-xs' : 'text-navy/55 hover:text-navy'
+                                tab === 'all'
+                                    ? 'bg-[var(--site-surface)] text-[var(--site-text)] font-black'
+                                    : 'text-[var(--site-text-muted)] hover:text-[var(--site-text)]'
                             }`}
                         >
                             همه اعلان‌ها ({notifications.length})
@@ -163,7 +162,9 @@ export default function AdminNotificationsPopover() {
                             type="button"
                             onClick={() => setTab('unread')}
                             className={`rounded-lg px-2.5 py-1 transition-colors ${
-                                tab === 'unread' ? 'bg-white text-navy font-black shadow-xs' : 'text-navy/55 hover:text-navy'
+                                tab === 'unread'
+                                    ? 'bg-[var(--site-surface)] text-[var(--site-text)] font-black'
+                                    : 'text-[var(--site-text-muted)] hover:text-[var(--site-text)]'
                             }`}
                         >
                             فقط جدیدها ({unreadCount})
@@ -171,9 +172,9 @@ export default function AdminNotificationsPopover() {
                     </div>
 
                     {/* Notification list */}
-                    <div className="max-h-80 overflow-y-auto divide-y divide-navy/5">
+                    <div className="max-h-80 overflow-y-auto divide-y divide-[var(--site-border)]">
                         {displayed.length === 0 ? (
-                            <div className="py-8 text-center text-xs font-bold text-navy/40">
+                            <div className="py-8 text-center text-xs font-bold text-[var(--site-text-muted)]">
                                 اعلان جدیدی وجود ندارد.
                             </div>
                         ) : (
@@ -185,24 +186,24 @@ export default function AdminNotificationsPopover() {
                                         markAsRead(item.id);
                                         setIsOpen(false);
                                     }}
-                                    className={`flex items-start gap-3 p-3.5 transition-colors hover:bg-soft-gray/60 ${
-                                        !item.read ? 'bg-brand-50/40' : ''
+                                    className={`flex items-start gap-3 p-3.5 transition-colors hover:bg-[var(--site-card)] ${
+                                        !item.read ? 'bg-[var(--site-card)]/60' : ''
                                     }`}
                                 >
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs ring-1 ring-navy/5">
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[var(--site-border)] bg-[var(--site-card)]">
                                         {getIcon(item.type)}
                                     </div>
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center justify-between gap-2">
-                                            <div className={`truncate text-xs ${!item.read ? 'font-black text-navy' : 'font-bold text-navy/75'}`}>
+                                            <div className={`truncate text-xs ${!item.read ? 'font-black text-[var(--site-text)]' : 'font-bold text-[var(--site-text-muted)]'}`}>
                                                 {item.title}
                                             </div>
-                                            {!item.read && <span className="size-2 shrink-0 rounded-full bg-brand-600" />}
+                                            {!item.read && <span className="size-2 shrink-0 rounded-full bg-[var(--site-primary)]" />}
                                         </div>
-                                        <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-navy/60">
+                                        <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-[var(--site-text-muted)]">
                                             {item.description}
                                         </p>
-                                        <div className="mt-1.5 text-[10px] font-bold text-navy/40">
+                                        <div className="mt-1.5 text-[10px] font-bold text-[var(--site-text-muted)]">
                                             {item.time}
                                         </div>
                                     </div>

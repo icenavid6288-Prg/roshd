@@ -39,42 +39,60 @@ export function Pagination({ meta, path, filters = {} }: PaginationProps) {
                 href={pageUrl(path, Math.max(1, meta.current_page - 1), filters)}
                 preserveScroll
                 preserveState
-                className={`flex size-10 items-center justify-center rounded-xl border text-navy transition-colors ${
-                    meta.current_page === 1
-                        ? 'pointer-events-none border-navy/5 bg-navy/5 opacity-35'
-                        : 'border-navy/10 bg-white hover:border-brand-300 hover:text-brand-700'
+                className={`flex size-10 items-center justify-center rounded-xl border transition-colors ${
+                    meta.current_page === 1 ? 'pointer-events-none opacity-35' : ''
                 }`}
+                style={{
+                    backgroundColor: 'var(--site-surface)',
+                    borderColor: 'var(--site-border)',
+                    color: 'var(--site-text)',
+                }}
                 aria-label="صفحه قبل"
             >
                 <ChevronRight className="size-4" aria-hidden />
             </Link>
 
-            {pages.map((page) => (
-                <Link
-                    key={page}
-                    href={pageUrl(path, page, filters)}
-                    preserveScroll
-                    preserveState
-                    className={`flex size-10 items-center justify-center rounded-xl text-sm font-black transition-colors ${
-                        page === meta.current_page
-                            ? 'bg-deep-green text-white shadow-soft'
-                            : 'border border-navy/10 bg-white text-navy/60 hover:border-brand-300 hover:text-brand-700'
-                    }`}
-                    aria-current={page === meta.current_page ? 'page' : undefined}
-                >
-                    {page.toLocaleString('fa-IR')}
-                </Link>
-            ))}
+            {pages.map((page) => {
+                const isCurrent = page === meta.current_page;
+                return (
+                    <Link
+                        key={page}
+                        href={pageUrl(path, page, filters)}
+                        preserveScroll
+                        preserveState
+                        className="flex size-10 items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-colors"
+                        style={
+                            isCurrent
+                                ? {
+                                      backgroundColor: 'var(--site-primary)',
+                                      borderColor: 'var(--site-primary)',
+                                      color: 'var(--site-primary-contrast)',
+                                  }
+                                : {
+                                      backgroundColor: 'var(--site-surface)',
+                                      borderColor: 'var(--site-border)',
+                                      color: 'var(--site-text-muted)',
+                                  }
+                        }
+                        aria-current={isCurrent ? 'page' : undefined}
+                    >
+                        {page.toLocaleString('fa-IR')}
+                    </Link>
+                );
+            })}
 
             <Link
                 href={pageUrl(path, Math.min(meta.last_page, meta.current_page + 1), filters)}
                 preserveScroll
                 preserveState
-                className={`flex size-10 items-center justify-center rounded-xl border text-navy transition-colors ${
-                    meta.current_page === meta.last_page
-                        ? 'pointer-events-none border-navy/5 bg-navy/5 opacity-35'
-                        : 'border-navy/10 bg-white hover:border-brand-300 hover:text-brand-700'
+                className={`flex size-10 items-center justify-center rounded-xl border transition-colors ${
+                    meta.current_page === meta.last_page ? 'pointer-events-none opacity-35' : ''
                 }`}
+                style={{
+                    backgroundColor: 'var(--site-surface)',
+                    borderColor: 'var(--site-border)',
+                    color: 'var(--site-text)',
+                }}
                 aria-label="صفحه بعد"
             >
                 <ChevronLeft className="size-4" aria-hidden />

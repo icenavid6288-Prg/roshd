@@ -6,11 +6,13 @@ import {
     CheckCircle2,
     Compass,
     Crown,
+    LifeBuoy,
     LockKeyhole,
     Plus,
     Receipt,
     Send,
     ShieldCheck,
+    SlidersHorizontal,
     Smartphone,
     UserRound,
     Wallet,
@@ -19,23 +21,15 @@ import { useState, type ReactNode } from 'react';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 import DeleteUserForm from './Partials/DeleteUserForm';
 import UserDashboardLayout from '@/Layouts/UserDashboardLayout';
+import ThemeToggle from '@/Components/ThemeToggle';
+import DemoRoleSwitcher from '@/Components/DemoRoleSwitcher';
 import { formatNumber, formatPrice } from '@/lib/format';
-import {
-    calculateLevelProgress,
-    defaultEarnedBadges,
-    defaultNotificationSettings,
-    defaultTalentDimensions,
-    defaultUserProfile,
-    defaultWalletOrders,
-    topUpWallet,
-    type SmartNotificationSettings,
-    type WalletOrder,
-} from '@/lib/profileLogic';
+import { calculateLevelProgress, topUpWallet, type SmartNotificationSettings } from '@/lib/profileLogic';
 import type { PageProps } from '@/types';
-
 import { useDynamicAppStore } from '@/lib/dynamicAppStore';
 
 export default function Edit({ mustVerifyEmail, status }: PageProps<{ mustVerifyEmail: boolean; status?: string }>) {
+    const { demoSession } = usePage<PageProps>().props;
     const { appState, updateAppState } = useDynamicAppStore();
     const {
         userProfile: profileState,
@@ -60,7 +54,9 @@ export default function Edit({ mustVerifyEmail, status }: PageProps<{ mustVerify
             userProfile: { ...prev.userProfile, walletBalance: result.balance },
             walletOrders: result.orders,
         }));
-        showFeedback(`کیف پول شما به مبلغ ${formatPrice(amount)} با موفقیت شارژ شد و با اپلیکیشن همگام گردید.`);
+        showFeedback(
+            `شارژ آزمایشی پیش‌نمایش (${formatPrice(amount)}) ثبت شد — پرداخت واقعی نیازمند اتصال سرویس درگاه است.`
+        );
     };
 
     const toggleNotif = (key: keyof SmartNotificationSettings) => {
@@ -71,171 +67,238 @@ export default function Edit({ mustVerifyEmail, status }: PageProps<{ mustVerify
                 [key]: !prev.notifSettings[key],
             },
         }));
-        showFeedback('تنظیمات پیامک و اعلان هوشمند ذخیره و با اپلیکیشن همگام شد.');
+        showFeedback('ترجیحات یادآوری در پیش‌نمایش ذخیره شد.');
     };
 
     const sendParentReportNow = () => {
-        const nowLabel = 'هم‌اکنون · ارسال پیامکی به والدین';
+        const nowLabel = 'پیش‌نمایش ثبت‌شده · نیازمند اتصال سرویس پیامک';
         updateAppState((prev) => ({
             ...prev,
             userProfile: { ...prev.userProfile, lastParentReportSentAt: nowLabel },
         }));
-        showFeedback(`کارنامه هفتگی و گزارش حضور به شماره والدین (${profileState.parentPhone}) پیامک شد.`);
+        showFeedback('پیش‌نمایش گزارش برای والدین آماده شد (در محیط آزمایشی پیامک واقعی ارسال نمی‌شود).');
     };
 
     return (
         <UserDashboardLayout>
-            <Head title="پروفایل جامع رشد و کیف پول" />
-            <div className="mx-auto flex max-w-6xl flex-col gap-6">
+            <Head title="پروفایل، پشتیبانی و تنظیمات" />
+            <div className="mx-auto flex max-w-5xl flex-col gap-6">
                 {toastBanner && (
-                    <div className="flex items-center gap-2.5 rounded-2xl border border-[#D6F39A]/50 bg-[#123E30] px-5 py-3.5 text-xs font-black text-white shadow-lift">
-                        <CheckCircle2 className="size-4 shrink-0 text-[#D6F39A]" />
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--site-primary)] bg-[var(--site-surface)] px-5 py-3.5 text-xs font-black text-[var(--site-text)]">
+                        <CheckCircle2 className="size-4 shrink-0 text-[var(--site-primary-ink)]" />
                         <span>{toastBanner}</span>
                     </div>
                 )}
 
-                {/* ── 1. VIP Growth Identity Header (No QR Code) ── */}
-                <section className="profile-hero relative overflow-hidden rounded-[2rem] bg-deep-gradient p-6 text-white shadow-lift md:p-8">
-                    <div className="pointer-events-none absolute -left-16 -top-20 size-72 rounded-full bg-brand-400/20 blur-3xl" aria-hidden />
-                    <div className="relative flex flex-wrap items-center justify-between gap-5">
+                {/* ── 1. Profile Identity Header + Quick Support & Today Links ── */}
+                <section className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] md:p-7">
+                    <div className="flex flex-wrap items-center justify-between gap-5">
                         <div className="flex items-center gap-4">
-                            <span className="flex size-16 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-400/15 text-2xl font-black text-amber-300 backdrop-blur-md">
+                            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-[#C89A54]/60 bg-[#0B2F22] text-xl font-black text-[#FFF5D9]">
                                 {profileState.name.slice(0, 1)}
                             </span>
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="text-2xl font-black">{profileState.name}</h2>
-                                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-0.5 text-xs font-black text-[#0D2E22]">
-                                        <Crown className="size-3.5" />
+                                    <h2 className="text-xl font-black text-[var(--site-text)]">
+                                        {profileState.name}
+                                    </h2>
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#0B2F22] px-2.5 py-0.5 text-xs font-bold text-[#E2BC7D]">
+                                        <Crown className="size-3.5" aria-hidden />
                                         {profileState.studentCode}
                                     </span>
                                 </div>
-                                <p className="mt-1 text-xs font-bold text-brand-200">
+                                <p className="mt-1 text-xs font-bold text-[var(--site-primary-ink)]">
                                     {profileState.gradeAndField} · {profileState.city}
                                 </p>
-                                <p className="mt-1 text-xs text-white/75">{profileState.bio}</p>
+                                <p className="mt-1 text-xs text-[var(--site-text-muted)]">{profileState.bio}</p>
                             </div>
                         </div>
+
                         <div className="flex flex-wrap items-center gap-2.5">
+                            <Link
+                                href="/dashboard/support"
+                                data-testid="profile-support-link"
+                                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#0B2F22] px-4 py-2 text-xs font-black text-[#FFF5D9] hover:bg-[#15543A]"
+                            >
+                                <LifeBuoy className="size-4 text-[#E2BC7D]" aria-hidden />
+                                پشتیبانی و ارسال تیکت
+                            </Link>
                             <button
                                 type="button"
                                 onClick={sendParentReportNow}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#D6F39A] px-4 py-2.5 text-xs font-black text-[#123E30] transition hover:brightness-105"
+                                className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-4 py-2 text-xs font-bold text-[var(--site-text)] hover:border-[#C89A54]"
                             >
-                                <Send className="size-3.5" />
-                                ارسال آنی کارنامه به والدین
+                                <Send className="size-3.5 text-[var(--site-primary-ink)]" aria-hidden />
+                                گزارش به والدین
                             </button>
                             <Link
                                 href="/dashboard"
-                                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-black text-white transition-colors hover:bg-white/20"
+                                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-4 py-2 text-xs font-bold text-[var(--site-text)] hover:border-[#C89A54]"
                             >
-                                <ArrowLeft className="size-4" /> بازگشت به داشبورد
+                                <ArrowLeft className="size-4" aria-hidden /> امروز
                             </Link>
                         </div>
                     </div>
 
-                    {/* Level & XP Bar */}
-                    <div className="relative mt-6 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-                        <div className="flex items-center justify-between text-xs font-black">
-                            <span className="text-amber-300">
+                    <div className="mt-6 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-4">
+                        <div className="flex items-center justify-between text-xs font-bold">
+                            <span className="text-[var(--site-text)]">
                                 سطح {formatNumber(profileState.levelNumber)}: {profileState.levelTitle}
                             </span>
-                            <span className="text-white/85">
-                                {formatNumber(profileState.xp)} از {formatNumber(profileState.nextLevelXp)} امتیاز رشد ({formatNumber(levelProgress)}٪)
+                            <span className="tabular-nums text-[var(--site-text-muted)]">
+                                {formatNumber(levelProgress)}٪ تکمیل‌شده
                             </span>
                         </div>
-                        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-black/30">
+                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--site-border)]">
                             <div
-                                className="h-full rounded-full bg-gradient-to-l from-amber-400 to-[#D6F39A]"
+                                className="h-full rounded-full bg-[#0B2F22]"
                                 style={{ width: `${levelProgress}%` }}
                             />
                         </div>
                     </div>
+                </section>
 
-                    {/* 3 Key Metrics */}
-                    <div className="relative mt-4 grid grid-cols-3 gap-3">
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-center">
-                            <div className="text-lg font-black text-white">{formatNumber(profileState.learningHours)} ساعت</div>
-                            <div className="text-[0.7rem] text-white/65">ساعت آموزش</div>
+                {/* ── 2. Appearance & Preview Settings (#settings) ── */}
+                <section
+                    id="settings"
+                    data-testid="profile-settings-section"
+                    className="scroll-mt-24 rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 md:p-7"
+                >
+                    <div className="mb-4 flex items-center gap-2.5">
+                        <span className="flex size-9 items-center justify-center rounded-xl border border-[#C89A54]/50 bg-[#0B2F22] text-[#E2BC7D]">
+                            <SlidersHorizontal className="size-4" aria-hidden />
+                        </span>
+                        <div>
+                            <h2 className="text-base font-black text-[var(--site-text)]">
+                                تنظیمات ظاهر و پیش‌نمایش
+                            </h2>
+                            <p className="text-xs text-[var(--site-text-muted)]">
+                                تغییر حالت روز/شب پنل و تنظیمات نمایشی محیط پیش‌نمایش
+                            </p>
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-center">
-                            <div className="text-lg font-black text-amber-300">{formatNumber(profileState.attendanceRate)}٪ حضور</div>
-                            <div className="text-[0.7rem] text-white/65">نظم کلاس VIP</div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-4">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className="text-xs font-bold text-[var(--site-text)]">نمای روشن / تیره:</span>
+                            <ThemeToggle />
                         </div>
-                        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-center">
-                            <div className="text-lg font-black text-[#D6F39A]">{formatNumber(profileState.badgesCount)} دستاورد</div>
-                            <div className="text-[0.7rem] text-white/65">نشان و مدرک</div>
-                        </div>
+
+                        {demoSession?.isDemoMode && (
+                            <div className="flex flex-wrap items-center gap-2" data-testid="settings-demo-switcher-wrap">
+                                <DemoRoleSwitcher />
+                            </div>
+                        )}
                     </div>
                 </section>
 
-                {/* ── 2. Teen Talent Assessment Dossier & Earned Badges ── */}
+                {/* ── 3. Teen Talent Assessment & Earned Achievements ── */}
                 <section className="grid gap-6 lg:grid-cols-2">
-                    <div className="profile-surface rounded-3xl p-6 md:p-7">
+                    <div className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6">
                         <div className="mb-5 flex items-center gap-3">
-                            <span className="profile-icon"><Compass className="size-5" /></span>
+                            <span className="flex size-9 items-center justify-center rounded-xl border border-[#C89A54]/50 bg-[#0B2F22] text-[#E2BC7D]">
+                                <Compass className="size-4" aria-hidden />
+                            </span>
                             <div>
-                                <h2 className="text-lg font-black text-navy">پرونده استعدادیابی نوجوان و بازخورد کوچ</h2>
-                                <p className="text-xs text-navy/55">ارزیابی ۳ شاخص کلیدی در کارگاه‌های حضوری و آنلاین</p>
+                                <h2 className="text-base font-black text-[var(--site-text)]">
+                                    پرونده استعدادیابی و بازخورد کوچ
+                                </h2>
+                                <p className="text-xs text-[var(--site-text-muted)]">
+                                    شاخص‌های کلیدی در کارگاه‌های حضوری و آنلاین
+                                </p>
                             </div>
                         </div>
-                        <div className="space-y-4">
+                        <div className="space-y-3.5">
                             {talentDimensions.map((dim) => (
-                                <div key={dim.id} className="rounded-2xl border border-navy/10 bg-[#fafbf7] p-4">
-                                    <div className="flex items-center justify-between text-xs font-black text-navy">
+                                <div
+                                    key={dim.id}
+                                    className="rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-4"
+                                >
+                                    <div className="flex items-center justify-between text-xs font-black text-[var(--site-text)]">
                                         <span>{dim.title}</span>
-                                        <span className="text-brand-700">{formatNumber(dim.score)}٪</span>
+                                        <span className="tabular-nums text-[var(--site-primary-ink)]">
+                                            {formatNumber(dim.score)}٪
+                                        </span>
                                     </div>
-                                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-navy/10">
-                                        <div className="h-full rounded-full bg-brand-600" style={{ width: `${dim.score}%` }} />
+                                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--site-border)]">
+                                        <div
+                                            className="h-full rounded-full bg-[#0B2F22]"
+                                            style={{ width: `${dim.score}%` }}
+                                        />
                                     </div>
-                                    <p className="mt-2 text-xs text-navy/60">{dim.summary}</p>
+                                    <p className="mt-2 text-xs text-[var(--site-text-muted)]">{dim.summary}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    <div className="profile-surface rounded-3xl p-6 md:p-7 flex flex-col justify-between">
+                    <div className="flex flex-col justify-between rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6">
                         <div>
                             <div className="mb-5 flex items-center gap-3">
-                                <span className="profile-icon profile-icon-gold"><Award className="size-5" /></span>
+                                <span className="flex size-9 items-center justify-center rounded-xl border border-[#C89A54]/50 bg-[#0B2F22] text-[#E2BC7D]">
+                                    <Award className="size-4" aria-hidden />
+                                </span>
                                 <div>
-                                    <h2 className="text-lg font-black text-navy">نشان‌ها و دستاوردهای کسب‌شده</h2>
-                                    <p className="text-xs text-navy/55">امتیازهای مسیر رشد و خوش‌قولی در دوره VIP</p>
+                                    <h2 className="text-base font-black text-[var(--site-text)]">
+                                        نشان‌ها و دستاوردهای ثبت‌شده
+                                    </h2>
+                                    <p className="text-xs text-[var(--site-text-muted)]">
+                                        خروجی‌های تأییدشده در دوره
+                                    </p>
                                 </div>
                             </div>
                             <div className="grid gap-3">
                                 {earnedBadges.map((badge) => (
-                                    <div key={badge.id} className="flex items-center justify-between rounded-2xl border border-navy/10 bg-[#fafbf7] p-4">
+                                    <div
+                                        key={badge.id}
+                                        className="flex items-center justify-between rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-3.5"
+                                    >
                                         <div>
-                                            <div className="text-sm font-black text-navy">{badge.title}</div>
-                                            <div className="mt-0.5 text-xs text-navy/60">{badge.subtitle}</div>
+                                            <div className="text-xs font-black text-[var(--site-text)]">
+                                                {badge.title}
+                                            </div>
+                                            <div className="mt-0.5 text-[11px] text-[var(--site-text-muted)]">
+                                                {badge.subtitle}
+                                            </div>
                                         </div>
-                                        <span className="text-xs font-bold text-brand-700">{badge.earnedDate}</span>
+                                        <span className="text-xs font-bold text-[var(--site-primary-ink)]">
+                                            {badge.earnedDate}
+                                        </span>
                                     </div>
                                 ))}
                             </div>
                         </div>
 
-                        {/* Smart Notifications & Parent SMS */}
-                        <div className="mt-6 border-t border-navy/10 pt-5">
-                            <div className="mb-3 flex items-center gap-2 text-sm font-black text-navy">
-                                <Bell className="size-4 text-brand-600" />
-                                تنظیمات پیامک هوشمند و گزارش والدین ({profileState.parentPhone})
+                        <div className="mt-5 border-t border-[var(--site-border)] pt-4">
+                            <div className="mb-3 flex items-center gap-2 text-xs font-black text-[var(--site-text)]">
+                                <Bell className="size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                                ترجیحات یادآوری والدین ({profileState.parentPhone})
                             </div>
-                            <div className="space-y-2.5 text-xs">
+                            <div className="space-y-2 text-xs">
                                 {[
-                                    { key: 'classSmsTwoHoursBefore' as const, label: 'پیامک یادآوری ۲ ساعت قبل از شروع هر کلاس' },
-                                    { key: 'parentAttendanceSms' as const, label: 'ارسال خودکار وضعیت حضور و غیاب به والدین' },
-                                    { key: 'dailyGoalAndHomeworkPush' as const, label: 'یادآوری تمرین روزانه و بوم هدف‌گذاری ۹۰ روزه' },
+                                    {
+                                        key: 'classSmsTwoHoursBefore' as const,
+                                        label: 'یادآوری ۲ ساعت قبل از شروع هر کلاس',
+                                    },
+                                    {
+                                        key: 'parentAttendanceSms' as const,
+                                        label: 'اطلاع‌رسانی وضعیت حضور و غیاب به والدین',
+                                    },
+                                    {
+                                        key: 'dailyGoalAndHomeworkPush' as const,
+                                        label: 'یادآوری تمرین هفتگی و مرحله فعلی',
+                                    },
                                 ].map((item) => (
-                                    <label key={item.key} className="flex cursor-pointer items-center justify-between rounded-xl border border-navy/10 bg-white px-3.5 py-2.5 font-bold text-navy">
+                                    <label
+                                        key={item.key}
+                                        className="flex min-h-[42px] cursor-pointer items-center justify-between rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-3.5 py-2 font-bold text-[var(--site-text)]"
+                                    >
                                         <span>{item.label}</span>
                                         <input
                                             type="checkbox"
                                             checked={notifSettings[item.key]}
                                             onChange={() => toggleNotif(item.key)}
-                                            className="size-4 rounded text-brand-600 focus:ring-brand-500"
+                                            className="size-4 rounded text-[#0B2F22]"
                                         />
                                     </label>
                                 ))}
@@ -244,71 +307,119 @@ export default function Edit({ mustVerifyEmail, status }: PageProps<{ mustVerify
                     </div>
                 </section>
 
-                {/* ── 3. Roshd Wallet, Instant Top-Up & Invoices ── */}
-                <section className="profile-surface rounded-3xl p-6 md:p-8">
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-navy/10 pb-5">
+                {/* ── 4. Wallet & Orders Preview ── */}
+                <section className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--site-border)] pb-4">
                         <div className="flex items-center gap-3">
-                            <span className="profile-icon"><Wallet className="size-5" /></span>
+                            <span className="flex size-9 items-center justify-center rounded-xl border border-[#C89A54]/50 bg-[#0B2F22] text-[#E2BC7D]">
+                                <Wallet className="size-4" aria-hidden />
+                            </span>
                             <div>
-                                <h2 className="text-lg font-black text-navy">کیف پول رشد و سوابق مالی</h2>
-                                <p className="text-xs text-navy/55">
-                                    موجودی فعلی: <strong className="text-brand-700">{formatPrice(profileState.walletBalance)}</strong> · اعتبار هدیه دعوت دوستان: <strong>{formatPrice(profileState.giftCredit)}</strong>
+                                <h2 className="text-base font-black text-[var(--site-text)]">
+                                    کیف پول و سوابق مالی
+                                </h2>
+                                <p className="text-xs text-[var(--site-text-muted)]">
+                                    موجودی پیش‌نمایش:{' '}
+                                    <strong className="tabular-nums text-[var(--site-primary-ink)]">
+                                        {formatPrice(profileState.walletBalance)}
+                                    </strong>{' '}
+                                    · اعتبار هدیه:{' '}
+                                    <strong className="tabular-nums">{formatPrice(profileState.giftCredit)}</strong>
                                 </p>
                             </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            {[200000, 500000, 1000000].map((amt) => (
+                            {[200000, 500000].map((amt) => (
                                 <button
                                     key={amt}
                                     type="button"
                                     onClick={() => handleWalletTopUp(amt)}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#123E30] px-4 py-2.5 text-xs font-black text-[#D6F39A] transition hover:brightness-110"
+                                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#0B2F22] px-3.5 py-2 text-xs font-black text-[#FFF5D9] hover:bg-[#15543A]"
                                 >
-                                    <Plus className="size-3.5" />
-                                    شارژ {formatPrice(amt)}
+                                    <Plus className="size-3.5" aria-hidden />
+                                    افزایش آزمایشی {formatPrice(amt)}
                                 </button>
                             ))}
                         </div>
                     </div>
 
-                    <div className="mt-5 grid gap-3 md:grid-cols-3">
+                    <div className="mt-4 grid gap-3 md:grid-cols-3">
                         {walletOrders.map((ord) => (
-                            <div key={ord.id} className="flex flex-col justify-between rounded-2xl border border-navy/10 bg-[#fafbf7] p-4">
+                            <div
+                                key={ord.id}
+                                className="flex flex-col justify-between rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-4"
+                            >
                                 <div>
-                                    <div className="flex items-center justify-between text-xs font-bold text-navy/50">
+                                    <div className="flex items-center justify-between text-[11px] font-bold text-[var(--site-text-muted)]">
                                         <span>{ord.category}</span>
                                         <span className="font-mono">{ord.invoiceCode}</span>
                                     </div>
-                                    <h3 className="mt-2 text-xs font-black text-navy">{ord.title}</h3>
+                                    <h3 className="mt-2 text-xs font-black text-[var(--site-text)]">
+                                        {ord.title}
+                                    </h3>
                                 </div>
-                                <div className="mt-4 flex items-center justify-between border-t border-navy/10 pt-3 text-xs font-bold">
-                                    <span className="text-navy/55">{ord.date}</span>
-                                    <span className="font-black text-brand-700">{formatPrice(ord.amount)}</span>
+                                <div className="mt-3 flex items-center justify-between border-t border-[var(--site-border)] pt-2.5 text-xs font-bold">
+                                    <span className="text-[var(--site-text-muted)]">{ord.date}</span>
+                                    <span className="font-black tabular-nums text-[var(--site-primary-ink)]">
+                                        {formatPrice(ord.amount)}
+                                    </span>
                                 </div>
                             </div>
                         ))}
                     </div>
                 </section>
 
-                {/* ── 4. Account Information Form & Security Status ── */}
+                {/* ── 5. Account Form & Security ── */}
                 <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-                    <div className="profile-surface rounded-3xl p-6 md:p-8">
-                        <div className="mb-6 flex items-start gap-3"><span className="profile-icon"><UserRound className="size-5" /></span><div><h2 className="text-lg font-black text-navy">ویرایش اطلاعات حساب</h2><p className="mt-1 text-xs leading-6 text-navy/50">نام و شماره موبایل حساب خود را به‌روز نگه دارید.</p></div></div>
+                    <div className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6">
+                        <div className="mb-5 flex items-start gap-3">
+                            <span className="flex size-9 items-center justify-center rounded-xl border border-[#C89A54]/50 bg-[#0B2F22] text-[#E2BC7D]">
+                                <UserRound className="size-4" aria-hidden />
+                            </span>
+                            <div>
+                                <h2 className="text-base font-black text-[var(--site-text)]">
+                                    ویرایش اطلاعات حساب
+                                </h2>
+                                <p className="mt-0.5 text-xs text-[var(--site-text-muted)]">
+                                    نام و شماره موبایل حساب خود را به‌روز نگه دارید.
+                                </p>
+                            </div>
+                        </div>
                         <UpdateProfileInformationForm mustVerifyEmail={mustVerifyEmail} status={status} />
                     </div>
 
-                    <aside className="profile-surface rounded-3xl p-6 md:p-8">
-                        <div className="mb-6 flex items-start gap-3"><span className="profile-icon profile-icon-gold"><ShieldCheck className="size-5" /></span><div><h2 className="text-lg font-black text-navy">وضعیت حساب</h2><p className="mt-1 text-xs leading-6 text-navy/50">اطلاعات امنیتی و آخرین گزارش والدین</p></div></div>
-                        <div className="flex flex-col gap-3">
-                            <div className="profile-status-row"><Smartphone className="size-4 text-brand-600" /><span>ورود با شماره موبایل</span><CheckCircle2 className="mr-auto size-4 text-brand-500" /></div>
-                            <div className="profile-status-row"><LockKeyhole className="size-4 text-brand-600" /><span>کد یک‌بارمصرف فعال</span><CheckCircle2 className="mr-auto size-4 text-brand-500" /></div>
-                            <div className="profile-status-row"><Receipt className="size-4 text-brand-600" /><span>آخرین گزارش والدین: {profileState.lastParentReportSentAt}</span></div>
+                    <aside className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6">
+                        <div className="mb-5 flex items-start gap-3">
+                            <span className="flex size-9 items-center justify-center rounded-xl border border-[#C89A54]/50 bg-[#0B2F22] text-[#E2BC7D]">
+                                <ShieldCheck className="size-4" aria-hidden />
+                            </span>
+                            <div>
+                                <h2 className="text-base font-black text-[var(--site-text)]">وضعیت حساب</h2>
+                                <p className="mt-0.5 text-xs text-[var(--site-text-muted)]">
+                                    اطلاعات امنیتی و آخرین گزارش والدین
+                                </p>
+                            </div>
                         </div>
-                        <div className="mt-6 rounded-2xl bg-brand-50 p-4 text-xs leading-6 text-brand-900 dark:bg-brand-950/40 dark:text-brand-100">تمامی اطلاعات پرونده استعدادیابی، کیف پول و پیشرفت دوره‌های شما به صورت یکپارچه بین وب‌سایت و اپلیکیشن همگام‌سازی شده است.</div>
+                        <div className="flex flex-col gap-3 text-xs text-[var(--site-text)]">
+                            <div className="flex items-center gap-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-3.5 py-2.5">
+                                <Smartphone className="size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                                <span>ورود با شماره موبایل</span>
+                                <CheckCircle2 className="mr-auto size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                            </div>
+                            <div className="flex items-center gap-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-3.5 py-2.5">
+                                <LockKeyhole className="size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                                <span>کد یک‌بارمصرف فعال</span>
+                                <CheckCircle2 className="mr-auto size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                            </div>
+                            <div className="flex items-center gap-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-3.5 py-2.5">
+                                <Receipt className="size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                                <span>آخرین گزارش والدین: {profileState.lastParentReportSentAt}</span>
+                            </div>
+                        </div>
                     </aside>
                 </section>
 
-                <section className="profile-danger rounded-3xl p-6 md:p-8">
+                <section className="rounded-2xl border border-rose-500/30 bg-[var(--site-surface)] p-6">
                     <DeleteUserForm />
                 </section>
             </div>

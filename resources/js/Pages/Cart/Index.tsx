@@ -28,23 +28,42 @@ interface CartProps {
 }
 
 export default function CartIndex() {
-    const { items, totals, auth, coupon = null } = usePage<PageProps & CartProps>().props;
+    const {
+        items = [],
+        totals = { subtotal: 0, discount: 0, total: 0 },
+        coupon = null,
+    } = usePage<PageProps & Partial<CartProps>>().props;
     const [couponCode, setCouponCode] = useState(coupon?.code ?? '');
-    const [quantities, setQuantities] = useState<Record<number, number>>(() => Object.fromEntries(items.map((item) => [item.id, item.quantity])));
+    const [quantities, setQuantities] = useState<Record<number, number>>(() =>
+        Object.fromEntries((items || []).map((item) => [item.id, item.quantity]))
+    );
+    const [submittingCheckout, setSubmittingCheckout] = useState(false);
 
     useEffect(() => {
-        setQuantities(Object.fromEntries(items.map((item) => [item.id, item.quantity])));
+        setQuantities(Object.fromEntries((items || []).map((item) => [item.id, item.quantity])));
         if (coupon) setCouponCode(coupon.code);
     }, [items, coupon]);
 
+    const formatPreviewAmount = (value?: number | null) =>
+        value && value > 0 ? formatPrice(value) : 'به‌زودی اعلام می‌شود';
+
     const updateQuantity = (item: CartItem, quantity: number) => {
-        const next = Math.max(1, Math.min(item.stock, quantity));
+        const next = Math.max(1, Math.min(item.stock || 10, quantity));
         setQuantities((current) => ({ ...current, [item.id]: next }));
         router.patch(`/cart/products/${item.id}`, { quantity: next }, { preserveScroll: true });
     };
 
     const removeItem = (item: CartItem) => {
         router.delete(`/cart/products/${item.id}`, { preserveScroll: true });
+    };
+
+    const handlePreviewCheckout = () => {
+        if (submittingCheckout) return;
+        setSubmittingCheckout(true);
+        router.post('/cart/checkout', {}, {
+            onFinish: () => setSubmittingCheckout(false),
+            onError: () => setSubmittingCheckout(false),
+        });
     };
 
     return (
@@ -58,7 +77,7 @@ export default function CartIndex() {
                         <div>
                             <div className="hero-kicker"><span className="hero-kicker-line" /><span>فروشگاه آموزشی</span></div>
                             <h1 className="mt-3 text-3xl font-black text-navy md:text-4xl">سبد خرید شما</h1>
-                            <p className="mt-2 text-sm leading-7 text-navy/55">محصولات انتخاب‌شده را بررسی کنید و خرید خود را کامل کنید.</p>
+                            <p className="mt-2 text-sm leading-7 text-navy/55">محصولات انتخاب‌شده در پیش‌نمایش را بررسی و ثبت کنید (درگاه پرداخت واقعی متصل نیست).</p>
                         </div>
                         <Link href="/shop" className="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-white/70 px-4 py-2.5 text-xs font-black text-brand-700 hover:bg-brand-50"><ArrowLeft className="size-4" /> ادامه خرید</Link>
                     </div>
@@ -70,7 +89,7 @@ export default function CartIndex() {
                                 <div className="relative flex flex-col gap-4">
                                     {items.map((item) => {
                                         const Icon = item.type === 'podcast' ? Headphones : BookOpen;
-                                        const hasDiscount = item.discount_price !== null && item.discount_price !== undefined;
+                                        const hasDiscount = item.discount_price !== null && item.discount_price !== undefined && item.discount_price > 0;
                                         return (
                                             <article key={item.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-navy/5 bg-white/75 p-4">
                                                 <Link href={`/shop/${item.slug}`} className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-600 to-deep-green text-white">
@@ -80,18 +99,18 @@ export default function CartIndex() {
                                                     <Link href={`/shop/${item.slug}`} className="line-clamp-2 text-sm font-black leading-6 text-navy hover:text-brand-700">{item.title}</Link>
                                                     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-navy/45">
                                                         <span className="rounded-md bg-brand-50 px-2 py-1 font-black text-brand-700">{item.purchase_mode_label}</span>
-                                                        <span>{formatPrice(item.final_price)} برای هر عدد</span>
-                                                        {hasDiscount && <span className="line-through">{formatPrice(item.price)}</span>}
+                                                        <span>{formatPreviewAmount(item.final_price)}</span>
+                                                        {hasDiscount && item.price > 0 && <span className="line-through">{formatPrice(item.price)}</span>}
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-1 rounded-xl border border-navy/10 bg-white px-1 py-1">
-                                                    <button type="button" onClick={() => updateQuantity(item, (quantities[item.id] ?? item.quantity) - 1)} className="flex size-7 items-center justify-center rounded-lg text-navy/50 hover:bg-brand-50 hover:text-brand-700" aria-label={`کاهش تعداد ${item.title}`} disabled={(quantities[item.id] ?? item.quantity) <= 1}><Minus className="size-3.5" /></button>
+                                                    <button type="button" onClick={() => updateQuantity(item, (quantities[item.id] ?? item.quantity) - 1)} className="flex size-7 items-center justify-center rounded-lg text-navy/50 hover:bg-brand-50 hover:text-brand-700 cursor-pointer" aria-label={`کاهش تعداد ${item.title}`} disabled={(quantities[item.id] ?? item.quantity) <= 1}><Minus className="size-3.5" /></button>
                                                     <span className="w-8 text-center text-sm font-black text-navy">{formatNumber(quantities[item.id] ?? item.quantity)}</span>
-                                                    <button type="button" onClick={() => updateQuantity(item, (quantities[item.id] ?? item.quantity) + 1)} className="flex size-7 items-center justify-center rounded-lg text-navy/50 hover:bg-brand-50 hover:text-brand-700" aria-label={`افزایش تعداد ${item.title}`} disabled={(quantities[item.id] ?? item.quantity) >= item.stock}><Plus className="size-3.5" /></button>
+                                                    <button type="button" onClick={() => updateQuantity(item, (quantities[item.id] ?? item.quantity) + 1)} className="flex size-7 items-center justify-center rounded-lg text-navy/50 hover:bg-brand-50 hover:text-brand-700 cursor-pointer" aria-label={`افزایش تعداد ${item.title}`} disabled={(quantities[item.id] ?? item.quantity) >= (item.stock || 10)}><Plus className="size-3.5" /></button>
                                                 </div>
                                                 <div className="flex items-center gap-3 sm:min-w-28 sm:justify-end">
-                                                    <strong className="text-sm font-black text-brand-700">{formatPrice(item.total)}</strong>
-                                                    <button type="button" onClick={() => removeItem(item)} className="text-navy/30 transition-colors hover:text-red-500" aria-label={`حذف ${item.title}`}><Trash2 className="size-4" /></button>
+                                                    <strong className="text-sm font-black text-brand-700">{formatPreviewAmount(item.total)}</strong>
+                                                    <button type="button" onClick={() => removeItem(item)} className="text-navy/30 transition-colors hover:text-red-500 cursor-pointer" aria-label={`حذف ${item.title}`}><Trash2 className="size-4" /></button>
                                                 </div>
                                             </article>
                                         );
@@ -110,21 +129,28 @@ export default function CartIndex() {
                                             router.post('/cart/coupon', { code: couponCode.replace(/\s+/g, '').toUpperCase() }, { preserveScroll: true, preserveState: false });
                                         }}
                                     >
-                                        <input value={couponCode} onChange={(event) => setCouponCode(event.target.value.toUpperCase())} placeholder="کد تخفیف" className="min-w-0 flex-1 rounded-xl border border-navy/10 bg-white px-3 py-2 text-xs font-bold text-navy outline-none focus:border-brand-500" />
+                                        <input value={couponCode} onChange={(event) => setCouponCode(event.target.value.toUpperCase())} placeholder="کد تخفیف (در پیش‌نمایش غیرفعال)" className="min-w-0 flex-1 rounded-xl border border-navy/10 bg-white px-3 py-2 text-xs font-bold text-navy outline-none focus:border-brand-500" />
                                         {coupon ? (
-                                            <button type="button" onClick={() => router.delete('/cart/coupon', { preserveScroll: true })} className="rounded-xl border border-navy/10 px-3 py-2 text-xs font-black text-navy/60">حذف</button>
+                                            <button type="button" onClick={() => router.delete('/cart/coupon', { preserveScroll: true })} className="rounded-xl border border-navy/10 px-3 py-2 text-xs font-black text-navy/60 cursor-pointer">حذف</button>
                                         ) : (
-                                            <button type="submit" className="rounded-xl bg-brand-50 px-3 py-2 text-xs font-black text-brand-700">اعمال</button>
+                                            <button type="submit" className="rounded-xl bg-brand-50 px-3 py-2 text-xs font-black text-brand-700 cursor-pointer">بررسی</button>
                                         )}
                                     </form>
                                     {coupon && <p className="mt-2 text-[0.7rem] font-bold text-brand-700">کد {coupon.code} اعمال شد.</p>}
                                     <div className="mt-6 flex flex-col gap-3 border-b border-navy/10 pb-5 text-sm">
-                                        <div className="flex items-center justify-between text-navy/55"><span>جمع محصولات</span><span>{formatPrice(totals.subtotal)}</span></div>
-                                        {totals.discount > 0 && <div className="flex items-center justify-between text-brand-700"><span>تخفیف</span><span>− {formatPrice(totals.discount)}</span></div>}
+                                        <div className="flex items-center justify-between text-navy/55"><span>جمع محصولات</span><span>{formatPreviewAmount(totals?.subtotal)}</span></div>
+                                        {totals?.discount > 0 && <div className="flex items-center justify-between text-brand-700"><span>تخفیف</span><span>− {formatPrice(totals.discount)}</span></div>}
                                     </div>
-                                    <div className="mt-5 flex items-center justify-between"><span className="font-black text-navy">مبلغ نهایی</span><strong className="text-xl font-black text-brand-700">{formatPrice(totals.total)}</strong></div>
-                                    <Link href="/cart/checkout" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep-green px-5 py-3.5 text-sm font-black text-white shadow-soft transition hover:bg-brand-700"><Check className="size-4" /> {auth.user ? 'ادامه و ثبت سفارش' : 'ورود و ادامه خرید'}</Link>
-                                    {!auth.user && <p className="mt-3 text-center text-[0.7rem] leading-5 text-navy/40">برای ثبت سفارش، ابتدا با شماره موبایل وارد شوید.</p>}
+                                    <div className="mt-5 flex items-center justify-between gap-2"><span className="font-black text-navy">وضعیت مبلغ</span><strong className="text-sm font-black text-brand-700">{formatPreviewAmount(totals?.total)}</strong></div>
+                                    <button
+                                        type="button"
+                                        disabled={submittingCheckout}
+                                        onClick={handlePreviewCheckout}
+                                        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep-green px-5 py-3.5 text-sm font-black text-white shadow-soft transition hover:bg-brand-700 cursor-pointer disabled:opacity-60"
+                                    >
+                                        <Check className="size-4" /> {submittingCheckout ? 'در حال ثبت پیش‌نمایش...' : 'ثبت پیش‌نمایش سفارش'}
+                                    </button>
+                                    <p className="mt-3 text-center text-[0.7rem] leading-5 text-navy/50">سفارش فقط در پیش‌نمایش ثبت می‌شود و درگاه پرداخت واقعی متصل نیست.</p>
                                 </div>
                             </aside>
                         </div>

@@ -5,13 +5,8 @@ import {
     CalendarDays,
     CalendarClock,
     HeartHandshake,
-    ListChecks,
-    Star,
-    Users,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { StatCard } from '@/Components/ui/StatCard';
-import { formatNumber, formatPrice } from '@/lib/format';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { PageProps } from '@/types';
 
@@ -52,8 +47,8 @@ function CoachAvatar({ coach, large = false }: { coach: CoachData; large?: boole
 }
 
 export default function CoachShow() {
-    const { coach, stats, availability } = usePage<
-        PageProps & { coach: CoachData; stats: { sessions: number; students: number; completed: number }; availability: AvailabilitySlot[] }
+    const { coach, availability = [] } = usePage<
+        PageProps & { coach: CoachData; availability: AvailabilitySlot[] }
     >().props;
 
     return (
@@ -72,12 +67,11 @@ export default function CoachShow() {
                             </div>
                             <h1 className="mt-3 text-3xl font-black leading-tight text-white md:text-5xl">{coach.name}</h1>
                             {coach.specialty && <p className="mt-2 text-sm font-black text-brand-300 md:text-base">{coach.specialty}</p>}
-                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                                {coach.is_featured && <span className="rounded-lg bg-gold/15 px-2.5 py-1 text-[0.65rem] font-black text-gold">کوچ برتر</span>}
-                                {coach.rating ? <span className="flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[0.65rem] font-black text-gold"><Star className="size-3.5 fill-gold" aria-hidden /> {formatNumber(coach.rating)}</span> : null}
-                                {coach.experience_years ? <span className="rounded-lg border border-white/15 px-2.5 py-1 text-[0.65rem] font-black text-white/70">{formatNumber(coach.experience_years)} سال تجربه</span> : null}
-                                {coach.hourly_rate ? <span className="rounded-lg border border-white/15 px-2.5 py-1 text-[0.65rem] font-black text-white/70">هزینه هر جلسه {formatPrice(coach.hourly_rate)}</span> : null}
-                            </div>
+                            {coach.is_featured && (
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <span className="rounded-lg bg-gold/15 px-2.5 py-1 text-[0.65rem] font-black text-gold">کوچ منتخب مرکز</span>
+                                </div>
+                            )}
                             {coach.bio && <p className="mt-4 max-w-2xl text-sm leading-8 text-white/70 md:text-base md:leading-9">{coach.bio}</p>}
                             <div className="mt-7 flex flex-wrap items-center gap-3">
                                 {availability.length > 0 ? (
@@ -94,17 +88,6 @@ export default function CoachShow() {
                                 </Link>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            <section className="reference-stat-section py-10 md:py-12">
-                <div className="container-site">
-                    <div className="reference-stat-bar grid grid-cols-2 gap-0 md:grid-cols-4">
-                        <StatCard dark icon={CalendarDays} value={stats.sessions} label="جلسه کوچینگ" />
-                        <StatCard dark icon={Users} value={stats.students} label="دانش‌آموز همراه" />
-                        <StatCard dark icon={ListChecks} value={stats.completed} label="جلسه تکمیل‌شده" />
-                        <StatCard dark icon={BriefcaseBusiness} value={coach.experience_years ?? 0} label="سال تجربه" />
                     </div>
                 </div>
             </section>

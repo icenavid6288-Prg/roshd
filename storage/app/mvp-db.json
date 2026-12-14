@@ -1,0 +1,3154 @@
+{
+  "version": 3,
+  "activeDemoRole": "admin",
+  "selectedChildId": 1,
+  "personas": {
+    "student": {
+      "id": 1,
+      "name": "نوید محمدی",
+      "phone": "09123456789",
+      "email": "navid@roshd.ir",
+      "roles": [
+        "student"
+      ],
+      "primaryRole": "student",
+      "is_first_login": false,
+      "grade": "پایه یازدهم",
+      "age": 16,
+      "school": "دبیرستان علامه حلی",
+      "bio": "دانش‌پذیر دوره یک‌ساله رشد نوجوانان (۱۳ تا ۲۰ سال)"
+    },
+    "parent": {
+      "id": 4,
+      "name": "مریم محمدی",
+      "phone": "09358889900",
+      "email": "parent@roshd.ir",
+      "roles": [
+        "parent"
+      ],
+      "primaryRole": "parent",
+      "is_first_login": false
+    },
+    "instructor": {
+      "id": 2,
+      "name": "استاد سارا رضایی",
+      "phone": "09122223344",
+      "email": "rezaei@roshd.ir",
+      "roles": [
+        "instructor"
+      ],
+      "primaryRole": "instructor",
+      "is_first_login": false,
+      "specialty": "مدرس مهارت‌های مدیریت شخصی و طراحی محصول آزمایشی"
+    },
+    "coach": {
+      "id": 3,
+      "name": "دکتر علیرضا بیدی",
+      "phone": "09120000001",
+      "email": "drbidi@roshd.ir",
+      "roles": [
+        "coach"
+      ],
+      "primaryRole": "coach",
+      "is_first_login": false,
+      "specialty": "کوچ ارشد استعدادیابی و کارآفرینی نوجوان (۱۳ تا ۲۰ سال)"
+    },
+    "admin": {
+      "id": 5,
+      "name": "مدیر سیستم مرکز رشد",
+      "phone": "09120000099",
+      "email": "admin@roshd.ir",
+      "roles": [
+        "super-admin",
+        "admin"
+      ],
+      "primaryRole": "admin",
+      "is_first_login": false
+    }
+  },
+  "students": [
+    {
+      "id": 1,
+      "name": "نوید محمدی",
+      "phone": "09123456789",
+      "email": "navid@roshd.ir",
+      "grade": "پایه یازدهم",
+      "age": 16,
+      "school": "دبیرستان علامه حلی",
+      "coachId": 3,
+      "isDemoData": true
+    },
+    {
+      "id": 10,
+      "name": "آرمان رضایی",
+      "phone": "09121112233",
+      "email": "arman@gmail.com",
+      "grade": "پایه نهم",
+      "age": 15,
+      "school": "دبیرستان شهید بهشتی",
+      "coachId": 3,
+      "isDemoData": true
+    }
+  ],
+  "parentChildLinks": [
+    {
+      "id": 1,
+      "parentId": 4,
+      "studentId": 1,
+      "relation": "والد (مادر)",
+      "linkedAt": "ثبت‌شده"
+    }
+  ],
+  "stages": [
+    {
+      "id": 1,
+      "stageNumber": 1,
+      "phaseNumber": 1,
+      "phaseTitle": "خودشناسی و کشف استعداد",
+      "title": "من کی هستم؟",
+      "goal": "شناخت ارزش‌های فردی، ویژگی‌های شخصیتی و استعدادهای پایه نوجوان",
+      "deliverable": "پروفایل خودشناسی کامل",
+      "sessions": [
+        {
+          "id": 1001,
+          "stageNumber": 1,
+          "title": "جلسه مرحله 1: من کی هستم؟",
+          "mode": "in_person",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سالن کارگاه مرکز رشد · کلاس حضوری",
+          "joinUrl": "#demo-room-stage-1",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-1",
+          "isDemoRecord": true,
+          "instructorName": "دکتر علیرضا بیدی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2001,
+          "stageNumber": 1,
+          "title": "تمرین جدول ارزش‌ها و نقاط قوت روزمره",
+          "description": "فعالیت عملی مرتبط با «من کی هستم؟» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3001,
+        "stageNumber": 1,
+        "title": "نگارش پروفایل خودشناسی و ۵ استعداد کلیدی",
+        "description": "لطفاً خروجی خود برای «پروفایل خودشناسی کامل» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 1",
+          "fileName": "stage-1-worksheet-demo.pdf",
+          "fileSizeKb": 252,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4001,
+        "stageNumber": 1,
+        "title": "آزمون کوتاه مرحله 1: من کی هستم؟",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 1 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 11,
+            "question": "هدف اصلی مرحله «من کی هستم؟» در دوره یک‌ساله چیست؟",
+            "options": [
+              "کشف ارزش‌ها، علایق و استعدادهای پایه برای انتخاب آگاهانه مسیر",
+              "حفظ کردن مطالب کتاب درسی بدون شناخت علایق شخصی",
+              "انتخاب شغل صرفاً بر اساس نظر دیگران"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 12,
+            "question": "خروجی قابل تحویل مرحله «من کی هستم؟» کدام مورد است؟",
+            "options": [
+              "پروفایل خودشناسی کامل",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 2,
+      "stageNumber": 2,
+      "phaseNumber": 2,
+      "phaseTitle": "عزت‌نفس، ذهنیت رشد، نظم و مدیریت شخصی",
+      "title": "من می‌توانم",
+      "goal": "پرورش ذهنیت رشد، عبور از ترس اشتباه و تقویت عزت‌نفس عملی",
+      "deliverable": "دفترچه شواهد موفقیت و ذهنیت رشد",
+      "sessions": [
+        {
+          "id": 1002,
+          "stageNumber": 2,
+          "title": "جلسه مرحله 2: من می‌توانم",
+          "mode": "webinar",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "اتاق وبینار آنلاین مرکز رشد",
+          "joinUrl": "#demo-room-stage-2",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-2",
+          "isDemoRecord": true,
+          "instructorName": "استاد سارا رضایی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2002,
+          "stageNumber": 2,
+          "title": "چالش تبدیل گفتگوی درونی منفی به جمله رشد",
+          "description": "فعالیت عملی مرتبط با «من می‌توانم» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3002,
+        "stageNumber": 2,
+        "title": "تدوین دفترچه شواهد موفقیت و ذهنیت رشد",
+        "description": "لطفاً خروجی خود برای «دفترچه شواهد موفقیت و ذهنیت رشد» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 2",
+          "fileName": "stage-2-worksheet-demo.pdf",
+          "fileSizeKb": 264,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4002,
+        "stageNumber": 2,
+        "title": "آزمون کوتاه مرحله 2: من می‌توانم",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 2 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 21,
+            "question": "در ذهنیت رشد، مواجهه با یک شکست یا خطای کوچک نشانه چیست؟",
+            "options": [
+              "فرصت تمرین، دریافت بازخورد و ارتقای مهارت",
+              "پایان توانمندی و توقف یادگیری",
+              "نیاز به پنهان کردن اشتباه از مربی"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 22,
+            "question": "خروجی قابل تحویل مرحله «من می‌توانم» کدام مورد است؟",
+            "options": [
+              "دفترچه شواهد موفقیت و ذهنیت رشد",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 3,
+      "stageNumber": 3,
+      "phaseNumber": 2,
+      "phaseTitle": "عزت‌نفس، ذهنیت رشد، نظم و مدیریت شخصی",
+      "title": "من خودم را مدیریت می‌کنم",
+      "goal": "نظم شخصی، کنترل حواس‌پرتی و اجرای برنامه هفتگی متعادل و عادت ۲۱ روزه",
+      "deliverable": "تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه",
+      "sessions": [
+        {
+          "id": 1003,
+          "stageNumber": 3,
+          "title": "جلسه مرحله 3: من خودم را مدیریت می‌کنم",
+          "mode": "in_person",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سالن کارگاه مرکز رشد · کلاس حضوری",
+          "joinUrl": "#demo-room-stage-3",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-3",
+          "isDemoRecord": true,
+          "instructorName": "استاد سارا رضایی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2003,
+          "stageNumber": 3,
+          "title": "ماتریس اولویت‌بندی کارهای مهم و فوری",
+          "description": "فعالیت عملی مرتبط با «من خودم را مدیریت می‌کنم» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3003,
+        "stageNumber": 3,
+        "title": "طراحی برنامه هفتگی مطالعه، مهارت و استراحت",
+        "description": "لطفاً خروجی خود برای «تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 3",
+          "fileName": "stage-3-worksheet-demo.pdf",
+          "fileSizeKb": 276,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4003,
+        "stageNumber": 3,
+        "title": "آزمون کوتاه مرحله 3: من خودم را مدیریت می‌کنم",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 3 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 31,
+            "question": "بهترین معیار برای برنامه‌ریزی هفتگی نوجوان کدام است؟",
+            "options": [
+              "تقسیم‌بندی واقع‌بینانه زمان میان درس، مهارت، خانواده و استراحت",
+              "نوشتن فهرست ۳۰ کار روزانه بدون زمان‌بندی",
+              "حذف کامل زمان استراحت و تفریح"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 32,
+            "question": "خروجی قابل تحویل مرحله «من خودم را مدیریت می‌کنم» کدام مورد است؟",
+            "options": [
+              "تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 4,
+      "stageNumber": 4,
+      "phaseNumber": 3,
+      "phaseTitle": "ارتباطات، فن بیان، ارائه و مهارت‌های انسانی",
+      "title": "ارتباط با دیگران",
+      "goal": "گوش دادن فعال، احترام متقابل، مرزبندی سالم و گفتگو با هم‌سالان و والدین",
+      "deliverable": "ساختار ارائه ۳ دقیقه‌ای و فن بیان شفاف",
+      "sessions": [
+        {
+          "id": 1004,
+          "stageNumber": 4,
+          "title": "جلسه مرحله 4: ارتباط با دیگران",
+          "mode": "webinar",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "اتاق وبینار آنلاین مرکز رشد",
+          "joinUrl": "#demo-room-stage-4",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-4",
+          "isDemoRecord": true,
+          "instructorName": "دکتر محمدرضا صادقی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2004,
+          "stageNumber": 4,
+          "title": "تمرین گوش دادن فعال بدون قضاوت به مدت ۵ دقیقه",
+          "description": "فعالیت عملی مرتبط با «ارتباط با دیگران» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3004,
+        "stageNumber": 4,
+        "title": "گزارش یک گفتگوی همدلانه و ساختار فن بیان شفاف",
+        "description": "لطفاً خروجی خود برای «ساختار ارائه ۳ دقیقه‌ای و فن بیان شفاف» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 4",
+          "fileName": "stage-4-worksheet-demo.pdf",
+          "fileSizeKb": 288,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4004,
+        "stageNumber": 4,
+        "title": "آزمون کوتاه مرحله 4: ارتباط با دیگران",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 4 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 41,
+            "question": "نخستین گام در ارتباط مؤثر و همدلانه چیست؟",
+            "options": [
+              "گوش دادن فعال و درک پیام طرف مقابل پیش از پاسخ‌دهی",
+              "قطع کردن صحبت دیگران برای اثبات نظر خود",
+              "پاسخ دادن صرفاً با پیامک کوتاه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 42,
+            "question": "خروجی قابل تحویل مرحله «ارتباط با دیگران» کدام مورد است؟",
+            "options": [
+              "ساختار ارائه ۳ دقیقه‌ای و فن بیان شفاف",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 5,
+      "stageNumber": 5,
+      "phaseNumber": 3,
+      "phaseTitle": "ارتباطات، فن بیان، ارائه و مهارت‌های انسانی",
+      "title": "صدای من و ارائه",
+      "goal": "ساختاردهی پیام، مدیریت استرس صحنه و ارائه ۳ دقیقه‌ای متقاعدکننده",
+      "deliverable": "ارائه ۳ دقیقه‌ای ضبط‌شده یا حضوری با بازخورد مدرس",
+      "sessions": [
+        {
+          "id": 1005,
+          "stageNumber": 5,
+          "title": "جلسه مرحله 5: صدای من و ارائه",
+          "mode": "in_person",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سالن ارائه مرکز رشد · کارگاه حضوری فن بیان",
+          "joinUrl": "#demo-room-stage-5",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-5",
+          "isDemoRecord": true,
+          "instructorName": "مهندس نیما رحیمی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2005,
+          "stageNumber": 5,
+          "title": "تمرین شروع طوفانی ارائه در ۳۰ ثانیه نخست",
+          "description": "فعالیت عملی مرتبط با «صدای من و ارائه» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3005,
+        "stageNumber": 5,
+        "title": "متن ساختاریافته و اسلایدهای ارائه ۳ دقیقه‌ای",
+        "description": "لطفاً خروجی خود برای «ارائه ۳ دقیقه‌ای ضبط‌شده یا حضوری با بازخورد مدرس» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 5",
+          "fileName": "stage-5-worksheet-demo.pdf",
+          "fileSizeKb": 300,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4005,
+        "stageNumber": 5,
+        "title": "آزمون کوتاه مرحله 5: صدای من و ارائه",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 5 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 51,
+            "question": "ساختار استاندارد یک ارائه کوتاه و اثرگذار شامل چه بخش‌هایی است؟",
+            "options": [
+              "شروع جذاب، پیام مرکزی با مثال روشن و جمع‌بندی دعوت‌به‌اقدام",
+              "خواندن مستقیم متن طولانی از روی برگه",
+              "شروع با عذرخواهی و پایان ناگهانی"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 52,
+            "question": "خروجی قابل تحویل مرحله «صدای من و ارائه» کدام مورد است؟",
+            "options": [
+              "ارائه ۳ دقیقه‌ای ضبط‌شده یا حضوری با بازخورد مدرس",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 6,
+      "stageNumber": 6,
+      "phaseNumber": 3,
+      "phaseTitle": "ارتباطات، فن بیان، ارائه و مهارت‌های انسانی",
+      "title": "حل مسئله و کار تیمی",
+      "goal": "تفکر تحلیلی، تقسیم نقش در تیم و حل تعارض‌های گروهی به‌صورت سازنده",
+      "deliverable": "بوم تحلیل مسئله و تقسیم وظایف پروژه تیمی",
+      "sessions": [
+        {
+          "id": 1006,
+          "stageNumber": 6,
+          "title": "جلسه مرحله 6: حل مسئله و کار تیمی",
+          "mode": "seminar",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سمینار کارگاهی مرکز رشد (حضوری + پخش آنلاین)",
+          "joinUrl": "#demo-room-stage-6",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-6",
+          "isDemoRecord": true,
+          "instructorName": "مهندس نیما رحیمی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2006,
+          "stageNumber": 6,
+          "title": "شبیه‌سازی حل بحران در تیم ۴ نفره",
+          "description": "فعالیت عملی مرتبط با «حل مسئله و کار تیمی» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3006,
+        "stageNumber": 6,
+        "title": "مستندسازی تقسیم نقش‌ها و راه‌حل پیشنهادی تیم",
+        "description": "لطفاً خروجی خود برای «بوم تحلیل مسئله و تقسیم وظایف پروژه تیمی» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 6",
+          "fileName": "stage-6-worksheet-demo.pdf",
+          "fileSizeKb": 312,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4006,
+        "stageNumber": 6,
+        "title": "آزمون کوتاه مرحله 6: حل مسئله و کار تیمی",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 6 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 61,
+            "question": "در یک تیم کارآمد، هنگام بروز اختلاف‌نظر چه رویکردی درست است؟",
+            "options": [
+              "تمرکز بر داده، هدف مشترک تیم و انتخاب راه‌حل قابل آزمایش",
+              "تحمیل نظر نفر اول بدون شنیدن ایده‌های دیگر",
+              "کناره‌گیری از کار گروهی"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 62,
+            "question": "خروجی قابل تحویل مرحله «حل مسئله و کار تیمی» کدام مورد است؟",
+            "options": [
+              "بوم تحلیل مسئله و تقسیم وظایف پروژه تیمی",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 7,
+      "stageNumber": 7,
+      "phaseNumber": 4,
+      "phaseTitle": "سواد دیجیتال، رسانه، امنیت و هوش مصنوعی",
+      "title": "دنیای دیجیتال و هوش مصنوعی",
+      "goal": "سواد رسانه، امنیت دیجیتال، تشخیص اخبار جعلی و کار مسئولانه با ابزارهای AI",
+      "deliverable": "چک‌لیست امنیت دیجیتال شخصی و پرامپت‌نامه پژوهشی",
+      "sessions": [
+        {
+          "id": 1007,
+          "stageNumber": 7,
+          "title": "جلسه مرحله 7: دنیای دیجیتال و هوش مصنوعی",
+          "mode": "webinar",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "اتاق وبینار آنلاین مرکز رشد",
+          "joinUrl": "#demo-room-stage-7",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-7",
+          "isDemoRecord": true,
+          "instructorName": "استاد کیوان مهرپویا",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2007,
+          "stageNumber": 7,
+          "title": "ممیزی حریم خصوصی و راستی‌آزمایی ۳ محتوای آنلاین",
+          "description": "فعالیت عملی مرتبط با «دنیای دیجیتال و هوش مصنوعی» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3007,
+        "stageNumber": 7,
+        "title": "طراحی راهنمای استفاده هوشمندانه و امن از AI در یادگیری",
+        "description": "لطفاً خروجی خود برای «چک‌لیست امنیت دیجیتال شخصی و پرامپت‌نامه پژوهشی» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 7",
+          "fileName": "stage-7-worksheet-demo.pdf",
+          "fileSizeKb": 324,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4007,
+        "stageNumber": 7,
+        "title": "آزمون کوتاه مرحله 7: دنیای دیجیتال و هوش مصنوعی",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 7 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 71,
+            "question": "مهم‌ترین اصل هنگام استفاده از هوش مصنوعی در پروژه‌های درسی چیست؟",
+            "options": [
+              "حفظ حریم خصوصی، راستی‌آزمایی اطلاعات و استفاده به‌عنوان ابزار کمک‌فکری",
+              "کپی کردن بدون بررسی خروجی مدل و ارسال نام و رمز عبور",
+              "باور کردن تمام ادعاهای خروجی بدون منبع"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 72,
+            "question": "خروجی قابل تحویل مرحله «دنیای دیجیتال و هوش مصنوعی» کدام مورد است؟",
+            "options": [
+              "چک‌لیست امنیت دیجیتال شخصی و پرامپت‌نامه پژوهشی",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 8,
+      "stageNumber": 8,
+      "phaseNumber": 5,
+      "phaseTitle": "برند شخصی، تولید محتوا و ساخت نمونه‌کار",
+      "title": "کشف مسیر تحصیلی و شغلی",
+      "goal": "پیوند دادن استعدادها با مشاغل آینده و ساخت نمونه‌کار و هویت حرفه‌ای اولیه",
+      "deliverable": "پورتفولیوی اولیه و نقشه مقایسه ۳ مسیر تحصیلی/شغلی",
+      "sessions": [
+        {
+          "id": 1008,
+          "stageNumber": 8,
+          "title": "جلسه مرحله 8: کشف مسیر تحصیلی و شغلی",
+          "mode": "in_person",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سالن کارگاه مرکز رشد · کلاس حضوری",
+          "joinUrl": "#demo-room-stage-8",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-8",
+          "isDemoRecord": true,
+          "instructorName": "دکتر علیرضا بیدی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2008,
+          "stageNumber": 8,
+          "title": "مصاحبه کوتاه یا پژوهش درباره یک شغل واقعی آینده",
+          "description": "فعالیت عملی مرتبط با «کشف مسیر تحصیلی و شغلی» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3008,
+        "stageNumber": 8,
+        "title": "پرونده مقایسه ۳ مسیر تحصیلی/شغلی و نمونه‌کار اول",
+        "description": "لطفاً خروجی خود برای «پورتفولیوی اولیه و نقشه مقایسه ۳ مسیر تحصیلی/شغلی» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 8",
+          "fileName": "stage-8-worksheet-demo.pdf",
+          "fileSizeKb": 336,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4008,
+        "stageNumber": 8,
+        "title": "آزمون کوتاه مرحله 8: کشف مسیر تحصیلی و شغلی",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 8 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 81,
+            "question": "هدف ساخت نمونه‌کار در بازه سنی ۱۳ تا ۲۰ سال چیست؟",
+            "options": [
+              "نمایش توانمندی‌های واقعی و تجربه عملی پیش از ورود به بازار کار",
+              "جایگزین کردن کامل تحصیلات رسمی",
+              "جمع‌آوری مدارک بدون مهارت عملی"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 82,
+            "question": "خروجی قابل تحویل مرحله «کشف مسیر تحصیلی و شغلی» کدام مورد است؟",
+            "options": [
+              "پورتفولیوی اولیه و نقشه مقایسه ۳ مسیر تحصیلی/شغلی",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 9,
+      "stageNumber": 9,
+      "phaseNumber": 6,
+      "phaseTitle": "کشف مسئله، محصول، بازاریابی، فروش اخلاقی و پروژه کارآفرینانه",
+      "title": "کشف مسئله واقعی",
+      "goal": "مشاهده محیط اطراف، مصاحبه با مخاطب واقعی و صورت‌بندی دقیق یک مسئله ارزشمند",
+      "deliverable": "پرونده تعریف مسئله و خلاصه ۵ مصاحبه کشف نیاز",
+      "sessions": [
+        {
+          "id": 1009,
+          "stageNumber": 9,
+          "title": "جلسه مرحله 9: کشف مسئله واقعی",
+          "mode": "webinar",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "اتاق وبینار آنلاین مرکز رشد",
+          "joinUrl": "#demo-room-stage-9",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-9",
+          "isDemoRecord": true,
+          "instructorName": "مهندس نیما رحیمی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2009,
+          "stageNumber": 9,
+          "title": "ثبت ۱۰ مشکل روزمره در مدرسه، محله یا خانواده",
+          "description": "فعالیت عملی مرتبط با «کشف مسئله واقعی» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3009,
+        "stageNumber": 9,
+        "title": "انتخاب یک مسئله واقعی و گزارش گفت‌وگو با ۵ کاربر",
+        "description": "لطفاً خروجی خود برای «پرونده تعریف مسئله و خلاصه ۵ مصاحبه کشف نیاز» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 9",
+          "fileName": "stage-9-worksheet-demo.pdf",
+          "fileSizeKb": 348,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4009,
+        "stageNumber": 9,
+        "title": "آزمون کوتاه مرحله 9: کشف مسئله واقعی",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 9 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 91,
+            "question": "پیش از ساخت محصول یا راه‌حل کارآفرینانه چه کاری باید انجام داد؟",
+            "options": [
+              "گفتگو با افراد درگیر و اطمینان از واقعی و مهم بودن مسئله",
+              "تولید انبوه محصول بدون پرسش از مخاطب",
+              "کپی کردن اولین تبلیغ شبکه‌های اجتماعی"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 92,
+            "question": "خروجی قابل تحویل مرحله «کشف مسئله واقعی» کدام مورد است؟",
+            "options": [
+              "پرونده تعریف مسئله و خلاصه ۵ مصاحبه کشف نیاز",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 10,
+      "stageNumber": 10,
+      "phaseNumber": 6,
+      "phaseTitle": "کشف مسئله، محصول، بازاریابی، فروش اخلاقی و پروژه کارآفرینانه",
+      "title": "خلق ارزش و محصول آزمایشی",
+      "goal": "طراحی کمینه محصول پذیرفتنی (MVP) و دریافت بازخورد صادقانه از مخاطبان",
+      "deliverable": "نسخه آزمایشی محصول/خدمت و جدول بازخورد کاربران",
+      "sessions": [
+        {
+          "id": 1010,
+          "stageNumber": 10,
+          "title": "جلسه مرحله 10: خلق ارزش و محصول آزمایشی",
+          "mode": "in_person",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "کارگاه نمونه‌سازی مرکز رشد · کلاس حضوری",
+          "joinUrl": "#demo-room-stage-10",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-10",
+          "isDemoRecord": true,
+          "instructorName": "استاد سارا رضایی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2010,
+          "stageNumber": 10,
+          "title": "ساخت نمونه اولیه کاغذی یا دیجیتال در ۴۵ دقیقه",
+          "description": "فعالیت عملی مرتبط با «خلق ارزش و محصول آزمایشی» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3010,
+        "stageNumber": 10,
+        "title": "مستندسازی محصول آزمایشی و ۳ اصلاح بر اساس بازخورد",
+        "description": "لطفاً خروجی خود برای «نسخه آزمایشی محصول/خدمت و جدول بازخورد کاربران» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 10",
+          "fileName": "stage-10-worksheet-demo.pdf",
+          "fileSizeKb": 360,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4010,
+        "stageNumber": 10,
+        "title": "آزمون کوتاه مرحله 10: خلق ارزش و محصول آزمایشی",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 10 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 101,
+            "question": "ویژگی اصلی یک محصول آزمایشی (MVP) مناسب برای نوجوان چیست؟",
+            "options": [
+              "ساده، کم‌هزینه و قابل تست سریع برای سنجش ارزش واقعی نزد مخاطب",
+              "نیازمند سرمایه‌گذاری میلیاردی پیش از اولین تست",
+              "بدون امکان اصلاح بر اساس نظر کاربر"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 102,
+            "question": "خروجی قابل تحویل مرحله «خلق ارزش و محصول آزمایشی» کدام مورد است؟",
+            "options": [
+              "نسخه آزمایشی محصول/خدمت و جدول بازخورد کاربران",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 11,
+      "stageNumber": 11,
+      "phaseNumber": 6,
+      "phaseTitle": "کشف مسئله، محصول، بازاریابی، فروش اخلاقی و پروژه کارآفرینانه",
+      "title": "پروژه کارآفرینی نوجوان",
+      "goal": "معرفی صادقانه، بازاریابی اخلاقی، برآورد هزینه و درآمد و اجرای مینی‌پروژه واقعی",
+      "deliverable": "گزارش اجرای پروژه کارآفرینی، پیام معرفی و تراز ساده",
+      "sessions": [
+        {
+          "id": 1011,
+          "stageNumber": 11,
+          "title": "جلسه مرحله 11: پروژه کارآفرینی نوجوان",
+          "mode": "in_person",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سالن اصلی مرکز رشد · کلاس حضوری پروژه",
+          "joinUrl": "#demo-room-stage-11",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-11",
+          "isDemoRecord": true,
+          "instructorName": "دکتر علیرضا بیدی",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2011,
+          "stageNumber": 11,
+          "title": "طراحی پیام فروش اخلاقی و شفاف بدون اغراق",
+          "description": "فعالیت عملی مرتبط با «پروژه کارآفرینی نوجوان» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3011,
+        "stageNumber": 11,
+        "title": "گزارش نهایی اجرای پروژه کارآفرینی نوجوان",
+        "description": "لطفاً خروجی خود برای «گزارش اجرای پروژه کارآفرینی، پیام معرفی و تراز ساده» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 11",
+          "fileName": "stage-11-worksheet-demo.pdf",
+          "fileSizeKb": 372,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4011,
+        "stageNumber": 11,
+        "title": "آزمون کوتاه مرحله 11: پروژه کارآفرینی نوجوان",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 11 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 111,
+            "question": "فروش اخلاقی در کارآفرینی نوجوان بر چه پایه‌ای استوار است؟",
+            "options": [
+              "شفافیت درباره ارزش واقعی، احترام به مشتری و پایبندی به تعهد",
+              "وعده‌های غیرواقعی برای جذب سریع خریدار",
+              "نادیده گرفتن بازخورد پس از تحویل"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 112,
+            "question": "خروجی قابل تحویل مرحله «پروژه کارآفرینی نوجوان» کدام مورد است؟",
+            "options": [
+              "گزارش اجرای پروژه کارآفرینی، پیام معرفی و تراز ساده",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    },
+    {
+      "id": 12,
+      "stageNumber": 12,
+      "phaseNumber": 6,
+      "phaseTitle": "کشف مسئله، محصول، بازاریابی، فروش اخلاقی و پروژه کارآفرینانه",
+      "title": "پرونده آینده و برنامه قدم بعدی",
+      "goal": "جمع‌بندی دستاوردهای ۱۲ مرحله، ارائه در روز دمو و تدوین برنامه اقدام گام بعدی",
+      "deliverable": "پرونده جامع آینده (Portfolio) و برنامه اقدام گام بعدی",
+      "sessions": [
+        {
+          "id": 1012,
+          "stageNumber": 12,
+          "title": "جلسه مرحله 12: پرونده آینده و برنامه قدم بعدی",
+          "mode": "seminar",
+          "dateLabel": "به‌زودی اعلام می‌شود",
+          "isoDate": "",
+          "timeLabel": "زمان‌بندی دوره به‌زودی اعلام می‌شود",
+          "durationMinutes": 90,
+          "locationOrPlatform": "سمینار اختتامیه و روز ارائه مرکز رشد (حضوری + آنلاین)",
+          "joinUrl": "#demo-room-stage-12",
+          "isDemoUrl": true,
+          "recordingUrl": "#demo-archive-stage-12",
+          "isDemoRecord": true,
+          "instructorName": "دکتر علیرضا بیدی و تیم مربیان",
+          "isDemoData": true
+        }
+      ],
+      "activities": [
+        {
+          "id": 2012,
+          "stageNumber": 12,
+          "title": "مرور دستاوردهای یک‌ساله و انتخاب ۳ عادت ماندگار",
+          "description": "فعالیت عملی مرتبط با «پرونده آینده و برنامه قدم بعدی» برای تثبیت یادگیری در بازه ۱۳ تا ۲۰ سال.",
+          "estimatedMinutes": 25,
+          "isDemoData": true
+        }
+      ],
+      "assignment": {
+        "id": 3012,
+        "stageNumber": 12,
+        "title": "ارسال پرونده جامع آینده (Portfolio) و برنامه اقدام گام بعدی",
+        "description": "لطفاً خروجی خود برای «پرونده جامع آینده (Portfolio) و برنامه اقدام گام بعدی» را به‌صورت متن یا فایل راهنما ارسال کنید.",
+        "dueDateLabel": "به‌زودی اعلام می‌شود",
+        "dueIsoDate": "",
+        "maxScore": 100,
+        "attachmentMeta": {
+          "title": "کاربرگ راهنمای مرحله 12",
+          "fileName": "stage-12-worksheet-demo.pdf",
+          "fileSizeKb": 384,
+          "mimeType": "application/pdf",
+          "isDemoAttachment": true
+        },
+        "isDemoData": true
+      },
+      "quiz": {
+        "id": 4012,
+        "stageNumber": 12,
+        "title": "آزمون کوتاه مرحله 12: پرونده آینده و برنامه قدم بعدی",
+        "description": "سنجش درک کاربردی مفاهیم مرحله 12 (داده آزمایشی).",
+        "passingScore": 70,
+        "timeLimitMinutes": 10,
+        "questions": [
+          {
+            "id": 121,
+            "question": "کاربرد اصلی «پرونده آینده و برنامه قدم بعدی» چیست؟",
+            "options": [
+              "ثبت مستند رشد یک‌ساله و مشخص کردن اقدام‌های مشخص برای فصل بعدی زندگی",
+              "بایگانی فایل بدون مراجعه مجدد",
+              "توقف یادگیری پس از پایان کلاس‌ها"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          },
+          {
+            "id": 122,
+            "question": "خروجی قابل تحویل مرحله «پرونده آینده و برنامه قدم بعدی» کدام مورد است؟",
+            "options": [
+              "پرونده جامع آینده (Portfolio) و برنامه اقدام گام بعدی",
+              "ارسال بدون خروجی مشخص",
+              "صرفاً حضور غیرفعال در گروه"
+            ],
+            "correctIndex": 0,
+            "score": 50
+          }
+        ],
+        "isDemoData": true
+      },
+      "isDemoData": true
+    }
+  ],
+  "studentProgress": {
+    "1": {
+      "completedSessionIds": [
+        1001,
+        1002
+      ],
+      "completedActivityIds": [
+        2001,
+        2002
+      ],
+      "bookmarkedLessonIds": [
+        1003
+      ],
+      "notes": {
+        "1001": "پنج استعداد برتر من: تحلیل سیستمی، حل مسئله، فن بیان، یادگیری سریع و طراحی."
+      }
+    },
+    "10": {
+      "completedSessionIds": [
+        1001
+      ],
+      "completedActivityIds": [
+        2001
+      ],
+      "bookmarkedLessonIds": [],
+      "notes": {}
+    }
+  },
+  "submissions": [
+    {
+      "id": 1,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "stageNumber": 1,
+      "assignmentId": 3001,
+      "title": "نگارش پروفایل خودشناسی و ۵ استعداد کلیدی",
+      "courseSlug": "designing-teen-future-vip",
+      "courseTitle": "برنامه جامع رشد و کارآفرینی نوجوان (۱۳ تا ۲۰ سال)",
+      "content": "فهرست ارزش‌های شخصی و تحلیل ۵ استعداد برتر در قالب فایل تمرین ثبت شد.",
+      "attachmentMeta": {
+        "fileName": "navid-stage1-identity-map.pdf",
+        "fileSizeKb": 312,
+        "mimeType": "application/pdf",
+        "isDemoAttachment": true
+      },
+      "status": "graded",
+      "score": 96,
+      "maxScore": 100,
+      "feedback": "دقیق، شفاف و منطبق با شواهد عملی کارگاه حضوری (داده آزمایشی).",
+      "submittedAt": "ثبت‌شده",
+      "gradedAt": "ثبت‌شده",
+      "isDemoData": true
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "stageNumber": 2,
+      "assignmentId": 3002,
+      "title": "تدوین دفترچه شواهد موفقیت و ذهنیت رشد",
+      "courseSlug": "designing-teen-future-vip",
+      "courseTitle": "برنامه جامع رشد و کارآفرینی نوجوان (۱۳ تا ۲۰ سال)",
+      "content": "شواهد ذهنیت رشد و بازنگری تجربه‌های یادگیری ثبت شد (دادهٔ نمایشی).",
+      "attachmentMeta": null,
+      "status": "graded",
+      "score": 94,
+      "maxScore": 100,
+      "feedback": "ثبت شواهد رشد و عبور از چالش‌ها با دقت انجام شده است (دادهٔ نمایشی).",
+      "submittedAt": "ثبت‌شده",
+      "gradedAt": "ثبت‌شده",
+      "isDemoData": true,
+      "nextStep": "تثبیت عادت‌های در ۳ و آماده‌سازی برای در ۴ (دادهٔ نمایشی).",
+      "reviewedBy": "کوچ همراه (دادهٔ نمایشی)",
+      "reviewedAt": "ثبت‌شده"
+    },
+    {
+      "id": 3,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "stageNumber": 3,
+      "assignmentId": 3003,
+      "title": "طراحی برنامه هفتگی مطالعه، مهارت و استراحت",
+      "courseSlug": "designing-teen-future-vip",
+      "courseTitle": "برنامه جامع رشد و کارآفرینی نوجوان (۱۳ تا ۲۰ سال)",
+      "content": "تقویم هفتگی متعادل و برنامهٔ عادت ۲۱ روزه تنظیم و ثبت شد (دادهٔ نمایشی).",
+      "submissionMode": "text",
+      "externalUrl": null,
+      "attachmentMeta": null,
+      "status": "graded",
+      "score": 95,
+      "maxScore": 100,
+      "feedback": "تقویم هفتگی متعادل و برنامهٔ عادت آمادهٔ ورود به در ۴ است (دادهٔ نمایشی).",
+      "nextStep": "تمرکز بر در ۴ (ارتباط با دیگران) و ساختار ارائه ۳ دقیقه‌ای (دادهٔ نمایشی).",
+      "reviewedBy": "کوچ همراه (دادهٔ نمایشی)",
+      "reviewedAt": "ثبت‌شده",
+      "submittedAt": "ثبت‌شده",
+      "gradedAt": "ثبت‌شده",
+      "isDemoData": true
+    }
+  ],
+  "quizAttempts": [
+    {
+      "id": 1,
+      "studentId": 1,
+      "stageNumber": 1,
+      "quizId": 4001,
+      "title": "آزمون کوتاه مرحله ۱: من کی هستم؟",
+      "answers": {
+        "11": [
+          0
+        ],
+        "12": [
+          0
+        ]
+      },
+      "score": 100,
+      "passed": true,
+      "inProgress": false,
+      "submittedAt": "ثبت‌شده",
+      "isDemoData": true
+    }
+  ],
+  "attendanceRecords": [
+    {
+      "id": 1,
+      "studentId": 1,
+      "stageNumber": 1,
+      "sessionTitle": "جلسه مرحله ۱: من کی هستم؟ (کارگاه حضوری)",
+      "dateLabel": "به‌زودی اعلام می‌شود",
+      "status": "present_in_person",
+      "note": "مشارکت فعال در تمرین گروهی (داده آزمایشی)",
+      "markedBy": "استاد سارا رضایی",
+      "updatedAt": "ثبت‌شده",
+      "isDemoData": true
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "stageNumber": 2,
+      "sessionTitle": "جلسه مرحله ۲: من می‌توانم (وبینار آنلاین)",
+      "dateLabel": "به‌زودی اعلام می‌شود",
+      "status": "present_online",
+      "note": "حضور کامل در وبینار اسکای‌روم (داده آزمایشی)",
+      "markedBy": "استاد سارا رضایی",
+      "updatedAt": "ثبت‌شده",
+      "isDemoData": true
+    },
+    {
+      "id": 3,
+      "studentId": 10,
+      "stageNumber": 1,
+      "sessionTitle": "جلسه مرحله ۱: من کی هستم؟ (کارگاه حضوری)",
+      "dateLabel": "به‌زودی اعلام می‌شود",
+      "status": "late",
+      "note": "۱۵ دقیقه تأخیر در ورود به کارگاه (داده آزمایشی)",
+      "markedBy": "استاد سارا رضایی",
+      "updatedAt": "ثبت‌شده",
+      "isDemoData": true
+    }
+  ],
+  "coachingSessions": [
+    {
+      "id": 201,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "coachId": 3,
+      "coachName": "دکتر علیرضا بیدی",
+      "title": "جلسه کوچینگ مرحله ۱ تا ۳ · تثبیت عادت‌های مطالعه و کشف مسیر",
+      "scheduledAt": "به‌زودی اعلام می‌شود",
+      "isoDate": "",
+      "durationMinutes": 60,
+      "mode": "online",
+      "meetingLink": "#demo-coaching-session-201",
+      "isDemoUrl": true,
+      "status": "confirmed",
+      "publicSummary": "برنامه‌ریزی گام‌به‌گام مراحل اول تا سوم و هماهنگی با خانواده در حال پیگیری است.",
+      "confidentialReport": "یادداشت محرمانه کوچ: نوجوان درباره انتخاب رشته با خانواده اختلاف نظر جزئی دارد؛ نیاز به گفتگوی بدون تنش در جلسه بعدی.",
+      "isDemoData": true
+    },
+    {
+      "id": 202,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "coachId": 3,
+      "coachName": "دکتر علیرضا بیدی",
+      "title": "جلسه ارزیابی اولیه خودشناسی و استعدادیابی",
+      "scheduledAt": "به‌زودی اعلام می‌شود",
+      "isoDate": "",
+      "durationMinutes": 60,
+      "mode": "in_person",
+      "meetingLink": "#demo-coaching-session-202",
+      "isDemoUrl": true,
+      "status": "completed",
+      "publicSummary": "نقاط قوت تحلیلی و ارتباطی شناسایی شد و تمرین دفترچه شواهد آغاز گردید.",
+      "confidentialReport": "یادداشت محرمانه کوچ: اعتمادبه‌نفس در جمع‌های جدید نیاز به تمرین تدریجی دارد.",
+      "isDemoData": true
+    }
+  ],
+  "goals": [
+    {
+      "id": 1,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "title": "تکمیل مراحل ۱ تا ۳ (خودشناسی و مدیریت شخصی)",
+      "status": "in_progress",
+      "dueDate": null,
+      "tasks": [
+        {
+          "id": 1,
+          "title": "ثبت ۵ استعداد کلیدی در مرحله ۱",
+          "done": true
+        },
+        {
+          "id": 2,
+          "title": "اجرای برنامه هفتگی به مدت ۲ هفته",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "studentId": 1,
+      "studentName": "نوید محمدی",
+      "title": "آماده‌سازی ارائه ۳ دقیقه‌ای در مرحله ۵",
+      "status": "in_progress",
+      "dueDate": null,
+      "tasks": [
+        {
+          "id": 3,
+          "title": "نگارش متن شروع طوفانی ارائه",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "availabilitySlots": [],
+  "events": [],
+  "registeredEventSlugs": [],
+  "leads": [
+    {
+      "id": 1,
+      "name": "آرمان رضایی",
+      "phone": "09121112233",
+      "email": "arman@gmail.com",
+      "need": "مسیر تحصیلی/شغلی — ثبت‌نام در برنامه یک‌ساله رشد نوجوان (۱۳ تا ۲۰ سال)",
+      "child_age": "۱۵–۱۷",
+      "teen_age_range": "۱۵–۱۷",
+      "main_concern": "مسیر تحصیلی/شغلی",
+      "grade": "پایه نهم",
+      "service_type": "برنامه جامع ۱۲ مرحله‌ای",
+      "source": "website",
+      "lead_source": "website",
+      "funnel": "ارزیابی اولیه",
+      "status": "consultation_booked",
+      "next_action": "تماس راهنما و هماهنگی زمان جلسه (داده آزمایشی)",
+      "created_at": "ثبت‌شده",
+      "createdAtIso": "2026-04-21T10:00:00Z",
+      "lead_score": 92,
+      "lead_score_breakdown": {
+        "source": 25,
+        "onboarding": 27,
+        "pricing": 20,
+        "age": 20
+      },
+      "user": {
+        "id": 10,
+        "name": "آرمان رضایی",
+        "phone": "09121112233"
+      },
+      "activities": [
+        {
+          "id": 1,
+          "type": "call",
+          "description": "تماس راهنما ثبت شد (داده آزمایشی).",
+          "created_at": "ثبت‌شده"
+        }
+      ],
+      "isDemoData": true
+    }
+  ],
+  "contacts": [],
+  "tickets": [],
+  "otpChallenges": {},
+  "registeredAccounts": [
+    {
+      "phone": "09123456789",
+      "name": "نوید محمدی",
+      "role": "student",
+      "createdAt": "2026-04-15T10:00:00Z"
+    },
+    {
+      "phone": "09358889900",
+      "name": "مریم محمدی",
+      "role": "parent",
+      "createdAt": "2026-04-15T10:00:00Z"
+    }
+  ],
+  "appState": {
+    "userProfile": {
+      "name": "نوید محمدی",
+      "studentCode": "VIP-403-892",
+      "gradeAndField": "پایه یازدهم · ریاضی و طراحی محصول",
+      "city": "تهران",
+      "phone": "09123456789",
+      "parentPhone": "09121112233",
+      "bio": "عضو دوره طراحی آینده نوجوان؛ متمرکز بر ساخت عادت‌های پایدار و انتخاب مسیر شغلی.",
+      "xp": 1450,
+      "nextLevelXp": 2000,
+      "levelNumber": 4,
+      "levelTitle": "معمار آینده",
+      "learningHours": 42,
+      "attendanceRate": 95,
+      "badgesCount": 6,
+      "referralCode": "ROSHD-NAVID",
+      "walletBalance": 480000,
+      "giftCredit": 150000,
+      "parentWeeklyReportEnabled": true,
+      "lastParentReportSentAt": "به‌زودی اعلام می‌شود",
+      "vipBadgeActive": true,
+      "vipStampCode": "VIP-ROSHD",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
+      "isAuthenticated": true
+    },
+    "walletOrders": [
+      {
+        "id": "ord-101",
+        "title": "ثبت‌نام دوره جامع طراحی آینده نوجوان (VIP)",
+        "category": "دوره VIP",
+        "date": "به‌زودی اعلام می‌شود",
+        "amount": 0,
+        "invoiceCode": "INV-881",
+        "status": "paid"
+      },
+      {
+        "id": "ord-102",
+        "title": "جلسه کوچینگ اختصاصی نقشه راه و استعدادیابی",
+        "category": "کوچینگ",
+        "date": "به‌زودی اعلام می‌شود",
+        "amount": 0,
+        "invoiceCode": "INV-904",
+        "status": "paid"
+      },
+      {
+        "id": "ord-103",
+        "title": "دفتر برنامه‌ریزی رشد و ژورنال عملگرایی",
+        "category": "فروشگاه",
+        "date": "به‌زودی اعلام می‌شود",
+        "amount": 0,
+        "invoiceCode": "INV-942",
+        "status": "paid"
+      }
+    ],
+    "talentDimensions": [
+      {
+        "id": "strategic",
+        "title": "تفکر استراتژیک و آینده‌نگری",
+        "score": 88,
+        "summary": "توانایی بالا در ترسیم مسیر ۱۲ مرحله‌ای و اولویت‌بندی پروژه‌های شخصی"
+      },
+      {
+        "id": "leadership",
+        "title": "رهبری تیمی و ارتباط موثر",
+        "score": 84,
+        "summary": "مشارکت فعال در کارگاه‌های حضوری و هدایت گفت‌وگوهای گروهی"
+      },
+      {
+        "id": "problem_solving",
+        "title": "حل مسئله خلاق و تصمیم‌گیری",
+        "score": 79,
+        "summary": "تحلیل دقیق چالش‌ها و ارائه راهکارهای اجرایی در تمرین‌های هفتگی"
+      }
+    ],
+    "earnedBadges": [
+      {
+        "id": "badge-punctual",
+        "title": "خوش‌قول‌ترین عضو VIP",
+        "subtitle": "حضور به‌موقع در کارگاه‌های متوالی",
+        "earnedDate": "در مسیر رشد",
+        "unlocked": true
+      },
+      {
+        "id": "badge-architect",
+        "title": "معمار مسیر ۱۲ مرحله‌ای",
+        "subtitle": "تدوین کامل بوم نقشه راه شخصی",
+        "earnedDate": "در مسیر رشد",
+        "unlocked": true
+      },
+      {
+        "id": "badge-streak",
+        "title": "پیوستگی ۲۱ روزه",
+        "subtitle": "ثبت مستمر گزارش تمرین روزانه",
+        "earnedDate": "در مسیر رشد",
+        "unlocked": true
+      }
+    ],
+    "notifSettings": {
+      "classSmsTwoHoursBefore": true,
+      "parentAttendanceSms": true,
+      "dailyGoalAndHomeworkPush": true,
+      "coachFeedbackAlert": true
+    },
+    "courseItems": [
+      {
+        "itemId": 1,
+        "itemNumber": 1,
+        "itemTitle": "آیتم ۱: خودشناسی و کشف استعدادهای ذاتی نوجوان",
+        "itemSubtitle": "تحلیل نیمرخ روانشناختی، رغبت‌سنجی و شناسایی ۵ استعداد غالب",
+        "deliveryMode": "حضوری + آنلاین",
+        "lessonsCount": 5,
+        "duration": "۱۰ ساعت",
+        "instructorId": "inst-sadeghi",
+        "instructorName": "دکتر محمدرضا صادقی",
+        "instructorRole": "مدرس آیتم خودشناسی و روان‌شناسی استعداد",
+        "instructorAvatar": "/images/brand-logo.png",
+        "instructorStatus": "پاسخگویی مستقیم به تمرین‌های آیتم ۱",
+        "initialMessages": [
+          {
+            "id": "m-inst-1",
+            "sender": "instructor",
+            "senderName": "دکتر محمدرضا صادقی",
+            "senderRole": "مدرس آیتم ۱ (خودشناسی و استعدادیابی)",
+            "text": "سلام نوید جان! نتیجه کارگاه اول و نمودار استعدادهای تحلیلی تو رو بررسی کردم. در بخش تفکر استراتژیک امتیاز عالی ۸۸ رو گرفتی. هر سوالی درباره تحلیل تست رغبت‌سنجی داری همین‌جا بپرس.",
+            "time": "دیروز · ۱۸:۴۰"
+          },
+          {
+            "id": "m-inst-2",
+            "sender": "student",
+            "senderName": "نوید محمدی",
+            "text": "سلام آقای دکتر، ممنون! برای تمرین جدول نقاط قوت، باید ۳ موقعیت واقعی مدرسه رو بنویسیم؟",
+            "time": "دیروز · ۱۹:۰۵"
+          },
+          {
+            "id": "m-inst-3",
+            "sender": "instructor",
+            "senderName": "دکتر محمدرضا صادقی",
+            "senderRole": "مدرس آیتم ۱ (خودشناسی و استعدادیابی)",
+            "text": "بله دقیقاً؛ ۳ موقعیت که در اون‌ها بدون خستگی بهترین عملکرد رو داشتی یادداشت کن تا جلسه سه‌شنبه با هم تحلیلش کنیم.",
+            "time": "دیروز · ۱۹:۱۲"
+          }
+        ]
+      },
+      {
+        "itemId": 2,
+        "itemNumber": 2,
+        "itemTitle": "آیتم ۲: هدف‌گذاری مرحله‌ای، برنامه‌ریزی و مدیریت زمان",
+        "itemSubtitle": "طراحی تقویم هفتگی متعادل، ساخت عادت‌های پایدار و تمرکز عمیق",
+        "deliveryMode": "آنلاین",
+        "lessonsCount": 5,
+        "duration": "۱۰ ساعت",
+        "instructorId": "inst-karimi",
+        "instructorName": "استاد سارا کریمی",
+        "instructorRole": "مدرس آیتم هدف‌گذاری و کوچ برنامه‌ریزی",
+        "instructorAvatar": "/images/brand-logo.png",
+        "instructorStatus": "بررسی برنامه هفتگی و دفترچه تمرین",
+        "initialMessages": [
+          {
+            "id": "m-karimi-1",
+            "sender": "instructor",
+            "senderName": "استاد سارا کریمی",
+            "senderRole": "مدرس آیتم ۲ (هدف‌گذاری و برنامه‌ریزی)",
+            "text": "سلام نوید عزیز! تقویم هفتگی و برنامه عادت ۲۱ روزه‌ات خیلی دقیق تنظیم شده. فقط برای هدف سوم (مطالعه روزانه)، زمان مشخص بعد از ساعت مدرسه رو هم داخل جدول اضافه کن.",
+            "time": "امروز · ۱۰:۱۵"
+          }
+        ]
+      },
+      {
+        "itemId": 3,
+        "itemNumber": 3,
+        "itemTitle": "آیتم ۳: ارتباط مؤثر، عزت‌نفس و تصمیم‌گیری مستقل",
+        "itemSubtitle": "کارگاه عملی فن بیان، قاطعیت محترمانه، کار تیمی و رهبری",
+        "deliveryMode": "حضوری",
+        "lessonsCount": 5,
+        "duration": "۱۰ ساعت",
+        "instructorId": "inst-naderi",
+        "instructorName": "دکتر امیرحسین نادری",
+        "instructorRole": "مدرس آیتم ارتباطات، فن بیان و عزت‌نفس",
+        "instructorAvatar": "/images/brand-logo.png",
+        "instructorStatus": "پاسخگویی به تمرین‌های کارگاه ارتباط مؤثر",
+        "initialMessages": [
+          {
+            "id": "m-naderi-1",
+            "sender": "instructor",
+            "senderName": "دکتر امیرحسین نادری",
+            "senderRole": "مدرس آیتم ۳ (ارتباط مؤثر و عزت‌نفس)",
+            "text": "درود نوید جان. برای کارگاه حضوری سه‌شنبه، سناریوی مذاکره ۳ دقیقه‌ای که در کلاس تمرین کردیم رو آماده داشته باش.",
+            "time": "۲ روز پیش · ۱۶:۲۰"
+          }
+        ]
+      },
+      {
+        "itemId": 4,
+        "itemNumber": 4,
+        "itemTitle": "آیتم ۴: سواد مالی نوجوان، کارآفرینی و پروژه آینده من",
+        "itemSubtitle": "مدیریت بودجه شخصی، ایده‌پردازی استارتاپی و ساخت اولین مینی‌پروژه",
+        "deliveryMode": "حضوری + آنلاین",
+        "lessonsCount": 5,
+        "duration": "۱۰ ساعت",
+        "instructorId": "inst-rahimi",
+        "instructorName": "مهندس نیما رحیمی",
+        "instructorRole": "مدرس آیتم سواد مالی و کارآفرینی نوجوان",
+        "instructorAvatar": "/images/brand-logo.png",
+        "instructorStatus": "منتورینگ پروژه عملی کارآفرینی",
+        "initialMessages": [
+          {
+            "id": "m-rahimi-1",
+            "sender": "instructor",
+            "senderName": "مهندس نیما رحیمی",
+            "senderRole": "مدرس آیتم ۴ (سواد مالی و کارآفرینی)",
+            "text": "سلام نوید! ایده‌ای که برای طراحی ابزار برنامه‌ریزی دانش‌آموزی دادی پتانسیل خیلی خوبی داره. توی این چت می‌تونیم بوم مدل کسب‌وکارت رو قدم‌به‌قدم تکمیل کنیم.",
+            "time": "دیروز · ۲۱:۰۰"
+          }
+        ]
+      }
+    ],
+    "groupChatEnabled": true,
+    "groupMessages": [
+      {
+        "id": "grp-1",
+        "sender": "system",
+        "senderName": "اطلاعیه رسمی دوره",
+        "text": "کارگاه حضوری آیتم ۳ (ارتباط مؤثر و عزت‌نفس) روز سه‌شنبه ساعت ۱۷:۰۰ در سالن VIP طبقه ۲ برگزار می‌شود.",
+        "time": "امروز · ۰۹:۰۰"
+      },
+      {
+        "id": "grp-2",
+        "sender": "instructor",
+        "senderName": "دکتر محمدرضا صادقی",
+        "senderRole": "مدرس آیتم ۱",
+        "text": "بچه‌ها خسته نباشید! فایل کاربرگ تحلیل استعدادها در بخش سرفصل‌ها قرار گرفت. قبل از جلسه بعدی حتماً مرور کنید.",
+        "time": "امروز · ۱۱:۲۰"
+      },
+      {
+        "id": "grp-3",
+        "sender": "classmate",
+        "senderName": "امیرعلی رضایی",
+        "senderRole": "دانش‌پذیر دوره VIP",
+        "text": "سلام استاد، من کاربرگ رو کامل کردم و توی چت خصوصی آیتم ۱ براتون فرستادم.",
+        "time": "امروز · ۱۱:۴۵"
+      },
+      {
+        "id": "grp-4",
+        "sender": "classmate",
+        "senderName": "عضو گروه دوره",
+        "senderRole": "دانش‌پذیر دوره VIP",
+        "text": "بچه‌ها برای پروژه گروهی آیتم ۴ (کارآفرینی) کسی هست هم‌تیمی بشیم؟",
+        "time": "امروز · ۱۲:۱۰"
+      }
+    ],
+    "supportMessages": [
+      {
+        "id": "sup-1",
+        "sender": "support",
+        "senderName": "پشتیبانی جامع دوره (خانم سعیدی)",
+        "senderRole": "مسئول هماهنگی و پشتیبانی آموزشی",
+        "text": "سلام نوید عزیز! به بخش پشتیبانی کلی دوره خوش آمدی. هرگونه سوال اجرایی، هماهنگی جلسات حضوری و آنلاین، امور مالی یا دسترسی به محتوای دوره رو می‌تونی اینجا مطرح کنی.",
+        "time": "امروز · ۰۸:۳۰"
+      },
+      {
+        "id": "sup-2",
+        "sender": "student",
+        "senderName": "نوید محمدی",
+        "text": "سلام وقت بخیر، لینک ضبط‌شده وبینار پنج‌شنبه ساعت چند داخل پنل قرار می‌گیره؟",
+        "time": "امروز · ۱۳:۱۵"
+      },
+      {
+        "id": "sup-3",
+        "sender": "support",
+        "senderName": "پشتیبانی جامع دوره (خانم سعیدی)",
+        "senderRole": "مسئول هماهنگی و پشتیبانی آموزشی",
+        "text": "ویدئوی کامل جلسه به همراه جزوه خلاصه، حداکثر ۳ ساعت پس از پایان کلاس در تب «رشد من» و صفحه دوره فعال می‌شود.",
+        "time": "امروز · ۱۳:۲۲"
+      }
+    ],
+    "ownedProductSlugs": [
+      "talent-compass-book",
+      "roshd-future-mindset-podcast",
+      "90-day-growth-planner",
+      "roshd-90-day-planner",
+      "comprehensive-talent-package"
+    ],
+    "enrolledCourseSlugs": [
+      "designing-teen-future-vip",
+      "clifton-strengths-career-mastery"
+    ],
+    "goals": [
+      {
+        "id": 1,
+        "title": "تکمیل پروفایل خودشناسی کامل (فاز ۱ — مرحله ۱)",
+        "category": "مسیر ۱۲ مرحله‌ای رشد",
+        "dueDate": "بدون مهلت ثابت",
+        "totalTasks": 4,
+        "completedTasks": 2,
+        "status": "in_progress"
+      },
+      {
+        "id": 2,
+        "title": "ساخت دفترچه شواهد موفقیت و ذهنیت رشد (مرحله ۲)",
+        "category": "فاز ۲: عزت‌نفس و نظم شخصی",
+        "dueDate": "بدون مهلت ثابت",
+        "totalTasks": 4,
+        "completedTasks": 1,
+        "status": "in_progress"
+      },
+      {
+        "id": 3,
+        "title": "تنظیم تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه (مرحله ۳)",
+        "category": "فاز ۲: مدیریت شخصی",
+        "dueDate": "بدون مهلت ثابت",
+        "totalTasks": 3,
+        "completedTasks": 0,
+        "status": "in_progress"
+      }
+    ],
+    "reminders": [
+      {
+        "id": 1,
+        "title": "برنامه زمان‌بندی کلاس‌های حضوری (به‌زودی اعلام می‌شود)",
+        "time": "—",
+        "days": "زمان‌بندی دوره پس از اطلاع‌رسانی فعال می‌شود",
+        "channel": "in_app",
+        "enabled": true
+      },
+      {
+        "id": 2,
+        "title": "مرور برنامه عادت ۲۱ روزه و ژورنال رشد",
+        "time": "۲۱:۰۰",
+        "days": "هر شب",
+        "channel": "in_app",
+        "enabled": true
+      }
+    ],
+    "reminderLogs": [],
+    "supportTickets": [
+      {
+        "id": 201,
+        "subject": "راهنمای استفاده از کتاب‌خوان و پلیر صوتی درون‌برنامه‌ای",
+        "department": "پشتیبانی فنی اپلیکیشن",
+        "priority": "low",
+        "status": "answered",
+        "createdAt": "ثبت‌شده در سیستم",
+        "messages": [
+          {
+            "id": "tk-m3",
+            "sender": "student",
+            "senderName": "دانش‌پذیر",
+            "text": "چطور می‌تونم فونت کتاب قطب‌نمای استعداد رو توی اپلیکیشن بزرگ‌تر کنم؟",
+            "time": "پاسخ‌داده‌شده"
+          },
+          {
+            "id": "tk-m4",
+            "sender": "support",
+            "senderName": "پشتیبانی فنی رشد",
+            "text": "در بالای صفحه کتاب‌خوان دکمه‌های A- و A+ و همچنین تغییر تم (روشن، کاغذی، شب) قرار دارد که تنظیمات شما را ذخیره می‌کند.",
+            "time": "پاسخ‌داده‌شده"
+          }
+        ]
+      }
+    ],
+    "lessons": [
+      {
+        "id": 1,
+        "courseSlug": "designing-teen-future-vip",
+        "number": 1,
+        "title": "مرحله ۱: من کی هستم؟ (پروفایل خودشناسی کامل)",
+        "duration": "—",
+        "videoSummary": "شناخت علایق ذاتی، ارزش‌ها و نقاط قوت برای ساخت پروفایل خودشناسی کامل.",
+        "completed": true,
+        "note": ""
+      },
+      {
+        "id": 2,
+        "courseSlug": "designing-teen-future-vip",
+        "number": 2,
+        "title": "مرحله ۲: من می‌توانم (دفترچه شواهد موفقیت و ذهنیت رشد)",
+        "duration": "—",
+        "videoSummary": "تقویت عزت‌نفس، ثبت شواهد موفقیت روزانه و ساخت ذهنیت رشد.",
+        "completed": false,
+        "note": ""
+      },
+      {
+        "id": 3,
+        "courseSlug": "designing-teen-future-vip",
+        "number": 3,
+        "title": "مرحله ۳: من خودم را مدیریت می‌کنم (تقویم هفتگی و عادت ۲۱ روزه)",
+        "duration": "—",
+        "videoSummary": "طراحی تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه متناسب با هدف‌های نوجوان.",
+        "completed": false,
+        "note": ""
+      },
+      {
+        "id": 4,
+        "courseSlug": "designing-teen-future-vip",
+        "number": 4,
+        "title": "مرحله ۴: ارتباط با دیگران (ساختار ارائه ۳ دقیقه‌ای و فن بیان)",
+        "duration": "—",
+        "videoSummary": "یادگیری ساختار ارائه ۳ دقیقه‌ای، گوش دادن فعال و ارتباط مؤثر با همسالان و خانواده.",
+        "completed": false,
+        "note": ""
+      }
+    ],
+    "courses": [
+      {
+        "id": 100,
+        "title": "طراحی آینده نوجوان (دوره جامع پریمیوم VIP)",
+        "subtitle": "استعدادیابی، ساخت هویت مستقل، مهارت‌های زندگی و ترسیم نقشه راه آینده (حضوری + مجازی)",
+        "slug": "designing-teen-future-vip",
+        "summary": "دوره پرچمدار استعدادیابی، مهارت‌های زندگی و طراحی مسیر آینده نوجوانان (برگزاری ترکیبی حضوری و مجازی با مهر VIP).",
+        "description": "این دوره اصلی‌ترین برنامه تحولی مرکز رشد برای نوجوانان است که شامل سرفصل‌های تخصصی با اساتید مجرب، کارگاه‌های حضوری، کلاس‌های آنلاین، چت مستقیم با مدرس و گروه اختصاصی دوره می‌باشد.",
+        "price": 0,
+        "discount_price": null,
+        "is_free": false,
+        "is_vip": true,
+        "is_published": true,
+        "is_featured": true,
+        "is_in_person": true,
+        "certificate_enabled": true,
+        "delivery_mode": "حضوری + مجازی (ترکیبی)",
+        "level": "پریمیوم VIP",
+        "duration": "برنامه ۱۲ مرحله‌ای",
+        "duration_minutes": 0,
+        "lessons_count": 12,
+        "students_count": 0,
+        "max_students": 0,
+        "rating": 0,
+        "category": "نوجوانان و والدین",
+        "location": "مرکز رشد و کارآفرینی دکتر بیدی",
+        "in_person_description": "برگزاری کارگاه‌های حضوری و جلسات آنلاین مطابق برنامه ۱۲ مرحله‌ای در ۶ فاز با گزارش پیشرفت به والدین.",
+        "schedule_summary": "به‌زودی اعلام می‌شود",
+        "online_platform": "اتاق اختصاصی آنلاین رشد",
+        "thumbnail": "/images/vip-teen-future.svg",
+        "poster": "/images/vip-teen-future.svg",
+        "posterTag": "برنامه جامع ۱۲ مرحله‌ای",
+        "posterGradient": "linear-gradient(145deg, #10382B 0%, #1C5843 55%, #0D2A20 100%)",
+        "instructors_count": 1,
+        "instructor": {
+          "id": 1,
+          "name": "دکتر علیرضا بیدی",
+          "title": "بنیان‌گذار مرکز رشد و کارآفرینی",
+          "avatar": "/images/brand-logo.png"
+        },
+        "modules": [
+          {
+            "id": 1,
+            "title": "فاز ۱ — مرحله ۱: من کی هستم؟ (خودشناسی و کشف استعداد)",
+            "instructorName": "دکتر علیرضا بیدی",
+            "instructorRole": "راهبر برنامه طراحی آینده نوجوان",
+            "lessons": [
+              {
+                "id": 101,
+                "title": "تدوین پروفایل خودشناسی کامل",
+                "duration": "—",
+                "is_free": false
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "title": "فاز ۲ — مراحل ۲ و ۳: من می‌توانم و من خودم را مدیریت می‌کنم",
+            "instructorName": "دکتر علیرضا بیدی",
+            "instructorRole": "راهبر برنامه طراحی آینده نوجوان",
+            "lessons": [
+              {
+                "id": 103,
+                "title": "دفترچه شواهد موفقیت و ذهنیت رشد",
+                "duration": "—",
+                "is_free": false
+              },
+              {
+                "id": 104,
+                "title": "تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه",
+                "duration": "—",
+                "is_free": false
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "title": "فاز ۳ و ۴ — ارتباطات، تاب‌آوری، سواد دیجیتال و هوش مصنوعی",
+            "instructorName": "دکتر علیرضا بیدی",
+            "instructorRole": "راهبر برنامه طراحی آینده نوجوان",
+            "lessons": [
+              {
+                "id": 105,
+                "title": "ساختار ارائه ۳ دقیقه‌ای، نقشه مسیر هیجانی و پرامپت‌نویسی هوشمند",
+                "duration": "—",
+                "is_free": false
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "title": "فاز ۵ و ۶ — کشف مسیر، نمونه‌کار و خلق ارزش واقعی",
+            "instructorName": "دکتر علیرضا بیدی",
+            "instructorRole": "راهبر برنامه طراحی آینده نوجوان",
+            "lessons": [
+              {
+                "id": 106,
+                "title": "نمونه اولیه و اولین درآمد آزمایشی یا ارزش‌آفرینی واقعی",
+                "duration": "—",
+                "is_free": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "title": "دوره جامع استعدادیابی و طراحی مسیر شغلی",
+        "subtitle": "کشف استعدادهای ذاتی و تبدیل آن‌ها به مسیر رشد پایدار",
+        "slug": "clifton-strengths-career-mastery",
+        "summary": "کشف استعدادهای ذاتی و تبدیل آن‌ها به مسیر تحصیلی و مهارتی شفاف در کنار نوجوانان ۱۳ تا ۲۰ سال.",
+        "description": "در این دوره، با تمرین‌های عملی خودشناسی، نقشه استعدادهای ذاتی ترسیم شده و مسیر یادگیری مرحله‌به‌مرحله طراحی می‌شود.",
+        "price": 0,
+        "discount_price": null,
+        "is_free": false,
+        "is_vip": false,
+        "is_published": true,
+        "is_featured": true,
+        "is_in_person": false,
+        "certificate_enabled": true,
+        "delivery_mode": "آنلاین",
+        "level": "مقدماتی تا پیشرفته",
+        "duration": "به‌زودی اعلام می‌شود",
+        "duration_minutes": 0,
+        "lessons_count": 12,
+        "students_count": 0,
+        "rating": 0,
+        "category": "استعدادیابی بزرگسالان",
+        "thumbnail": "/images/vip-teen-future.svg",
+        "poster": "/images/vip-teen-future.svg",
+        "posterTag": "دوره استعدادیابی",
+        "posterGradient": "linear-gradient(145deg, #134434 0%, #1F684F 60%, #0E3125 100%)",
+        "instructors_count": 1,
+        "instructor": {
+          "id": 1,
+          "name": "دکتر علیرضا بیدی",
+          "title": "بنیان‌گذار مرکز رشد و کارآفرینی",
+          "avatar": "/images/brand-logo.png"
+        },
+        "modules": []
+      },
+      {
+        "id": 2,
+        "title": "مهارت‌های ارتباطی، فن بیان و ارائه نوجوان",
+        "subtitle": "آموزش ارتباط مؤثر، ساختار ارائه ۳ دقیقه‌ای و اعتمادبه‌نفس",
+        "slug": "professional-life-coaching-level-1",
+        "summary": "آموزش مهارت‌های شنیدن فعال، فن بیان و ساختار ارائه ۳ دقیقه‌ای در کارگاه‌های تعاملی.",
+        "description": "برنامه عملی برای تقویت مهارت‌های ارتباطی، سخنرانی و همکاری تیمی نوجوانان.",
+        "price": 0,
+        "discount_price": null,
+        "is_free": false,
+        "is_vip": false,
+        "is_published": true,
+        "is_featured": true,
+        "is_in_person": false,
+        "certificate_enabled": true,
+        "delivery_mode": "آنلاین + کارگاه",
+        "level": "متوسط",
+        "duration": "به‌زودی اعلام می‌شود",
+        "duration_minutes": 0,
+        "lessons_count": 12,
+        "students_count": 0,
+        "rating": 0,
+        "category": "مهارت‌های انسانی",
+        "thumbnail": "/images/roshd-logo.png",
+        "poster": "/images/roshd-logo.png",
+        "posterTag": "دوره ارتباطات و ارائه",
+        "posterGradient": "linear-gradient(145deg, #19382E 0%, #275A48 60%, #112820 100%)",
+        "instructors_count": 1,
+        "instructor": {
+          "id": 1,
+          "name": "دکتر علیرضا بیدی",
+          "title": "بنیان‌گذار مرکز رشد و کارآفرینی",
+          "avatar": "/images/brand-logo.png"
+        },
+        "modules": []
+      },
+      {
+        "id": 3,
+        "title": "کارآفرینی نوجوان، سواد مالی و خلق ارزش واقعی",
+        "subtitle": "تبدیل مهارت‌ها و استعدادهای فردی به محصول آزمایشی و پروژه واقعی",
+        "slug": "financial-intelligence-and-entrepreneurship",
+        "summary": "چگونه از مهارت‌ها و استعدادهای فردی خود پروژه واقعی و تجربه ارزش‌آفرینی بسازیم؟",
+        "description": "آموزش گام‌به‌گام کشف مسئله واقعی، طراحی محصول آزمایشی (MVP) و مدیریت مالی شخصی.",
+        "price": 0,
+        "discount_price": null,
+        "is_free": false,
+        "is_vip": false,
+        "is_published": true,
+        "is_featured": false,
+        "is_in_person": false,
+        "certificate_enabled": true,
+        "delivery_mode": "آنلاین",
+        "level": "متوسط",
+        "duration": "به‌زودی اعلام می‌شود",
+        "duration_minutes": 0,
+        "lessons_count": 12,
+        "students_count": 0,
+        "rating": 0,
+        "category": "کارآفرینی",
+        "thumbnail": "/images/brand-logo.png",
+        "poster": "/images/brand-logo.png",
+        "posterTag": "دوره کارآفرینی",
+        "posterGradient": "linear-gradient(145deg, #1E3A2F 0%, #2B5444 60%, #13261F 100%)",
+        "instructors_count": 1,
+        "instructor": {
+          "id": 1,
+          "name": "دکتر علیرضا بیدی",
+          "title": "بنیان‌گذار مرکز رشد و کارآفرینی",
+          "avatar": "/images/brand-logo.png"
+        },
+        "modules": []
+      }
+    ],
+    "vipConfig": {
+      "title": "طراحی آینده نوجوان (دوره جامع پریمیوم VIP)",
+      "subtitle": "استعدادیابی، ساخت هویت مستقل، مهارت‌های زندگی و ترسیم نقشه راه آینده (حضوری + مجازی)",
+      "description": "دوره پرچمدار و اختصاصی مرکز رشد ویژه نوجوانان ۱۳ تا ۲۰ سال. این دوره به صورت ترکیبی (کارگاه‌های عملی حضوری + جلسات پشتیبانی و آموزش آنلاین) برگزار می‌شود و هر دانش‌پذیر با مهر اختصاصی VIP تحت منتورینگ مستمر قرار می‌گیرد.",
+      "inPersonLocation": "تهران، مرکز رشد دکتر بیدی — سالن کارگاه VIP طبقه ۲",
+      "onlinePlatform": "اتاق اختصاصی آنلاین رشد ( اسکای‌روم / گوگل‌میت )",
+      "scheduleSummary": "سه‌شنبه‌ها ساعت ۱۷:۰۰ (حضوری) و پنج‌شنبه‌ها ساعت ۱۸:۳۰ (مجازی)",
+      "autoSmsReminder": true,
+      "reminderLeadMinutes": 90,
+      "price": 0,
+      "discountPrice": 0,
+      "capacity": 0,
+      "posterUrl": "/images/vip-teen-future.svg",
+      "posterBadge": "برنامه جامع ۱۲ مرحله‌ای VIP"
+    },
+    "vipFeatures": [
+      {
+        "id": 1,
+        "title": "کارگاه‌های حضوری پروژه‌محور مطابق ۱۲ مرحله رشد",
+        "active": true
+      },
+      {
+        "id": 2,
+        "title": "کلاس‌ها و جلسات آنلاین تکمیلی و رفع اشکال",
+        "active": true
+      },
+      {
+        "id": 3,
+        "title": "آزمون جامع استعدادیابی و پروفایل خودشناسی",
+        "active": true
+      },
+      {
+        "id": 4,
+        "title": "جلسات کوچینگ و راهنمایی مسیر با دکتر بیدی",
+        "active": true
+      },
+      {
+        "id": 5,
+        "title": "کارت عضویت VIP با اولویت رزرو و پشتیبانی",
+        "active": true
+      },
+      {
+        "id": 6,
+        "title": "گزارش پیگیری حضور و پیشرفت ویژه خانواده‌ها",
+        "active": true
+      }
+    ],
+    "vipSessions": [
+      {
+        "id": 101,
+        "number": 1,
+        "title": "فاز ۱ — مرحله ۱: من کی هستم؟ (پروفایل خودشناسی کامل)",
+        "mode": "in_person",
+        "date": "به‌زودی اعلام می‌شود",
+        "time": "به‌زودی اعلام می‌شود",
+        "locationOrLink": "مرکز رشد دکتر بیدی",
+        "status": "upcoming",
+        "reminderSent": false
+      },
+      {
+        "id": 102,
+        "number": 2,
+        "title": "فاز ۲ — مرحله ۲: من می‌توانم (دفترچه شواهد موفقیت و ذهنیت رشد)",
+        "mode": "online",
+        "date": "به‌زودی اعلام می‌شود",
+        "time": "به‌زودی اعلام می‌شود",
+        "locationOrLink": "لینک کلاس آنلاین در پنل اعلام می‌شود",
+        "status": "upcoming",
+        "reminderSent": false
+      },
+      {
+        "id": 103,
+        "number": 3,
+        "title": "فاز ۲ — مرحله ۳: من خودم را مدیریت می‌کنم (تقویم هفتگی و عادت ۲۱ روزه)",
+        "mode": "in_person",
+        "date": "به‌زودی اعلام می‌شود",
+        "time": "به‌زودی اعلام می‌شود",
+        "locationOrLink": "مرکز رشد دکتر بیدی",
+        "status": "upcoming",
+        "reminderSent": false
+      },
+      {
+        "id": 104,
+        "number": 4,
+        "title": "فاز ۵ و ۶ — مرحله ۱۲: تجربه واقعی بازار و خلق ارزش",
+        "mode": "online",
+        "date": "به‌زودی اعلام می‌شود",
+        "time": "به‌زودی اعلام می‌شود",
+        "locationOrLink": "لینک کلاس آنلاین در پنل اعلام می‌شود",
+        "status": "upcoming",
+        "reminderSent": false
+      }
+    ],
+    "vipStudents": [],
+    "featureToggles": {
+      "isVipEnrolled": false,
+      "allowVipRegistration": true,
+      "groupChatEnabled": true,
+      "coachingBookingEnabled": true,
+      "talentAssessmentEnabled": true,
+      "podcastsEnabled": true,
+      "shopEnabled": true,
+      "supportTicketsEnabled": true,
+      "sessionsLockedForNonVip": true,
+      "certificateEnabled": false,
+      "walletEnabled": false,
+      "parentReportCardEnabled": false
+    },
+    "siteBuilder": {
+      "activePreset": "full",
+      "showFooterCtaBox": true,
+      "theme": {
+        "presetId": "emerald_studio",
+        "primaryHex": "#84B596",
+        "accentHex": "#C7A35A",
+        "bgHex": "#0E1512",
+        "surfaceHex": "#151F1B",
+        "textHex": "#F3F1EC",
+        "unifiedPanels": true
+      },
+      "stages": [
+        {
+          "id": 1,
+          "numberFa": "۰۱",
+          "shortTitle": "۱. آشنایی با استودیو",
+          "fullTitle": "گام اول: آشنایی با مرکز رشد دکتر بیدی",
+          "subtitle": "معرفی کوتاه مجموعه و فضای آموزشی پیش از شروع سوالات",
+          "enabled": true
+        },
+        {
+          "id": 2,
+          "numberFa": "۰۲",
+          "shortTitle": "۲. استعدادیابی (سوالات)",
+          "fullTitle": "گام دوم: پاسخ به سوالات هوشمند استعدادیابی",
+          "subtitle": "مشخص کردن نقش، سن، هدف و سبک یادگیری به صورت تک‌به‌تک",
+          "enabled": true
+        },
+        {
+          "id": 3,
+          "numberFa": "۰۳",
+          "shortTitle": "۳. نقشه راه و رادار من",
+          "fullTitle": "گام سوم: نقشه راه شخصی‌سازی‌شده و نمودار راداری",
+          "subtitle": "مشاهده مسیر پیشنهادی و رادار استعدادها",
+          "enabled": true
+        },
+        {
+          "id": 4,
+          "numberFa": "۰۴",
+          "shortTitle": "۴. وبینارها و خدمات",
+          "fullTitle": "گام چهارم: دسترسی به دسته‌بندی‌ها و خدمات فعال",
+          "subtitle": "مشاهده وبینارها، کتاب‌ها، دوره‌ها و رزرو مشاوره",
+          "enabled": true
+        }
+      ],
+      "heroBox": {
+        "kicker": "گام اول · آشنایی با مرکز رشد دکتر بیدی",
+        "headline": "مسیر آینده نوجوانتان را مرحله‌به‌مرحله و علمی بسازید",
+        "lead": "بدون سردرگمی بین ده‌ها بخش مختلف: ابتدا با محورهای اصلی مرکز آشنا شوید، سپس در گام بعدی با پاسخ به چند سوال کوتاه، نقشه راه اختصاصی خود را تحویل بگیرید.",
+        "primaryCtaText": "شروع گام بعدی: پاسخ به سوالات استعدادیابی",
+        "secondaryCtaText": "اکران تمام‌صفحه تیزر سینمایی",
+        "showCinemaBox": true,
+        "showSecondaryCta": true,
+        "showProofMetrics": false,
+        "proofMetrics": [
+          {
+            "id": "metric-students",
+            "value": "نوجوانان ۱۳ تا ۲۰ سال",
+            "label": "مخاطب برنامه رشد",
+            "enabled": false
+          },
+          {
+            "id": "metric-instructors",
+            "value": "منتورینگ تخصصی",
+            "label": "همراهی و راهبری فردی",
+            "enabled": true
+          },
+          {
+            "id": "metric-satisfaction",
+            "value": "۱۲ مرحله در ۶ فاز",
+            "label": "ساختار برنامه رشد",
+            "enabled": true
+          }
+        ],
+        "cinemaActs": [
+          {
+            "id": 1,
+            "actLabel": "پرده اول · کشف استعداد پنهان",
+            "title": "هر نوجوان، یک استعداد کشف‌نشده دارد که در کلاس‌های سنتی دیده نمی‌شود",
+            "subtitle": "استعدادیابی علمی، شناخت تیپ شخصیتی و طراحی مسیر تحصیلی و شغلی",
+            "narration": "در مرکز رشد و کارآفرینی دکتر بیدی، به‌جای آموزش‌های تکراری و یکسان، ابتدا با ابزارهای استاندارد استعدادیابی و نقشه ۱۲ مرحله‌ای رشد، مسیر واقعی نوجوان را ترسیم می‌کنیم.",
+            "imageUrl": "/src/assets/images/cinema_scene_talent_1794416101826.jpg",
+            "enabled": true
+          },
+          {
+            "id": 2,
+            "actLabel": "پرده دوم · فن بیان، تمرکز و کوچینگ زنده",
+            "title": "از تردید و کم‌رویی تا سخنرانی با عزت‌نفس و رهبری جمع",
+            "subtitle": "وبینارهای تعاملی زنده، کارگاه‌های فن بیان و جلسات کوچینگ تخصصی",
+            "narration": "در استودیوهای زنده و کارگاه‌های تعاملی دکتر بیدی، نوجوانان در کنار منتورهای باتجربه یاد می‌گیرند چگونه ترس از صحبت در جمع را کنار بگذارند، تمرکز عمیق بسازند و ارتباط موثر برقرار کنند.",
+            "imageUrl": "/src/assets/images/cinema_scene_mentorship_1794416103202.jpg",
+            "enabled": true
+          },
+          {
+            "id": 3,
+            "actLabel": "پرده سوم · کارآفرینی و ساخت آینده واقعی",
+            "title": "حالا نوبت کارگردانی مسیر رشد توست؛ سناریوی اختصاصی‌ات را بسازیم!",
+            "subtitle": "سواد مالی، دوره‌های پروژه‌محور، کتاب‌های کاربردی و پادکست رادیو رشد",
+            "narration": "اکنون نوبت شماست! در گام بعدی با پاسخ به سوالات کوتاه، موتور هوشمند مرکز رشد دقیق‌ترین نقشه راه را اختصاصاً برای شما می‌چیند.",
+            "imageUrl": "/src/assets/images/cinema_scene_future_1794416103666.jpg",
+            "enabled": true
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-role",
+          "fieldKey": "role",
+          "kicker": "سوال نقش کاربر",
+          "title": "شما به عنوان چه کسی وارد سایت شده‌اید؟",
+          "enabled": true,
+          "options": [
+            {
+              "id": "teen",
+              "title": "نوجوان و دانش‌پذیر هستم",
+              "subtitle": "می‌خواهم استعداد، مهارت و مسیر آینده خودم را کشف کنم",
+              "shortBadge": "نوجوان",
+              "enabled": true
+            },
+            {
+              "id": "parent",
+              "title": "پدر یا مادر هستم",
+              "subtitle": "به دنبال بهترین نقشه راه علمی برای رشد و هدایت فرزندم هستم",
+              "shortBadge": "والدین",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "q-age",
+          "fieldKey": "ageGroup",
+          "kicker": "سوال مقطع سنی",
+          "title": "نوجوان در کدام بازه سنی قرار دارد؟",
+          "enabled": true,
+          "options": [
+            {
+              "id": "13_14",
+              "title": "۱۳ تا ۱۴ سال (متوسطه اول)",
+              "subtitle": "پایه هفتم و هشتم · کشف استعداد، ارزش‌ها و اعتمادبه‌نفس",
+              "shortBadge": "۱۳ تا ۱۴ سال",
+              "enabled": true
+            },
+            {
+              "id": "15_17",
+              "title": "۱۵ تا ۱۷ سال (متوسطه دوم)",
+              "subtitle": "پایه نهم تا یازدهم · مدیریت شخصی، فن بیان، هوش مصنوعی و مسیر تحصیلی",
+              "shortBadge": "۱۵ تا ۱۷ سال",
+              "enabled": true
+            },
+            {
+              "id": "18_20",
+              "title": "۱۸ تا ۲۰ سال (مسیر دانشگاه و بازار کار)",
+              "subtitle": "پایه دوازدهم تا دانشگاه · ساخت نمونه‌کار، برند شخصی و پروژه کارآفرینی",
+              "shortBadge": "۱۸ تا ۲۰ سال",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "q-goal",
+          "fieldKey": "goalId",
+          "kicker": "سوال اولویت و هدف",
+          "title": "مهم‌ترین اولویت و دغدغه فعلی شما چیست؟",
+          "enabled": true,
+          "options": [
+            {
+              "id": "talent",
+              "title": "کشف استعداد و انتخاب رشته",
+              "subtitle": "می‌خواهم استعداد واقعی و مسیر تحصیلی/شغلی نوجوان را بشناسم",
+              "shortBadge": "کشف استعداد",
+              "enabled": true
+            },
+            {
+              "id": "planning",
+              "title": "تمرکز، نظم و مدیریت شخصی",
+              "subtitle": "به دنبال رفع اهمال‌کاری، نظم شخصی و برنامه‌ریزی هفتگی متعادل هستم",
+              "shortBadge": "نظم و مدیریت شخصی",
+              "enabled": true
+            },
+            {
+              "id": "communication",
+              "title": "فن بیان، عزت‌نفس و ارتباطات",
+              "subtitle": "می‌خواهم اعتمادبه‌نفس، فن بیان و ارتباط نوجوان تقویت شود",
+              "shortBadge": "فن بیان و ارتباط",
+              "enabled": true
+            },
+            {
+              "id": "entrepreneurship",
+              "title": "سواد مالی و کارآفرینی نوجوان",
+              "subtitle": "می‌خواهم نوجوان ساخت پروژه واقعی، هوش مالی و کارآفرینی را تجربه کند",
+              "shortBadge": "هوش مالی و کارآفرینی",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "q-style",
+          "fieldKey": "learningStyle",
+          "kicker": "سوال نحوه شروع",
+          "title": "ترجیح می‌دهید از چه طریقی شروع کنید؟",
+          "enabled": true,
+          "options": [
+            {
+              "id": "webinar",
+              "title": "وبینار زنده و کارگاه تعاملی",
+              "subtitle": "شروع سریع با کلاس آنلاین زنده و پرسش و پاسخ مستقیم با اساتید",
+              "shortBadge": "شروع با وبینار زنده",
+              "enabled": true
+            },
+            {
+              "id": "product",
+              "title": "کتاب و پادکست درون‌برنامه‌ای",
+              "subtitle": "مطالعه فصل نمونه کتاب‌ها و شنیدن اپیزودهای صوتی رادیو رشد",
+              "shortBadge": "شروع با کتاب و پادکست",
+              "enabled": true
+            },
+            {
+              "id": "course",
+              "title": "دوره جامع پروژه‌محور + کوچینگ",
+              "subtitle": "همراهی قدم‌به‌قدم در دوره VIP به همراه منتورینگ و کارگاه عملی",
+              "shortBadge": "شروع با دوره VIP",
+              "enabled": true
+            }
+          ]
+        }
+      ],
+      "talents": [
+        {
+          "id": "talent",
+          "subject": "کشف استعداد و رغبت‌سنجی",
+          "shortLabel": "استعدادیابی",
+          "baseScore": 76,
+          "targetScore": 96,
+          "coachTip": "شناخت دقیق هوش‌های چندگانه گاردنر و تیپ شخصیتی برای انتخاب مسیر درست",
+          "linkedGoalId": "talent",
+          "enabled": true
+        },
+        {
+          "id": "planning",
+          "subject": "نظم و مدیریت شخصی",
+          "shortLabel": "نظم و برنامه‌ریزی",
+          "baseScore": 64,
+          "targetScore": 88,
+          "coachTip": "تبدیل اهداف بزرگ به تقویم هفتگی متعادل و عادت‌های ۲۱ روزه در فاز ۲ مسیر رشد",
+          "linkedGoalId": "planning",
+          "enabled": true
+        },
+        {
+          "id": "communication",
+          "subject": "فن بیان و هوش ارتباطی",
+          "shortLabel": "فن بیان و ارتباط",
+          "baseScore": 68,
+          "targetScore": 85,
+          "coachTip": "تقویت عزت‌نفس، مذاکره و ابراز وجود موثر در کارگاه‌های تعاملی",
+          "linkedGoalId": "communication",
+          "enabled": true
+        },
+        {
+          "id": "entrepreneurship",
+          "subject": "سواد مالی و کارآفرینی",
+          "shortLabel": "هوش مالی و کارآفرینی",
+          "baseScore": 59,
+          "targetScore": 84,
+          "coachTip": "یادگیری مدیریت سرمایه، ایده‌پردازی و خلق ارزش در دنیای واقعی",
+          "linkedGoalId": "entrepreneurship",
+          "enabled": true
+        },
+        {
+          "id": "execution",
+          "subject": "پروژه عملی و مهارت اجرایی",
+          "shortLabel": "اجرای پروژه عملی",
+          "baseScore": 67,
+          "targetScore": 89,
+          "coachTip": "تبدیل آموخته‌ها به اولین پروژه واقعی با همراهی گام‌به‌گام منتور",
+          "enabled": true
+        },
+        {
+          "id": "self_awareness",
+          "subject": "خودآگاهی و نظم فردی",
+          "shortLabel": "خودآگاهی و نظم",
+          "baseScore": 71,
+          "targetScore": 92,
+          "coachTip": "مدیریت هیجان، غلبه بر اهمال‌کاری و ساختن استمرار فردی",
+          "enabled": true
+        }
+      ],
+      "roadmapBoxes": {
+        "kicker": "گام سوم · نقشه راه و نمودار راداری شما",
+        "customHeadline": "",
+        "customCoachAdvice": "",
+        "showThreeStepCards": true,
+        "enabledStepTypes": {
+          "webinar": true,
+          "product": true,
+          "course": true
+        },
+        "showRadarChartBox": true,
+        "radarTitle": "رادار تعاملی پیشرفت در محورهای استعدادیابی و مهارت",
+        "radarSubtitle": "هر یک از محورهای استعداد زیر کاملاً داینامیک است؛ روی هر محور کلیک کنید تا تحلیل اختصاصی آن را ببینید.",
+        "showStepSimulatorBar": true,
+        "showOtpRegistrationBox": true,
+        "otpBoxTitle": "ثبت شماره همراه (ورود آزمایشی) جهت ذخیره نقشه راه در حساب کاربری",
+        "otpBoxSubtitle": "احراز هویت آزمایشی سریع با کد ۶ رقمی"
+      },
+      "categories": [
+        {
+          "id": "webinars",
+          "label": "وبینارهای زنده",
+          "kicker": "رویدادها و کارگاه‌های تعاملی",
+          "heading": "وبینارها و نشست‌های زنده مرکز رشد",
+          "enabled": true,
+          "showSubFilters": true,
+          "subFilters": [
+            {
+              "id": "all",
+              "label": "همه وبینارها",
+              "enabled": true
+            },
+            {
+              "id": "live",
+              "label": "در حال برگزاری",
+              "enabled": true
+            },
+            {
+              "id": "upcoming",
+              "label": "به‌زودی",
+              "enabled": true
+            },
+            {
+              "id": "recorded",
+              "label": "دارای بازپخش",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "products",
+          "label": "کتاب‌ها و پادکست‌ها",
+          "kicker": "کتابخانه و رادیو رشد",
+          "heading": "کتاب‌های کاربردی، ژورنال‌ها و پادکست‌های صوتی",
+          "enabled": true,
+          "showSubFilters": true,
+          "subFilters": [
+            {
+              "id": "all",
+              "label": "همه محصولات",
+              "enabled": true
+            },
+            {
+              "id": "book",
+              "label": "کتاب و ژورنال",
+              "enabled": true
+            },
+            {
+              "id": "podcast",
+              "label": "پادکست صوتی",
+              "enabled": true
+            },
+            {
+              "id": "physical",
+              "label": "بسته فیزیکی",
+              "enabled": true
+            }
+          ]
+        },
+        {
+          "id": "courses",
+          "label": "دوره‌های آموزشی",
+          "kicker": "آکادمی تخصصی نوجوان و والدین",
+          "heading": "دوره‌های جامع با اساتید مجرب",
+          "enabled": true,
+          "showSubFilters": false,
+          "subFilters": []
+        },
+        {
+          "id": "consultation",
+          "label": "رزرو مشاوره رایگان",
+          "kicker": "همراهی فردبه‌فرد و کوچینگ",
+          "heading": "درخواست جلسه مشاوره و استعدادیابی",
+          "enabled": true,
+          "showSubFilters": false,
+          "subFilters": []
+        }
+      ],
+      "customBoxes": [],
+      "hiddenItemKeys": []
+    },
+    "completedReminderIds": [],
+    "inAppReminderPrefs": {
+      "inAppAssignmentDeadlines": true,
+      "inAppSessionsAndWebinars": true,
+      "inAppCoachFeedback": true
+    }
+  },
+  "settings": {
+    "brand": [
+      {
+        "key": "site_name",
+        "value": "مرکز رشد و کارآفرینی دکتر بیدی"
+      },
+      {
+        "key": "site_slogan",
+        "value": "همراه شما در مسیر استعدادیابی، توسعه فردی، مهارت‌آموزی و کوچینگ حرفه‌ای"
+      },
+      {
+        "key": "brand_color_primary",
+        "value": "#059669"
+      },
+      {
+        "key": "brand_color_secondary",
+        "value": "#10b981"
+      }
+    ],
+    "contact": [
+      {
+        "key": "phone",
+        "value": "02188990011"
+      },
+      {
+        "key": "mobile_support",
+        "value": "09123456789"
+      },
+      {
+        "key": "email",
+        "value": "info@markazbidi.ir"
+      },
+      {
+        "key": "eitaa",
+        "value": "@markazbidi"
+      },
+      {
+        "key": "website",
+        "value": "https://drbidi.ir"
+      },
+      {
+        "key": "working_hours",
+        "value": "شنبه تا چهارشنبه ۹ الی ۱۹ — پنج‌شنبه ۹ الی ۱۴"
+      },
+      {
+        "key": "address",
+        "value": "تهران، خیابان ولیعصر، نرسیده به میدان ونک، مرکز نوآوری و رشد دکتر بیدی، طبقه ۳"
+      },
+      {
+        "key": "postal_code",
+        "value": "1968814567"
+      }
+    ],
+    "social": [
+      {
+        "key": "instagram_url",
+        "value": "https://instagram.com/markazbidi"
+      },
+      {
+        "key": "eitaa_url",
+        "value": "https://eitaa.com/markazbidi"
+      },
+      {
+        "key": "telegram_url",
+        "value": "https://t.me/markazbidi"
+      },
+      {
+        "key": "aparat_url",
+        "value": "https://aparat.com/markazbidi"
+      },
+      {
+        "key": "bale_url",
+        "value": "https://ble.ir/markazbidi"
+      },
+      {
+        "key": "linkedin_url",
+        "value": "https://linkedin.com/company/markazbidi"
+      }
+    ],
+    "trust": [
+      {
+        "key": "enamad_enabled",
+        "value": "1"
+      },
+      {
+        "key": "enamad_title",
+        "value": "نماد اعتماد الکترونیکی وزارت صمت"
+      },
+      {
+        "key": "enamad_image_url",
+        "value": "/images/trust-enamad.png"
+      },
+      {
+        "key": "enamad_link_url",
+        "value": "https://trustseal.enamad.ir/?id=102938"
+      },
+      {
+        "key": "enamad_code",
+        "value": "ENAMAD-102938-BIDI"
+      },
+      {
+        "key": "samandehi_url",
+        "value": "https://logo.samandehi.ir/verify.aspx?id=54321"
+      }
+    ],
+    "seo": [
+      {
+        "key": "meta_title",
+        "value": "مرکز رشد و کارآفرینی دکتر بیدی | آموزش، کوچینگ و استعدادیابی"
+      },
+      {
+        "key": "meta_description",
+        "value": "مرکز رشد و استعدادیابی نوجوانان و جوانان زیر نظر دکتر علیرضا بیدی؛ ارائه‌دهنده آزمون‌های جامع استعدادیابی، دوره‌های VIP طراحی آینده و جلسات کوچینگ فردی."
+      },
+      {
+        "key": "keywords",
+        "value": "استعدادیابی نوجوان, کوچینگ فردی, رشد فردی, دکتر بیدی, طراحی آینده, مهارت های زندگی"
+      },
+      {
+        "key": "og_image",
+        "value": "/images/brand-og.jpg"
+      },
+      {
+        "key": "google_analytics_id",
+        "value": "G-BIDI2026GROW"
+      },
+      {
+        "key": "search_engine_indexing",
+        "value": "1"
+      }
+    ],
+    "operational": [
+      {
+        "key": "maintenance_mode",
+        "value": "0"
+      },
+      {
+        "key": "maintenance_message",
+        "value": "سایت مرکز رشد در حال به‌روزرسانی سیستم‌های هوشمند است. تا دقایقی دیگر بازمی‌گردیم."
+      },
+      {
+        "key": "user_registration_enabled",
+        "value": "1"
+      },
+      {
+        "key": "coaching_booking_active",
+        "value": "1"
+      },
+      {
+        "key": "footer_copyright",
+        "value": "تمامی حقوق مادی و معنوی برای مرکز رشد و کارآفرینی دکتر علیرضا بیدی محفوظ است."
+      },
+      {
+        "key": "support_banner_text",
+        "value": "ثبت‌نام دوره پرچمدار طراحی آینده نوجوانان با ظرفیت محدود آغاز شد!"
+      }
+    ],
+    "general": [
+      {
+        "key": "homepage_hero_title",
+        "value": "مسیر استعدادیابی، کوچینگ و طراحی آینده نوجوان"
+      },
+      {
+        "key": "homepage_hero_subtitle",
+        "value": "همراه خانواده‌ها برای کشف هویت مستقل و رشد فردی و تحصیلی نسل نوآور آینده"
+      },
+      {
+        "key": "homepage_cta_primary",
+        "value": "شروع استعدادیابی آنلاین"
+      },
+      {
+        "key": "homepage_cta_secondary",
+        "value": "مشاهده دوره‌ها و خدمات"
+      },
+      {
+        "key": "stat_students",
+        "value": "0"
+      },
+      {
+        "key": "stat_courses",
+        "value": "0"
+      },
+      {
+        "key": "stat_team",
+        "value": "0"
+      },
+      {
+        "key": "stat_experience",
+        "value": "0"
+      },
+      {
+        "key": "currency",
+        "value": "تومان"
+      }
+    ],
+    "popup": [
+      {
+        "key": "popup_enabled",
+        "value": "1"
+      },
+      {
+        "key": "popup_title",
+        "value": "استعداد واقعی فرزندتان چیست؟"
+      },
+      {
+        "key": "popup_message",
+        "value": "در ارزیابی رایگان هوش‌های چندگانه شرکت کنید و نقشه راه رشد اختصاصی را با همراهی مشاور دریافت کنید."
+      },
+      {
+        "key": "popup_cta_label",
+        "value": "شروع ارزیابی رایگان"
+      },
+      {
+        "key": "popup_cta_url",
+        "value": "/onboarding"
+      },
+      {
+        "key": "popup_delay_seconds",
+        "value": "4"
+      },
+      {
+        "key": "popup_frequency",
+        "value": "session"
+      }
+    ],
+    "winback": [
+      {
+        "key": "winback_enabled",
+        "value": "1"
+      },
+      {
+        "key": "winback_days",
+        "value": "3"
+      },
+      {
+        "key": "winback_min_pages",
+        "value": "3"
+      },
+      {
+        "key": "winback_cooldown_days",
+        "value": "14"
+      },
+      {
+        "key": "winback_sms_message",
+        "value": "{name} عزیز، چند روز پیش از خدمات مرکز رشد دیدن کردید. اگر سؤالی درباره انتخاب دوره مناسب فرزندتان دارید، آماده پاسخگویی و ارائه مشاوره رایگان هستیم: {site_name}"
+      },
+      {
+        "key": "winback_notification_message",
+        "value": "{name} عزیز، مشاوره رایگان انتخاب مسیر آینده در پنل کاربری شما فعال شد."
+      }
+    ],
+    "lead_reminder": [
+      {
+        "key": "lead_reminder_enabled",
+        "value": "1"
+      },
+      {
+        "key": "lead_reminder_first_enabled",
+        "value": "1"
+      },
+      {
+        "key": "lead_reminder_first_days",
+        "value": "7"
+      },
+      {
+        "key": "lead_reminder_first_cooldown_days",
+        "value": "7"
+      },
+      {
+        "key": "lead_reminder_first_sms_message",
+        "value": "{name} عزیز، پیرو درخواست مشاوره قبلی شما در مرکز رشد، آیا مایلید وقت جلسه استعدادیابی را همین هفته هماهنگ کنیم؟ {site_name}"
+      },
+      {
+        "key": "lead_reminder_second_enabled",
+        "value": "1"
+      },
+      {
+        "key": "lead_reminder_second_days",
+        "value": "14"
+      },
+      {
+        "key": "lead_reminder_second_cooldown_days",
+        "value": "7"
+      },
+      {
+        "key": "lead_reminder_second_sms_message",
+        "value": "{name} عزیز، فرصت بهره‌مندی از بورسیه تخفیف ۳۰٪ دوره طراحی آینده تا پایان این هفته ادامه دارد. رزرو مستقیم: {site_name}"
+      }
+    ],
+    "sms": [
+      {
+        "key": "sms_driver",
+        "value": "log"
+      },
+      {
+        "key": "sms_backup_driver",
+        "value": "log"
+      },
+      {
+        "key": "sms_enabled",
+        "value": "0"
+      },
+      {
+        "key": "sms_otp_message",
+        "value": "کد تایید شما در مرکز رشد دکتر بیدی: {code}"
+      },
+      {
+        "key": "sms_test_recipient",
+        "value": ""
+      },
+      {
+        "key": "sms_kavenegar_api_key",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "sms_kavenegar_sender",
+        "value": ""
+      },
+      {
+        "key": "sms_ir_api_key",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "sms_ir_line_number",
+        "value": ""
+      },
+      {
+        "key": "sms_melipayamak_username",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "sms_melipayamak_password",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "sms_melipayamak_sender",
+        "value": ""
+      },
+      {
+        "key": "sms_melipayamak_pattern",
+        "value": ""
+      }
+    ],
+    "payment": [
+      {
+        "key": "payment_enabled",
+        "value": "0"
+      },
+      {
+        "key": "payment_gateway",
+        "value": "local"
+      },
+      {
+        "key": "payment_description",
+        "value": "ثبت‌نام دوره و خدمات مرکز رشد دکتر بیدی"
+      },
+      {
+        "key": "payment_zarinpal_merchant_id",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "payment_zarinpal_sandbox",
+        "value": "1"
+      },
+      {
+        "key": "payment_idpay_api_key",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "payment_zibal_merchant",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      }
+    ],
+    "chat": [
+      {
+        "key": "chat_enabled",
+        "value": "1"
+      },
+      {
+        "key": "chat_title",
+        "value": "پشتیبانی داخلی پیش‌نمایش"
+      },
+      {
+        "key": "chat_greeting",
+        "value": "سلام! در محیط پیش‌نمایش، پیام شما به‌صورت آزمایشی ثبت می‌شود."
+      },
+      {
+        "key": "chat_ai_enabled",
+        "value": "0"
+      },
+      {
+        "key": "chat_ai_model",
+        "value": ""
+      },
+      {
+        "key": "chat_ai_system_prompt",
+        "value": ""
+      }
+    ],
+    "eitaa": [
+      {
+        "key": "eitaa_bot_token",
+        "value": "",
+        "is_secret": true,
+        "configured": false
+      },
+      {
+        "key": "eitaa_channel_id",
+        "value": ""
+      },
+      {
+        "key": "eitaa_post_template",
+        "value": "📊 نظرسنجی و ارزیابی جدید مرکز رشد:\n\n{title}\n\n🔗 شرکت در ارزیابی: {link}"
+      },
+      {
+        "key": "eitaa_summary_image",
+        "value": "1"
+      }
+    ],
+    "instagram": [
+      {
+        "key": "instagram_enabled",
+        "value": "0"
+      },
+      {
+        "key": "instagram_login_mode",
+        "value": "instagram_login"
+      },
+      {
+        "key": "instagram_app_id",
+        "value": ""
+      },
+      {
+        "key": "instagram_business_account_id",
+        "value": ""
+      },
+      {
+        "key": "instagram_api_version",
+        "value": "v25.0"
+      },
+      {
+        "key": "instagram_webhook_url",
+        "value": "https://drbidi.ir/api/instagram/webhook"
+      },
+      {
+        "key": "instagram_webhook_fields",
+        "value": "messages,comments,mentions"
+      },
+      {
+        "key": "instagram_auto_reply_enabled",
+        "value": "0"
+      },
+      {
+        "key": "instagram_dm_auto_reply_enabled",
+        "value": "0"
+      },
+      {
+        "key": "instagram_comment_auto_reply_enabled",
+        "value": "0"
+      },
+      {
+        "key": "instagram_private_reply_enabled",
+        "value": "0"
+      },
+      {
+        "key": "instagram_dm_auto_reply",
+        "value": "سلام {name} عزیز، پیام شما دریافت شد."
+      },
+      {
+        "key": "instagram_comment_auto_reply",
+        "value": "ممنون از همراهی شما با مرکز رشد دکتر بیدی."
+      }
+    ]
+  },
+  "cartItems": [],
+  "cartCoupon": null,
+  "orders": [],
+  "auditLogs": [
+    {
+      "id": 1,
+      "action": "راه‌اندازی مخزن پایدار MVP آموزشی (فایل JSON)",
+      "actor": "سیستم",
+      "route": "mvp-db",
+      "created_at": "2026-12-04T18:47:52.720Z"
+    },
+    {
+      "id": 2,
+      "eventType": "role_guard_denied",
+      "action": "ممانعت از دسترسی به مسیر محافظت‌شده /crm",
+      "actor": "نوید محمدی",
+      "actorRole": "student",
+      "route": "/crm",
+      "targetId": null,
+      "created_at": "2026-12-08T15:11:23.345Z"
+    },
+    {
+      "id": 3,
+      "eventType": "auth_login",
+      "action": "ورود موفق با کد تأیید",
+      "actor": "نوید محمدی",
+      "actorRole": "student",
+      "route": "/api/v1/auth/otp/verify",
+      "targetId": null,
+      "created_at": "2026-12-08T15:13:02.445Z"
+    },
+    {
+      "id": 4,
+      "eventType": "role_guard_denied",
+      "action": "ممانعت از دسترسی به مسیر محافظت‌شده /admin",
+      "actor": "نمایهٔ نمایشی نوجوان",
+      "actorRole": "student",
+      "route": "/admin",
+      "targetId": null,
+      "created_at": "2026-12-11T12:08:00.869Z"
+    }
+  ],
+  "portfolioStageIds": [
+    1,
+    2,
+    3
+  ],
+  "portfolioUpdatedAt": "2026-12-14T16:45:07.056Z",
+  "startingPoint": null,
+  "executiveSpecs": {
+    "tuitionToman": null,
+    "showTuition": false,
+    "installmentNote": "",
+    "showInstallmentNote": false,
+    "durationLabel": "",
+    "showDuration": false,
+    "startScheduleNote": "",
+    "showStartSchedule": false,
+    "deliveryFormat": "",
+    "showDeliveryFormat": false,
+    "capacityCount": null,
+    "showCapacity": false,
+    "locationOrPlatform": "",
+    "showLocationOrPlatform": false,
+    "assessmentMode": "undecided",
+    "assessmentFeeToman": null,
+    "showAssessmentPricing": false,
+    "officialPhone": "",
+    "showOfficialPhone": false,
+    "instagramUrl": "",
+    "showInstagramUrl": false,
+    "telegramUrl": "",
+    "showTelegramUrl": false,
+    "whatsappUrl": "",
+    "showWhatsappUrl": false,
+    "updatedAt": null
+  }
+}

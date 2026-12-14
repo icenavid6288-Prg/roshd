@@ -1,5 +1,5 @@
-// Design tokens shared across the mobile app — aligned with the web palette
-// (Forest Green #0B3B2B + Gold #D4AF37 + Warm Cream #FAFBF7) with Dark Mode support.
+// Design tokens shared across the mobile app — Website-matched «عمارت ایرانی معاصر» (عمارت رشد) palette
+// Deep Emerald Thresholds (#0B2F22 / #061C14) + Ivory Parchment (#FAF8F2 / #F3F0E6) + Luminous Copper (#C9652B) + Brass/Gold (#C89A54 / #F5CE85).
 
 export interface ThemeColors {
     bg: string;
@@ -9,7 +9,10 @@ export interface ThemeColors {
     primaryDark: string;
     primarySoft: string;
     gold: string;
+    goldLight: string;
     goldSoft: string;
+    copper: string;
+    copperSoft: string;
     text: string;
     muted: string;
     border: string;
@@ -21,44 +24,49 @@ export interface ThemeColors {
 }
 
 export const lightColors: ThemeColors = {
-    bg: '#FAFBF7',
+    bg: '#FAF8F2',
     surface: '#FFFFFF',
-    surfaceAlt: '#F3F6F1',
-    primary: '#166534',
-    primaryDark: '#0B3B2B',
-    primarySoft: '#DCFCE7',
-    gold: '#D4AF37',
-    goldSoft: '#FEF9C3',
-    text: '#0F172A',
-    muted: '#64748B',
-    border: '#E2E8F0',
-    danger: '#DC2626',
+    surfaceAlt: '#F3F0E6',
+    primary: '#0B2F22',
+    primaryDark: '#061C14',
+    primarySoft: '#EBF5F0',
+    gold: '#C89A54',
+    goldLight: '#F5CE85',
+    goldSoft: '#FFF5D9',
+    copper: '#C9652B',
+    copperSoft: '#FDF0E8',
+    text: '#0B261C',
+    muted: '#325243',
+    border: '#D8C5A0',
+    danger: '#B91C1C',
     dangerSoft: '#FEE2E2',
-    success: '#16A34A',
-    successSoft: '#DCFCE7',
+    success: '#15543A',
+    successSoft: '#EBF5F0',
     white: '#FFFFFF',
 };
 
 export const darkColors: ThemeColors = {
-    bg: '#061811',
-    surface: '#0C261B',
-    surfaceAlt: '#123526',
-    primary: '#22C55E',
-    primaryDark: '#14532D',
-    primarySoft: '#133826',
-    gold: '#FACC15',
-    goldSoft: '#3B2F0C',
-    text: '#F8FAFC',
-    muted: '#94A3B8',
-    border: '#1E3A2F',
+    bg: '#061C14',
+    surface: '#0B2F22',
+    surfaceAlt: '#124231',
+    primary: '#C9652B',
+    primaryDark: '#04140E',
+    primarySoft: '#15543A',
+    gold: '#C89A54',
+    goldLight: '#F5CE85',
+    goldSoft: '#2B2214',
+    copper: '#E07B42',
+    copperSoft: '#3A1E11',
+    text: '#FAF8F2',
+    muted: '#C8D8D0',
+    border: '#3C5B4D',
     danger: '#F87171',
     dangerSoft: '#3B1818',
-    success: '#4ADE80',
-    successSoft: '#133826',
+    success: '#59A971',
+    successSoft: '#15543A',
     white: '#FFFFFF',
 };
 
-// Default static palette for backward compatibility
 export const colors: ThemeColors = lightColors;
 
 export const spacing = {
@@ -87,7 +95,6 @@ export const typography = {
     tiny: { fontFamily: 'Vazirmatn', fontSize: 11, fontWeight: '500' as const, lineHeight: 20 },
 };
 
-// Format numbers using Persian digits for a native feel.
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
 export function faNum(value: number | string | null | undefined): string {
@@ -96,7 +103,9 @@ export function faNum(value: number | string | null | undefined): string {
     return num.replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
 }
 
-export function price(value: number | null | undefined): string {
-    if (!value || value <= 0) return 'رایگان';
+export function formatToman(value: number | null | undefined): string {
+    if (!value || value <= 0) return 'به‌زودی اعلام می‌شود';
     return `${faNum(value)} تومان`;
 }
+
+export const price = formatToman;

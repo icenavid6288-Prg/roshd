@@ -1,18 +1,17 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { Link } from '@inertiajs/react';
 import {
-    Compass,
-    Sparkles,
     CheckCircle2,
     ArrowLeft,
-    GraduationCap,
     TrendingUp,
-    Brain,
-    Rocket,
     Clock,
     UserCheck,
-    RotateCcw,
 } from 'lucide-react';
+import {
+    EntrepreneurGrowthIcon,
+    GoalFocusIcon,
+    TalentCompassIcon,
+} from '@/Components/ui/StudioIcons';
 import { formatNumber } from '@/lib/format';
 import { vibrate } from '@/lib/haptics';
 
@@ -20,7 +19,7 @@ interface StageOption {
     id: string;
     title: string;
     subtitle: string;
-    icon: typeof GraduationCap;
+    icon: ComponentType<{ className?: string }>;
 }
 
 interface GoalOption {
@@ -35,13 +34,13 @@ const STAGES: StageOption[] = [
         id: 'middle',
         title: 'متوسطه اول (هفتم تا نهم)',
         subtitle: 'کشف استعدادهای پنهان و آمادگی برای انتخاب رشته هوشمندانه',
-        icon: Brain,
+        icon: TalentCompassIcon,
     },
     {
         id: 'high',
         title: 'متوسطه دوم (دهم و یازدهم)',
         subtitle: 'تثبیت علاقه، برنامه‌ریزی هدفمند و تقویت مهارت‌های فردی',
-        icon: Compass,
+        icon: GoalFocusIcon,
     },
     {
         id: 'senior',
@@ -53,7 +52,7 @@ const STAGES: StageOption[] = [
         id: 'youth',
         title: 'دانشجو و ورود به بازار کار',
         subtitle: 'راه‌اندازی کسب‌وکار نوپا، برندسازی فردی و استقلال مالی',
-        icon: Rocket,
+        icon: EntrepreneurGrowthIcon,
     },
 ];
 
@@ -161,22 +160,18 @@ export default function FuturePathFinder() {
     };
 
     return (
-        <section id="future-path-finder" className="relative overflow-hidden bg-[#f4f8f5] py-16 text-navy dark:bg-[#061811] dark:text-white md:py-24">
-            {/* Ambient Background Glows */}
-            <div className="pointer-events-none absolute -right-32 top-10 size-96 rounded-full bg-emerald-500/10 blur-[100px]" aria-hidden />
-            <div className="pointer-events-none absolute -left-32 bottom-10 size-96 rounded-full bg-amber-500/10 blur-[100px]" aria-hidden />
-
+        <section id="future-path-finder" className="relative overflow-hidden bg-[var(--site-bg)] py-16 text-[var(--site-text)] md:py-24">
             <div className="container-site relative z-10">
                 {/* Header */}
                 <div className="mx-auto max-w-3xl text-center">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-brand-50 px-4 py-1.5 text-xs font-black text-brand-700 backdrop-blur-md dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-                        <Sparkles className="size-3.5 text-amber-500 dark:text-amber-400" />
-                        ابزار هوشمند ترسیم نقشه راه
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--site-border)] bg-[var(--site-surface)] px-4 py-1.5 text-xs font-black text-[var(--site-primary-ink)]">
+                        <TalentCompassIcon className="size-3.5 text-[var(--site-accent-ink)]" />
+                        ابزار ترسیم نقشه راه رشد
                     </div>
-                    <h2 className="mt-4 text-3xl font-black leading-tight text-navy dark:text-white md:text-5xl">
-                        مسیر اختصاصی فرزندتان را در <span className="text-brand-600 dark:bg-gradient-to-l dark:from-amber-300 dark:via-emerald-300 dark:to-white dark:bg-clip-text dark:text-transparent">۳۰ ثانیه</span> کشف کنید
+                    <h2 className="mt-4 text-3xl font-black leading-tight text-[var(--site-text)] md:text-5xl">
+                        مسیر اختصاصی فرزندتان را در <span className="text-[var(--site-primary-ink)]">۳۰ ثانیه</span> کشف کنید
                     </h2>
-                    <p className="mt-4 text-sm leading-8 text-navy/70 dark:text-emerald-100/70 md:text-base">
+                    <p className="mt-4 text-sm leading-8 text-[var(--site-text-muted)] md:text-base">
                         پایه تحصیلی و دغدغه اصلی را انتخاب کنید تا برنامه علمی متناسب با ویژگی‌های شخصیتی فرزندتان را مشاهده نمایید.
                     </p>
                 </div>
@@ -186,13 +181,13 @@ export default function FuturePathFinder() {
                     {/* Left: Steps & Choices (7 cols) */}
                     <div className="flex flex-col gap-8 lg:col-span-7">
                         {/* Step 1: Grade Selection */}
-                        <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] md:p-8">
+                        <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 shadow-[var(--site-shadow-card)] md:p-8">
                             <div className="flex items-center justify-between">
-                                <span className="flex items-center gap-2.5 text-xs font-black text-amber-700 dark:text-amber-400">
-                                    <span className="flex size-6 items-center justify-center rounded-full bg-amber-100 text-[0.7rem] font-black text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">۱</span>
+                                <span className="flex items-center gap-2.5 text-xs font-black text-[var(--site-accent-ink)]">
+                                    <span className="flex size-6 items-center justify-center rounded-full border border-[var(--site-border)] bg-[var(--site-card)] text-[0.7rem] font-black text-[var(--site-accent-ink)]">۱</span>
                                     مرحله اول: پایه یا مقطع تحصیلی
                                 </span>
-                                <span className="text-xs font-bold text-navy/50 dark:text-white/40">انتخاب یک مورد</span>
+                                <span className="text-xs font-bold text-[var(--site-text-muted)]">انتخاب یک مورد</span>
                             </div>
 
                             <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -204,28 +199,28 @@ export default function FuturePathFinder() {
                                             key={stage.id}
                                             type="button"
                                             onClick={() => handleStageSelect(stage.id)}
-                                            className={`group relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-right transition-all duration-200 ${
+                                            className={`group relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-right transition-all duration-200 cursor-pointer ${
                                                 isActive
-                                                    ? 'border-brand-500 bg-brand-50 shadow-sm ring-1 ring-brand-500/40 dark:border-emerald-400/60 dark:bg-emerald-500/15 dark:shadow-[0_0_24px_rgba(45,154,108,0.25)] dark:ring-emerald-400/50'
-                                                    : 'border-navy/10 bg-[#f8fbf9] hover:border-brand-300 hover:bg-brand-50/40 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 dark:hover:bg-white/[0.06]'
+                                                    ? 'border-[var(--site-primary)] bg-[var(--site-card)]'
+                                                    : 'border-[var(--site-border)] bg-[var(--site-bg)]/40 hover:border-[var(--site-border-strong)] hover:bg-[var(--site-card)]'
                                             }`}
                                         >
                                             <div className="flex w-full items-center justify-between">
                                                 <span className={`flex size-9 items-center justify-center rounded-xl transition-colors ${
                                                     isActive
-                                                        ? 'bg-brand-600 text-white font-black dark:bg-emerald-400 dark:text-slate-950'
-                                                        : 'bg-brand-100 text-brand-700 dark:bg-white/10 dark:text-emerald-300'
+                                                        ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] font-black'
+                                                        : 'border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-primary-ink)]'
                                                 }`}>
                                                     <Icon className="size-4" />
                                                 </span>
                                                 {isActive && (
-                                                    <span className="size-2 rounded-full bg-brand-600 dark:bg-emerald-400 dark:shadow-[0_0_8px_#34d399]" />
+                                                    <span className="size-2 rounded-full bg-[var(--site-primary)]" />
                                                 )}
                                             </div>
-                                            <span className={`text-sm font-black transition-colors ${isActive ? 'text-brand-900 dark:text-white' : 'text-navy dark:text-white/80'}`}>
+                                            <span className="text-sm font-black text-[var(--site-text)]">
                                                 {stage.title}
                                             </span>
-                                            <span className="text-[0.72rem] leading-5 text-navy/60 dark:text-white/50">
+                                            <span className="text-[0.72rem] leading-5 text-[var(--site-text-muted)]">
                                                 {stage.subtitle}
                                             </span>
                                         </button>
@@ -235,13 +230,13 @@ export default function FuturePathFinder() {
                         </div>
 
                         {/* Step 2: Main Goal */}
-                        <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] md:p-8">
+                        <div className="rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 shadow-[var(--site-shadow-card)] md:p-8">
                             <div className="flex items-center justify-between">
-                                <span className="flex items-center gap-2.5 text-xs font-black text-brand-700 dark:text-emerald-300">
-                                    <span className="flex size-6 items-center justify-center rounded-full bg-brand-100 text-[0.7rem] font-black text-brand-800 dark:bg-emerald-400/20 dark:text-emerald-300">۲</span>
+                                <span className="flex items-center gap-2.5 text-xs font-black text-[var(--site-primary-ink)]">
+                                    <span className="flex size-6 items-center justify-center rounded-full border border-[var(--site-border)] bg-[var(--site-card)] text-[0.7rem] font-black text-[var(--site-primary-ink)]">۲</span>
                                     مرحله دوم: مهم‌ترین نیاز و هدف فعلی
                                 </span>
-                                <span className="text-xs font-bold text-navy/50 dark:text-white/40">{goalsList.length} گزینه فعال</span>
+                                <span className="text-xs font-bold text-[var(--site-text-muted)]">{formatNumber(goalsList.length)} گزینه فعال</span>
                             </div>
 
                             <div className="mt-5 flex flex-col gap-3">
@@ -252,30 +247,32 @@ export default function FuturePathFinder() {
                                             key={goal.id}
                                             type="button"
                                             onClick={() => handleGoalSelect(goal.id)}
-                                            className={`group relative flex items-start justify-between gap-3 rounded-2xl border p-4 text-right transition-all duration-200 ${
+                                            className={`group relative flex items-start justify-between gap-3 rounded-2xl border p-4 text-right transition-all duration-200 cursor-pointer ${
                                                 isActive
-                                                    ? 'border-amber-500 bg-amber-50/70 shadow-sm ring-1 ring-amber-400/50 dark:border-amber-400/60 dark:bg-amber-500/10 dark:shadow-[0_0_24px_rgba(245,158,11,0.2)]'
-                                                    : 'border-navy/10 bg-[#f8fbf9] hover:border-amber-300 hover:bg-amber-50/30 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-white/20 dark:hover:bg-white/[0.06]'
+                                                    ? 'border-[var(--site-accent)] bg-[var(--site-card)]'
+                                                    : 'border-[var(--site-border)] bg-[var(--site-bg)]/40 hover:border-[var(--site-border-strong)] hover:bg-[var(--site-card)]'
                                             }`}
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className={`text-sm font-black transition-colors ${isActive ? 'text-amber-950 dark:text-amber-200' : 'text-navy dark:text-white'}`}>
+                                                    <span className={`text-sm font-black transition-colors ${isActive ? 'text-[var(--site-accent-ink)]' : 'text-[var(--site-text)]'}`}>
                                                         {goal.title}
                                                     </span>
-                                                    <span className={`rounded-md px-2 py-0.5 text-[0.62rem] font-bold ${
-                                                        isActive ? 'bg-amber-200/70 text-amber-900 dark:bg-amber-400/20 dark:text-amber-300' : 'bg-navy/5 text-navy/60 dark:bg-white/10 dark:text-white/50'
+                                                    <span className={`rounded-md border px-2 py-0.5 text-[0.62rem] font-bold ${
+                                                        isActive
+                                                            ? 'border-[var(--site-accent)] bg-[var(--site-surface)] text-[var(--site-accent-ink)]'
+                                                            : 'border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]'
                                                     }`}>
                                                         {goal.badge}
                                                     </span>
                                                 </div>
-                                                <p className="mt-1 text-xs leading-6 text-navy/65 dark:text-white/60">
+                                                <p className="mt-1 text-xs leading-6 text-[var(--site-text-muted)]">
                                                     {goal.desc}
                                                 </p>
                                             </div>
-                                            <div className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-navy/20 dark:border-white/20">
+                                            <div className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border border-[var(--site-border-strong)]">
                                                 {isActive ? (
-                                                    <div className="size-2.5 rounded-full bg-amber-500 dark:bg-amber-400 dark:shadow-[0_0_6px_#f59e0b]" />
+                                                    <div className="size-2.5 rounded-full bg-[var(--site-accent)]" />
                                                 ) : null}
                                             </div>
                                         </button>
@@ -287,46 +284,45 @@ export default function FuturePathFinder() {
 
                     {/* Right: Instant Recommended Result Card (5 cols) */}
                     <div className="sticky top-28 lg:col-span-5">
-                        <div className="relative overflow-hidden rounded-3xl border border-emerald-400/30 bg-gradient-to-b from-[#0d2a20] to-[#071913] p-6 shadow-2xl shadow-emerald-950/80 backdrop-blur-2xl md:p-8">
-                            {/* Card Accent Top Bar */}
-                            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-amber-300 to-emerald-500" />
-                            
+                        <div className="relative overflow-hidden rounded-3xl border border-[var(--site-border-strong)] bg-[var(--site-surface)] p-6 shadow-[var(--site-shadow-card)] md:p-8">
+                            <div className="absolute inset-x-0 top-0 h-1 bg-[var(--site-primary)]" />
+
                             <div className="flex items-center justify-between text-xs">
-                                <span className="inline-flex items-center gap-1.5 font-black text-amber-300">
-                                    <Sparkles className="size-3.5" />
+                                <span className="inline-flex items-center gap-1.5 font-black text-[var(--site-accent-ink)]">
+                                    <GoalFocusIcon className="size-3.5" />
                                     برنامه پیشنهادی شما
                                 </span>
-                                <span className="rounded-full bg-white/10 px-2.5 py-1 text-[0.68rem] font-bold text-emerald-200">
-                                    تطابق ۹۸٪
+                                <span className="rounded-full border border-[var(--site-border)] bg-[var(--site-card)] px-2.5 py-1 text-[0.68rem] font-bold text-[var(--site-primary-ink)]">
+                                    مسیر پیشنهادی شما
                                 </span>
                             </div>
 
-                            <h3 className="mt-4 text-xl font-black leading-snug text-white md:text-2xl">
+                            <h3 className="mt-4 text-xl font-black leading-snug text-[var(--site-text)] md:text-2xl">
                                 {result.title}
                             </h3>
-                            <p className="mt-2 text-xs font-bold text-emerald-300/80">
+                            <p className="mt-2 text-xs font-bold text-[var(--site-primary-ink)]">
                                 {result.programName}
                             </p>
 
                             {/* Meta Specs */}
-                            <div className="mt-5 grid grid-cols-2 gap-3 border-y border-white/10 py-4 text-xs">
-                                <div className="flex items-center gap-2 text-white/70">
-                                    <Clock className="size-4 text-amber-300" />
-                                    <span>طول دوره: <strong className="text-white">{result.timeline}</strong></span>
+                            <div className="mt-5 grid grid-cols-2 gap-3 border-y border-[var(--site-border)] py-4 text-xs">
+                                <div className="flex items-center gap-2 text-[var(--site-text-muted)]">
+                                    <Clock className="size-4 text-[var(--site-accent-ink)]" />
+                                    <span>طول دوره: <strong className="text-[var(--site-text)]">{result.timeline}</strong></span>
                                 </div>
-                                <div className="flex items-center gap-2 text-white/70">
-                                    <UserCheck className="size-4 text-emerald-300" />
-                                    <span>مشاوره: <strong className="text-white">{result.sessions}</strong></span>
+                                <div className="flex items-center gap-2 text-[var(--site-text-muted)]">
+                                    <UserCheck className="size-4 text-[var(--site-primary-ink)]" />
+                                    <span>مشاوره: <strong className="text-[var(--site-text)]">{result.sessions}</strong></span>
                                 </div>
                             </div>
 
                             {/* Outcomes */}
                             <div className="mt-5">
-                                <span className="text-xs font-black text-white/90">دستاوردهای ملموس این مسیر:</span>
+                                <span className="text-xs font-black text-[var(--site-text)]">دستاوردهای ملموس این مسیر:</span>
                                 <ul className="mt-3 space-y-2.5">
                                     {result.outcomes.map((outcome, idx) => (
-                                        <li key={idx} className="flex items-start gap-2.5 text-xs leading-6 text-white/75">
-                                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-400" />
+                                        <li key={idx} className="flex items-start gap-2.5 text-xs leading-6 text-[var(--site-text-muted)]">
+                                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[var(--site-primary-ink)]" />
                                             <span>{outcome}</span>
                                         </li>
                                     ))}
@@ -338,15 +334,15 @@ export default function FuturePathFinder() {
                                 <a
                                     href="#home-consultation"
                                     onClick={() => vibrate()}
-                                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-3.5 text-sm font-black text-slate-950 shadow-lg shadow-amber-500/25 transition-all hover:brightness-110 active:scale-[0.98]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--site-accent)] px-6 py-3.5 text-sm font-black text-[var(--site-primary-contrast)] transition-opacity hover:opacity-90 active:scale-[0.98]"
                                 >
-                                    <Sparkles className="size-4" />
+                                    <TalentCompassIcon className="size-4" />
                                     رزرو ارزیابی رایگان این مسیر
                                 </a>
 
                                 <Link
                                     href={`/courses/${result.suggestedCourseSlug}`}
-                                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-3 text-xs font-bold text-white transition-colors hover:border-white/30 hover:bg-white/10"
+                                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] px-6 py-3 text-xs font-bold text-[var(--site-text)] transition-colors hover:border-[var(--site-primary)]"
                                 >
                                     مشاهده سرفصل‌ها و جزئیات دوره
                                     <ArrowLeft className="size-3.5" />
@@ -354,7 +350,7 @@ export default function FuturePathFinder() {
                             </div>
 
                             <div className="mt-4 text-center">
-                                <span className="text-[0.68rem] font-bold text-white/40">
+                                <span className="text-[0.68rem] font-bold text-[var(--site-text-muted)]">
                                     گارانتی رضایت کامل در اولین جلسه ارزیابی
                                 </span>
                             </div>

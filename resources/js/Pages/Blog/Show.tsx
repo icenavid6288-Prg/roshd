@@ -1,8 +1,10 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, BookOpen, CalendarDays, CheckCircle2, Clock3, Eye, List, Newspaper, PlayCircle, Share2, Sparkles, UserRound } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarDays, CheckCircle2, Clock3, Eye, List, Newspaper, PlayCircle, Share2, UserRound } from 'lucide-react';
+import { AcademyBookIcon, TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import { useRef, type ReactNode } from 'react';
 import { ReadingProgress } from '@/Components/ReadingProgress';
 import SectionMedia, { resolveVideoUrl } from '@/Components/SectionMedia';
+import { MansionImageOrPlaceholder } from '@/Components/Mansion/MansionBrandPlaceholder';
 import { PageHeader } from '@/Components/ui/PageHeader';
 import { formatDate, formatNumber } from '@/lib/format';
 import PublicLayout from '@/Layouts/PublicLayout';
@@ -85,19 +87,24 @@ export default function BlogShow() {
                 <div className="ambient ambient-green ambient-a" aria-hidden />
                 <div className="ambient ambient-gold ambient-b" aria-hidden />
                 <div className="container-site relative mx-auto max-w-3xl">
-                    {post.cover_image && (
-                        <figure className="group relative mb-10 overflow-hidden rounded-[2rem] bg-deep-gradient shadow-lift">
-                            <img src={post.cover_image} alt={post.title} className="aspect-[16/8] w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="eager" />
-                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-5 pt-16 text-white">
-                                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur"><BookOpen className="size-3.5" /> مجله مسیر رشد</span>
-                            </div>
-                        </figure>
-                    )}
+                    <figure className="group relative mb-10 aspect-[16/8] overflow-hidden rounded-[2rem] bg-[#0B2F22] shadow-lift">
+                        <MansionImageOrPlaceholder
+                            src={post.cover_image}
+                            alt={post.title}
+                            title={post.title}
+                            subtitle="مجلهٔ مسیر رشد"
+                            loading="eager"
+                            imgClassName="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-5 pt-16 text-white">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur"><BookOpen className="size-3.5" /> مجله مسیر رشد</span>
+                        </div>
+                    </figure>
 
                     <div className="mb-10 grid gap-5 sm:grid-cols-3">
-                        <div className="rounded-2xl bg-brand-50 p-4"><Clock3 className="size-5 text-brand-600" /><div className="mt-2 text-xs font-bold text-navy/45">زمان مطالعه</div><div className="mt-1 font-black text-navy">{formatNumber(post.reading_time || 3)} دقیقه</div></div>
-                        <div className="rounded-2xl bg-amber-50 p-4"><Eye className="size-5 text-amber-600" /><div className="mt-2 text-xs font-bold text-navy/45">بازدید مقاله</div><div className="mt-1 font-black text-navy">{formatNumber(post.views_count || 0)} نفر</div></div>
-                        <div className="rounded-2xl bg-emerald-50 p-4"><Sparkles className="size-5 text-emerald-600" /><div className="mt-2 text-xs font-bold text-navy/45">یک قدم برای رشد</div><div className="mt-1 font-black text-navy">خواندنی و کاربردی</div></div>
+                        <div className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-4"><Clock3 className="size-5 text-[var(--site-primary-ink)]" /><div className="mt-2 text-xs font-bold text-[var(--site-text-muted)]">زمان مطالعه</div><div className="mt-1 font-black text-[var(--site-text)]">{formatNumber(post.reading_time || 3)} دقیقه</div></div>
+                        <div className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-4"><Eye className="size-5 text-[var(--site-accent-ink)]" /><div className="mt-2 text-xs font-bold text-[var(--site-text-muted)]">بازدید مقاله</div><div className="mt-1 font-black text-[var(--site-text)]">{formatNumber(post.views_count || 0)} نفر</div></div>
+                        <div className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-4"><AcademyBookIcon className="size-5 text-[var(--site-primary-ink)]" /><div className="mt-2 text-xs font-bold text-[var(--site-text-muted)]">یک قدم برای رشد</div><div className="mt-1 font-black text-[var(--site-text)]">خواندنی و کاربردی</div></div>
                     </div>
 
                     {headings.length > 0 && (
@@ -127,7 +134,14 @@ export default function BlogShow() {
 
                     <article ref={articleRef} className="article-reading flex flex-col gap-6">
                         {post.article_image && (
-                            <figure className="liquid-card overflow-hidden"><img src={post.article_image} alt={post.title} className="w-full object-cover" loading="lazy" /></figure>
+                            <figure className="liquid-card aspect-[16/9] overflow-hidden">
+                                <MansionImageOrPlaceholder
+                                    src={post.article_image}
+                                    alt={post.title}
+                                    title={post.title}
+                                    imgClassName="size-full object-cover"
+                                />
+                            </figure>
                         )}
                         {contentBlocks.length > 0 ? contentBlocks.map((block, i) => block.type === 'heading' ? (
                             <h2 key={i} id={`article-heading-${headings.findIndex((heading) => heading === block)}`} className="scroll-mt-28 pt-5 text-xl font-black leading-9 text-navy md:text-2xl">{block.text}</h2>
@@ -138,8 +152,8 @@ export default function BlogShow() {
                         )) : <p className="text-base leading-9 text-navy/75">{post.excerpt}</p>}
                     </article>
 
-                    <div className="mt-10 rounded-[2rem] bg-deep-gradient p-6 text-white shadow-lift md:p-8">
-                        <div className="flex items-start gap-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-400/20"><Sparkles className="size-5 text-brand-200" /></span><div><div className="text-xs font-black text-brand-200">حرف آخر</div><p className="mt-2 text-sm leading-8 text-white/75">هر تغییر بزرگی با یک قدم کوچک شروع می‌شود. اگر این مقاله برایتان مفید بود، آن را با یک نفر که به این مسیر نیاز دارد به اشتراک بگذارید.</p></div></div>
+                    <div className="mt-10 rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-[var(--site-shadow-card)] md:p-8">
+                        <div className="flex items-start gap-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-primary-ink)]"><TalentCompassIcon className="size-5" /></span><div><div className="text-xs font-black text-[var(--site-accent-ink)]">حرف آخر</div><p className="mt-2 text-sm leading-8 text-[var(--site-text-muted)]">هر تغییر بزرگی با یک قدم کوچک شروع می‌شود. اگر این مقاله برایتان مفید بود، آن را با یک نفر که به این مسیر نیاز دارد به اشتراک بگذارید.</p></div></div>
                     </div>
 
                     <section className="mt-12 border-t border-navy/10 pt-8">

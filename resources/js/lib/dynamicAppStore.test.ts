@@ -80,8 +80,15 @@ describe('dynamicAppStore — Unified Dynamic Tools & Website Sync', () => {
         const lesson3 = toggledLessons.find((l) => l.id === 3);
         assert.equal(lesson3?.completed, true);
 
+        const fundedState = {
+            ...initial,
+            userProfile: {
+                ...initial.userProfile,
+                walletBalance: 500000,
+            },
+        };
         const purchaseRes = purchaseWithWalletInState(
-            initial,
+            fundedState,
             'کارگاه تخصصی فن بیان نوجوان',
             'teen-public-speaking-pro',
             300000,
@@ -90,14 +97,14 @@ describe('dynamicAppStore — Unified Dynamic Tools & Website Sync', () => {
         assert.equal(purchaseRes.success, true);
         assert.equal(
             purchaseRes.nextState.userProfile.walletBalance,
-            initial.userProfile.walletBalance - 300000
+            fundedState.userProfile.walletBalance - 300000
         );
         assert.ok(
             purchaseRes.nextState.enrolledCourseSlugs.includes('teen-public-speaking-pro')
         );
         assert.equal(
             purchaseRes.nextState.userProfile.xp,
-            initial.userProfile.xp + 100
+            fundedState.userProfile.xp + 100
         );
     });
 

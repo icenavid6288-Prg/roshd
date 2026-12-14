@@ -28,7 +28,10 @@ class AssignmentController extends Controller
 
         $validated = $request->validate([
             'content' => ['nullable', 'string', 'max:20000'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,zip,png,jpg,jpeg,webp', 'max:10240'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,webp', 'max:5120'],
+        ], [
+            'attachment.mimes' => 'فرمت فایل مجاز نیست. فقط فایل‌های تصویری (PNG، JPG، WEBP) و PDF با حداکثر حجم ۵ مگابایت پذیرفته می‌شوند.',
+            'attachment.max' => 'حجم فایل نباید بیشتر از ۵ مگابایت باشد.',
         ]);
 
         $content = trim((string) ($validated['content'] ?? ''));

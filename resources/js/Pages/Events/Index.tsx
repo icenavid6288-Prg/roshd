@@ -1,217 +1,323 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, Clock3, ExternalLink, MapPin, PlayCircle, Radio, Smartphone, Users, Video } from 'lucide-react';
-import type { ReactNode } from 'react';
+import {
+    ArrowLeft,
+    CalendarDays,
+    Clock3,
+    ExternalLink,
+    Radio,
+    Search,
+    Smartphone,
+    Users,
+    Video,
+} from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { BroadcastWaveIcon } from '@/Components/ui/StudioIcons';
+import { PublicNextRoomBar, PublicRoomThreshold } from '@/Components/Mansion/PublicRoomFrame';
+import { PageHeader } from '@/Components/ui/PageHeader';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { PageProps } from '@/types';
 import { formatDate, formatNumber } from '@/lib/format';
+import { useDynamicAppStore } from '@/lib/dynamicAppStore';
 
-interface EventItem {
+interface EventData {
     id: number;
-    title: string;
     slug: string;
+    title: string;
     type: string;
     summary?: string;
     poster?: string;
     live_url?: string | null;
-    platform?: string;
     platformLabel?: string;
     roomCode?: string;
-    accessHint?: string;
-    status?: 'live' | 'upcoming' | 'recorded';
     participantsCount?: number;
-    isVipOnly?: boolean;
     event_date?: string;
     duration_minutes?: number;
     location?: string;
     speaker?: string;
+    price: number;
+    discount_price?: number | null;
 }
 
+const WEBINAR_FALLBACK_POSTERS = [
+    '/src/assets/images/cinema_scene_mentorship_1794416103202.jpg',
+    '/src/assets/images/cinema_scene_future_1794416103666.jpg',
+    '/src/assets/images/cinema_scene_talent_1794416101826.jpg',
+];
+
 export default function EventsIndex() {
-    const { events, filters } = usePage<
+    const {
+        events: baseEvents = { data: [] },
+        filters = { type: '', q: '' },
+    } = usePage<
         PageProps & {
-            events: { data: EventItem[]; links: unknown[]; total: number };
-            filters: { type: string };
+            events: { data: EventData[] };
+            filters: { type: string; q: string };
         }
     >().props;
 
+    // Live Sync with Admin Panel Webinars & Online Sessions (exclude demo placeholders)
+    const { appState } = useDynamicAppStore();
+    const dynamicEvents: EventData[] = Array.isArray((appState as any)?.events)
+        ? (appState as any).events.filter((ev: any) => !ev?.isDemoData && !String(ev?.event_date || '').includes('اردیبهشت'))
+        : [];
+    const fallbackEvents: EventData[] = Array.isArray(baseEvents?.data)
+        ? baseEvents.data.filter((ev: any) => !ev?.isDemoData && !String(ev?.event_date || '').includes('اردیبهشت'))
+        : [];
+    const sourceEvents = fallbackEvents.length > 0 ? fallbackEvents : dynamicEvents;
+
+    const syncedList: EventData[] = sourceEvents.filter((item) => {
+        if (filters?.type && item.type !== filters.type) return false;
+        const q = (filters?.q ?? '').trim();
+        if (
+            q &&
+            !item.title.includes(q) &&
+            !(item.summary || '').includes(q) &&
+            !(item.speaker || '').includes(q)
+        ) {
+            return false;
+        }
+        return true;
+    });
+
+    const events = { data: syncedList };
+
+    const [q, setQ] = useState(filters?.q || '');
+
+    const apply = (next: Partial<typeof filters>) => {
+        const params = { ...filters, q, ...next };
+        router.get(
+            '/events',
+            Object.fromEntries(Object.entries(params).filter(([, v]) => v)),
+            { preserveState: true, replace: true }
+        );
+    };
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        apply({ q });
+    };
+
     return (
-        <div className="min-h-screen bg-[#fafbf7] transition-colors dark:bg-[#061811]">
-            <section className="relative overflow-hidden bg-gradient-to-b from-[#071f17] via-[#061811] to-[#09241a] px-4 pb-16 pt-32 text-white">
-                <div className="pointer-events-none absolute -right-32 top-0 size-96 rounded-full bg-emerald-500/15 blur-[110px]" />
-                <div className="container-site relative z-10 flex flex-wrap items-end justify-between gap-6">
-                    <div>
-                        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-black text-emerald-300">
-                            <Video className="size-3.5" />
-                            درگاه یکپارچه وبینارها و کلاس‌های آنلاین (همگام با اپلیکیشن)
-                        </span>
-                        <h1 className="mt-4 text-3xl font-black md:text-5xl">
-                            وبینارها، کلاس‌های آنلاین و سمینارها
-                        </h1>
-                        <p className="mt-4 max-w-2xl text-sm leading-8 text-emerald-100/75">
-                            ورود مستقیم به اتاق‌های اسکای‌روم (Skyroom)، گوگل میت (Google Meet) و ادوبی کانکت (Adobe Connect) بدون نیاز به نصب برنامه اضافه، هم از طریق سایت و هم از داخل اپلیکیشن رشد.
-                        </p>
-                    </div>
+        <div className="min-h-screen bg-[var(--site-bg)] text-[var(--site-text)] transition-colors">
+            <PublicRoomThreshold roomId="events_hall" />
+            <PageHeader
+                compactTop
+                hideQuickNav
+                eyebrow="تالار رویدادها · پخش زنده و وبینارهای تعاملی"
+                badgeLabel="اتصال مستقیم اسکای‌روم و گوگل میت"
+                title="وبینارها، سمینارها و کلاس‌های آنلاین زنده"
+                subtitle="بدون نیاز به نصب برنامه جانبی؛ مستقیماً از طریق سایت یا اپلیکیشن وارد اتاق کلاس آنلاین شوید و با اساتید گفتگو کنید."
+                backgroundImage="/src/assets/images/cinema_scene_mentorship_1794416103202.jpg"
+                actions={
                     <Link
                         href="/mobile-app?screen=sessions"
-                        className="inline-flex items-center gap-2 rounded-2xl bg-[#D6F39A] px-5 py-3 text-xs font-black text-[#123E30] shadow-lg transition hover:brightness-105"
+                        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--site-primary)] px-5 py-3 text-xs font-black text-[var(--site-primary-contrast)] shadow-lg transition hover:opacity-90"
                     >
-                        <Smartphone className="size-4" />
-                        <span>ورود به اتاق وبینار در اپلیکیشن</span>
+                        <Smartphone className="size-4" aria-hidden />
+                        <span>مشاهده اتاق‌های زنده در اپلیکیشن موبایل</span>
                     </Link>
-                </div>
-            </section>
+                }
+            />
 
-            <main className="container-site py-12">
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            type="button"
-                            onClick={() => router.get('/events')}
-                            className={`rounded-xl px-4 py-2.5 text-xs font-black transition ${
-                                !filters.type
-                                    ? 'bg-emerald-700 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
-                                    : 'bg-white text-navy/70 ring-1 ring-navy/10 hover:bg-emerald-50 dark:bg-white/5 dark:text-white/70 dark:ring-white/10'
-                            }`}
-                        >
-                            همه رویدادها ({formatNumber(events.data.length)})
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => router.get('/events?type=webinar')}
-                            className={`rounded-xl px-4 py-2.5 text-xs font-black transition ${
-                                filters.type === 'webinar'
-                                    ? 'bg-emerald-700 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
-                                    : 'bg-white text-navy/70 ring-1 ring-navy/10 hover:bg-emerald-50 dark:bg-white/5 dark:text-white/70 dark:ring-white/10'
-                            }`}
-                        >
-                            وبینارها و کلاس‌های زنده
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => router.get('/events?type=seminar')}
-                            className={`rounded-xl px-4 py-2.5 text-xs font-black transition ${
-                                filters.type === 'seminar'
-                                    ? 'bg-emerald-700 text-white shadow-sm dark:bg-emerald-500 dark:text-slate-950'
-                                    : 'bg-white text-navy/70 ring-1 ring-navy/10 hover:bg-emerald-50 dark:bg-white/5 dark:text-white/70 dark:ring-white/10'
-                            }`}
-                        >
-                            سمینارها و کارگاه‌ها
-                        </button>
+            <section className="py-12 md:py-16">
+                <div className="container-site">
+                    {/* Studio Filter & Search Bar */}
+                    <div className="flex flex-col gap-4 rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-5 shadow-[var(--site-shadow-card)] md:flex-row md:items-center md:justify-between md:p-6">
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                { value: '', label: 'همه وبینارها و جلسات' },
+                                { value: 'webinar', label: 'وبینار و کلاس آنلاین' },
+                                { value: 'seminar', label: 'سمینار و کارگاه تخصصی' },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.value}
+                                    type="button"
+                                    onClick={() => apply({ type: tab.value })}
+                                    className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-black transition cursor-pointer ${
+                                        filters.type === tab.value
+                                            ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] shadow-sm'
+                                            : 'border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-text-muted)] hover:text-[var(--site-text)]'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <form onSubmit={submit} className="relative w-full md:w-80">
+                            <Search className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--site-text-muted)]" />
+                            <input
+                                value={q}
+                                onChange={(e) => setQ(e.target.value)}
+                                placeholder="جستجوی وبینار، موضوع یا استاد..."
+                                className="w-full rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] py-3 pl-4 pr-10 text-xs font-bold text-[var(--site-text)] outline-none placeholder:text-[var(--site-text-muted)] focus:border-[var(--site-primary)]"
+                            />
+                        </form>
                     </div>
-                </div>
 
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-                    {events.data.map((event) => (
-                        <article
-                            key={event.id}
-                            className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-emerald-900/10 bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-lift dark:border-white/10 dark:bg-[#0d221a]"
-                        >
-                            <div>
-                                <div className="relative aspect-[16/8] bg-emerald-950">
-                                    {event.poster ? (
-                                        <img src={event.poster} alt={event.title} className="size-full object-cover" />
-                                    ) : (
-                                        <div className="flex size-full items-center justify-center text-emerald-400">
-                                            <PlayCircle className="size-14" />
-                                        </div>
-                                    )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                    {/* Studio Webinar Grid or Empty State */}
+                    {events.data.length === 0 ? (
+                        <div className="mt-8 flex flex-col items-center justify-center rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] px-6 py-16 text-center shadow-[var(--site-shadow-card)]">
+                            <span className="flex size-14 items-center justify-center rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-primary-ink)]">
+                                <CalendarDays className="size-7" aria-hidden />
+                            </span>
+                            <h2 className="mt-4 text-xl font-black text-[var(--site-text)]">
+                                به‌زودی اعلام می‌شود
+                            </h2>
+                            <p className="mt-2 max-w-lg text-sm leading-7 text-[var(--site-text-muted)]">
+                                تقویم رویدادها، وبینارها و کارگاه‌های زنده جدید مرکز رشد و کارآفرینی دکتر بیدی در حال برنامه‌ریزی است و به‌زودی در این صفحه منتشر می‌شود.
+                            </p>
+                            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                                <Link
+                                    href="/curriculum-roadmap"
+                                    className="inline-flex items-center gap-2 rounded-2xl bg-[var(--site-primary)] px-5 py-3 text-xs font-black text-[var(--site-primary-contrast)] transition hover:opacity-90"
+                                >
+                                    <span>مشاهده نقشه ۱۲ مرحله‌ای رشد</span>
+                                    <ArrowLeft className="size-4" aria-hidden />
+                                </Link>
+                                <Link
+                                    href="/contact"
+                                    className="inline-flex items-center gap-2 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] px-5 py-3 text-xs font-black text-[var(--site-text)] transition hover:border-[var(--site-primary)]"
+                                >
+                                    <span>اطلاع‌رسانی رویدادهای بعدی</span>
+                                </Link>
+                            </div>
+                        </div>
+                    ) : (
+                    <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        {events.data.map((event, idx) => {
+                            const isLiveReady = Boolean(event.live_url);
+                            const posterSrc =
+                                event.poster && event.poster.trim().length > 0
+                                    ? event.poster
+                                    : WEBINAR_FALLBACK_POSTERS[idx % WEBINAR_FALLBACK_POSTERS.length];
 
-                                    <div className="absolute right-3 top-3 flex flex-wrap items-center gap-1.5">
-                                        <span className="rounded-full bg-emerald-900/90 px-3 py-1 text-xs font-black text-white backdrop-blur-md">
-                                            {event.type === 'webinar' ? 'وبینار آنلاین' : 'سمینار و کارگاه'}
-                                        </span>
-                                        {event.platformLabel && (
-                                            <span className="rounded-full bg-sky-500/90 px-3 py-1 text-[0.68rem] font-black text-white backdrop-blur-md">
-                                                {event.platformLabel}
+                            return (
+                                <article
+                                    key={event.id}
+                                    className="group flex flex-col overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] shadow-[var(--site-shadow-card)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--site-primary)]"
+                                >
+                                    <div className="relative h-52 overflow-hidden bg-black/90">
+                                        <img
+                                            src={posterSrc}
+                                            alt={event.title}
+                                            referrerPolicy="no-referrer"
+                                            className="size-full object-cover transition duration-700 group-hover:scale-105"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+
+                                        <div className="absolute right-3.5 top-3.5 flex flex-wrap gap-1.5">
+                                            <span className="rounded-xl border border-white/15 bg-black/70 px-3 py-1 text-[11px] font-black text-white backdrop-blur-md">
+                                                {event.type === 'webinar' ? 'وبینار آنلاین' : 'کارگاه تخصصی'}
                                             </span>
-                                        )}
-                                    </div>
+                                            {isLiveReady && (
+                                                <span className="inline-flex items-center gap-1 rounded-xl bg-rose-700/95 px-2.5 py-1 text-[11px] font-black text-white">
+                                                    <BroadcastWaveIcon className="size-3.5" />
+                                                    اتاق فعال
+                                                </span>
+                                            )}
+                                        </div>
 
-                                    {event.status === 'live' ? (
-                                        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white shadow-lg">
-                                            <Radio className="size-3.5 animate-pulse" />
-                                            در حال برگزاری (زنده)
-                                        </span>
-                                    ) : event.live_url ? (
-                                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-600/90 px-2.5 py-1 text-[0.68rem] font-black text-white backdrop-blur-md">
-                                            اتاق آنلاین فعال
-                                        </span>
-                                    ) : null}
-
-                                    <div className="absolute bottom-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white/90">
-                                        <span>{event.speaker ?? 'دکتر علیرضا بیدی'}</span>
                                         {event.roomCode && (
-                                            <span className="rounded-lg bg-black/50 px-2.5 py-1 font-mono text-[0.68rem] text-amber-300 backdrop-blur-sm">
+                                            <span className="absolute left-3.5 top-3.5 rounded-xl border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] font-bold text-[#E7CD8B] backdrop-blur-md">
                                                 کد اتاق: {event.roomCode}
                                             </span>
                                         )}
+
+                                        <div className="absolute inset-x-4 bottom-3 flex items-center justify-between text-xs font-bold text-white/85">
+                                            <span className="truncate">{event.speaker || 'دکتر علیرضا بیدی'}</span>
+                                            {event.platformLabel && (
+                                                <span className="inline-flex shrink-0 items-center gap-1 text-[#E7CD8B]">
+                                                    <Video className="size-3.5" />
+                                                    {event.platformLabel}
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div className="p-6">
-                                    <Link href={`/events/${event.slug}`}>
-                                        <h2 className="line-clamp-2 text-lg font-black text-navy transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">
-                                            {event.title}
-                                        </h2>
-                                    </Link>
-                                    <p className="mt-2 line-clamp-2 text-xs leading-6 text-navy/65 dark:text-white/65">
-                                        {event.summary}
-                                    </p>
+                                    <div className="flex flex-1 flex-col justify-between p-6">
+                                        <div>
+                                            <h2 className="line-clamp-2 text-lg font-black leading-snug text-[var(--site-text)] transition-colors group-hover:text-[var(--site-primary-ink)]">
+                                                {event.title}
+                                            </h2>
 
-                                    <div className="mt-4 flex flex-wrap gap-3 text-xs font-bold text-navy/55 dark:text-white/55">
-                                        <span className="flex items-center gap-1">
-                                            <CalendarDays className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                                            {event.event_date ? formatDate(event.event_date) : 'پنج‌شنبه ۱۱ اردیبهشت'}
-                                        </span>
-                                        {event.duration_minutes ? (
-                                            <span className="flex items-center gap-1">
-                                                <Clock3 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                                                {formatNumber(event.duration_minutes)} دقیقه
-                                            </span>
-                                        ) : null}
-                                        {event.location ? (
-                                            <span className="flex items-center gap-1">
-                                                <MapPin className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                                                {event.location}
-                                            </span>
-                                        ) : null}
-                                        {event.participantsCount ? (
-                                            <span className="flex items-center gap-1">
-                                                <Users className="size-3.5 text-amber-500" />
-                                                {formatNumber(event.participantsCount)} شرکت‌کننده
-                                            </span>
-                                        ) : null}
+                                            {event.summary && (
+                                                <p className="mt-2 line-clamp-2 text-xs leading-6 text-[var(--site-text-muted)]">
+                                                    {event.summary}
+                                                </p>
+                                            )}
+
+                                            {/* Clean Unboxed Metadata */}
+                                            <div
+                                                className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold text-[var(--site-text-muted)]"
+                                                style={{ fontVariantNumeric: 'tabular-nums' }}
+                                            >
+                                                {event.event_date && (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <CalendarDays className="size-3.5 text-[var(--site-primary-ink)]" />
+                                                        {formatDate(event.event_date)}
+                                                    </span>
+                                                )}
+                                                {event.duration_minutes && (
+                                                    <>
+                                                        <span>·</span>
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <Clock3 className="size-3.5 text-[var(--site-primary-ink)]" />
+                                                            {formatNumber(event.duration_minutes)} دقیقه
+                                                        </span>
+                                                    </>
+                                                )}
+                                                {event.participantsCount && (
+                                                    <>
+                                                        <span>·</span>
+                                                        <span className="inline-flex items-center gap-1 text-[var(--site-accent-ink)]">
+                                                            <Users className="size-3.5" />
+                                                            {formatNumber(event.participantsCount)} نفر
+                                                        </span>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-5 flex flex-col gap-2.5 border-t border-[var(--site-border)] pt-4">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs font-black text-[var(--site-primary-ink)]">
+                                                    به‌زودی اعلام می‌شود
+                                                </span>
+                                                <Link
+                                                    href={`/events/${event.slug}`}
+                                                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-[var(--site-primary)] px-4 py-2 text-xs font-black text-[var(--site-primary-contrast)] transition hover:opacity-90"
+                                                >
+                                                    <span>جزئیات و ثبت‌نام</span>
+                                                    <ArrowLeft className="size-3.5" />
+                                                </Link>
+                                            </div>
+
+                                            {event.live_url && (
+                                                <a
+                                                    href={event.live_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] py-2.5 text-xs font-black text-[var(--site-primary-ink)] transition hover:border-[var(--site-primary)]"
+                                                >
+                                                    <Radio className="size-3.5" />
+                                                    <span>ورود به کلاس آنلاین</span>
+                                                    <ExternalLink className="size-3.5" />
+                                                </a>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-emerald-900/10 bg-[#f4f8f5]/60 px-6 py-4 dark:border-white/10 dark:bg-white/[0.02]">
-                                <Link
-                                    href={`/events/${event.slug}`}
-                                    className="text-xs font-black text-emerald-700 hover:underline dark:text-emerald-300"
-                                >
-                                    جزئیات و راهنمای ورود ←
-                                </Link>
-                                {event.live_url && (
-                                    <a
-                                        href={event.live_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-black text-white shadow-sm transition hover:brightness-110"
-                                    >
-                                        <span>ورود مستقیم به کلاس</span>
-                                        <ExternalLink className="size-3.5" />
-                                    </a>
-                                )}
-                            </div>
-                        </article>
-                    ))}
+                                </article>
+                            );
+                        })}
+                    </div>
+                    )}
                 </div>
-            </main>
+            </section>
+
+            <PublicNextRoomBar currentPath="/events" />
         </div>
     );
 }
 
 EventsIndex.layout = (page: ReactNode) => <PublicLayout>{page}</PublicLayout>;
-

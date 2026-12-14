@@ -42,7 +42,9 @@ Thumbs.db
 /desktop/node_modules
 /desktop/release
 
-# Expo web preview/build artifacts (generated locally)
+# Expo web preview/build artifacts & local cache (generated locally)
+/mobile/node_modules
+/mobile/.expo/
 /mobile/.expo-export*/
 /mobile/.expo-preview*.zip
 /mobile/android/
@@ -50,7 +52,27 @@ Thumbs.db
 /public/images/surveys/*
 !/public/images/surveys/.gitkeep
 
+# Local preview screenshots, Playwright CLI artifacts, restore tarballs, and oversized unreferenced PDF export
+/public/.preview-tmp/
+/.restore-points/
+/.playwright-cli/
+/public/assets/aistudio/
+
+# TEMPORARY (AI Studio GitHub App push only): exclude GitHub Actions workflows because
+# the AI Studio GitHub App lacks the "Workflows" permission and GitHub rejects commits
+# that create/update workflow files from it. The 5 workflow files remain untouched on disk
+# to be added directly on GitHub later; remove this rule once they are in the repo.
+/.github/workflows/
+
 # AI Studio internal
 /.aistudio
 /dist
 
+# Keystores and mobile signing secrets (never commit signing credentials)
+*.keystore
+*.jks
+keystore.properties
+signing.properties
+*.p12
+*.p8
+*.mobileprovision

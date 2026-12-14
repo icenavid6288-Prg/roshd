@@ -1,524 +1,391 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import {
-    ActivityIndicator,
-    Image,
-    Pressable,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ScrollView, StyleSheet, Text, View, Pressable, RefreshControl } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { CourseCard, ProductCard, ProgressBar, Screen } from '../components';
-import { api, ApiError } from '../api/client';
-import type { HomeData } from '../api/types';
+import { Screen } from '../components';
+import { api } from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-import { faNum, formatToman } from '../theme';
-import type { TabStackNavigation } from '../navigation/types';
+import { useRoadmapProgress } from '../context/RoadmapProgressContext';
+import { faNum } from '../theme';
+import type { RootStackNavigation } from '../navigation/types';
+
+const MANSION_ROOMS: Array<{
+    id: string;
+    num: number;
+    title: string;
+    wing: string;
+    target: 'Roadmap' | 'FutureFile' | 'ParentView' | 'AssessmentRequest';
+}> = [
+    { id: 'map_hall', num: 1, title: 'تالار نقشه', wing: 'راهروی ۱۲ در · ۶ فاز', target: 'Roadmap' },
+    { id: 'workshop', num: 2, title: 'کارگاه ساختن', wing: 'تجربهٔ عملی در ۴', target: 'FutureFile' },
+    { id: 'veranda', num: 3, title: 'ایوان خانواده و کوچ', wing: 'ایوان همراهی بدون مقایسه', target: 'ParentView' },
+    { id: 'future_room', num: 4, title: 'اتاق آینده', wing: 'پروندهٔ آینده (Future Portfolio)', target: 'FutureFile' },
+    { id: 'about_center', num: 5, title: 'دربارهٔ مرکز و پذیرش', wing: 'مشخصات اجرایی و میز پذیرش', target: 'AssessmentRequest' },
+];
 
 export function HomeScreen() {
-    const navigation = useNavigation<TabStackNavigation>();
-    const { colors, isDark, toggleTheme } = useTheme();
+    const navigation = useNavigation<RootStackNavigation>();
+    const { colors } = useTheme();
     const { user } = useAuth();
-    const [data, setData] = useState<HomeData | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const { progress, refresh: refreshProgress } = useRoadmapProgress();
     const [refreshing, setRefreshing] = useState(false);
-    const [loading, setLoading] = useState(true);
+    const [execSpecs, setExecSpecs] = useState<any>(null);
 
-    const load = useCallback(async () => {
+    const loadSpecs = useCallback(async () => {
         try {
-            setError(null);
-            setData(await api<HomeData>('/api/v1/home', { auth: true }));
-        } catch (e) {
-            setError(e instanceof ApiError ? e.message : 'خطا در اتصال');
+            const res = await api<any>('/api/v1/mansion/executive-specs');
+            setExecSpecs(res);
+        } catch {
+            setExecSpecs(null);
         } finally {
             setRefreshing(false);
-            setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        void load();
-    }, [load]);
+        void loadSpecs();
+    }, [loadSpecs]);
 
-    const flagship = data?.flagship_course ?? data?.featured_courses?.[0] ?? null;
-    const isVipUnlocked = Boolean(data?.flagship_course?.enrolled);
-    const otherCourses = (data?.featured_courses ?? []).filter((c) => c.id !== flagship?.id);
-
-    const section = (
-        title: string,
-        icon: React.ComponentProps<typeof Ionicons>['name'],
-        action: () => void,
-    ) => (
-        <View style={styles.sectionHeading}>
-            <View style={styles.sectionTitleWrap}>
-                <Ionicons name={icon} size={18} color={colors.primary} />
-                <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
-            </View>
-            <Pressable
-                accessibilityRole="button"
-                onPress={action}
-                style={({ pressed }) => [styles.moreLink, pressed && styles.pressed]}
-            >
-                <Ionicons name="grid-outline" size={14} color={colors.primary} />
-                <Ionicons name="arrow-back" size={14} color={colors.primary} />
-            </Pressable>
-        </View>
-    );
+    const tuition = execSpecs?.tuition || 'به‌زودی اعلام می‌شود';
+    const capacity = execSpecs?.capacity || 'به‌زودی اعلام می‌شود';
+    const duration = execSpecs?.duration || 'به‌زودی اعلام می‌شود';
 
     return (
         <Screen>
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.page}
+                contentContainerStyle={styles.container}
                 refreshControl={
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={() => {
                             setRefreshing(true);
-                            void load();
+                            void Promise.all([loadSpecs(), refreshProgress()]);
                         }}
-                        tintColor={colors.primary}
+                        tintColor="#C9652B"
                     />
                 }
             >
-                {/* 1. Compact Visual Topbar */}
+                {/* Quiet Website-Matched Mansion Top Bar */}
                 <View style={styles.topbar}>
                     <View style={styles.brand}>
-                        <Image source={require('../../assets/roshd-logo.png')} style={styles.logo} />
-                        <View>
-                            <View style={styles.nameRow}>
-                                <Text style={[styles.greeting, { color: colors.text }]}>
-                                    {data?.site?.name || 'مرکز رشد'}
-                                </Text>
-                                <View style={styles.vipBadge}>
-                                    <Ionicons name="sparkles" size={11} color="#B45309" />
-                                    <Text style={styles.vipBadgeText}>VIP</Text>
-                                </View>
-                            </View>
-                            {user?.name ? (
-                                <View style={styles.userMiniRow}>
-                                    <Ionicons name="person-circle-outline" size={13} color={colors.muted} />
-                                    <Text style={[styles.brandCaption, { color: colors.muted }]}>{user.name}</Text>
-                                </View>
-                            ) : null}
+                        <View style={styles.crestMedallion}>
+                            <Text style={styles.crestChar}>ر</Text>
                         </View>
+                        <Text style={[styles.greeting, { color: colors.text }]}>عمارت رشد</Text>
                     </View>
-                    <View style={styles.topActions}>
-                        <Pressable
-                            accessibilityRole="button"
-                            onPress={toggleTheme}
-                            style={[styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                        >
-                            <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={18} color={colors.text} />
-                        </Pressable>
-                        <Pressable
-                            accessibilityRole="button"
-                            onPress={() => navigation.navigate('Support')}
-                            style={[styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                        >
-                            <Ionicons name="headset-outline" size={18} color={colors.text} />
-                        </Pressable>
-                    </View>
+                    <Text style={[styles.demoLabel, { color: colors.muted }]}>
+                        {user?.name ? `${user.name} · حالت نمایشی` : 'حالت نمایشی · داده‌ی نمونه'}
+                    </Text>
                 </View>
 
-                {/* 2. Visual Icon Quick Dock */}
-                <View style={styles.quickDock}>
-                    {[
-                        { label: 'دوره‌ها', icon: 'school-outline' as const, onPress: () => navigation.navigate('Courses') },
-                        { label: 'رشد من', icon: 'trending-up-outline' as const, onPress: () => navigation.navigate('Dashboard') },
-                        { label: 'گفتگو', icon: 'chatbubbles-outline' as const, onPress: () => navigation.navigate('Chat') },
-                        { label: 'فروشگاه', icon: 'bag-handle-outline' as const, onPress: () => navigation.navigate('Shop') },
-                    ].map((item) => (
-                        <Pressable
-                            key={item.label}
-                            onPress={item.onPress}
-                            style={({ pressed }) => [
-                                styles.dockTile,
-                                { backgroundColor: colors.surface, borderColor: colors.border },
-                                pressed && styles.pressed,
-                            ]}
-                        >
-                            <View style={[styles.dockIconWrap, { backgroundColor: colors.primarySoft }]}>
-                                <Ionicons name={item.icon} size={22} color={colors.primary} />
-                            </View>
-                            <Text style={[styles.dockLabel, { color: colors.text }]}>{item.label}</Text>
-                        </Pressable>
-                    ))}
-                </View>
-
-                {/* 3. Visual Flagship VIP Course Hero */}
-                {flagship ? (
-                    <View style={styles.vipCard}>
-                        <View style={styles.vipPillRow}>
-                            <View style={styles.vipPill}>
-                                <Ionicons name="ribbon" size={13} color="#10382B" />
-                                <Text style={styles.vipPillText}>دوره VIP</Text>
-                            </View>
-                            <View style={styles.vipStatusChip}>
-                                <Ionicons
-                                    name={isVipUnlocked ? 'checkmark-circle' : 'lock-closed'}
-                                    size={13}
-                                    color="#D6F39A"
+                {/* 1. Deep Emerald Mansion Lobby Threshold (12 Clerestory Arches + Open Door 4) */}
+                <View style={styles.lobbyHero}>
+                    {/* 12 Clerestory Mansion Arches showing completed/current/locked doors */}
+                    <View style={styles.clerestoryRow}>
+                        {progress.doors.map((door) => {
+                            const isDone = door.status === 'completed';
+                            const isActive = door.status === 'current';
+                            return (
+                                <View
+                                    key={door.stageNumber}
+                                    style={[
+                                        styles.clerestoryArch,
+                                        isActive
+                                            ? styles.clerestoryActive
+                                            : isDone
+                                              ? styles.clerestoryDone
+                                              : styles.clerestoryLocked,
+                                    ]}
                                 />
-                                <Text style={styles.vipStatusText}>
-                                    {isVipUnlocked ? 'فعال' : 'پیش‌نمایش'}
-                                </Text>
+                            );
+                        })}
+                    </View>
+
+                    {/* Central Pointed-Arch Current Doorway with Open Leaves & Floor Light Spill */}
+                    <View style={styles.doorwayStage}>
+                        <View style={styles.keystoneDiamond}>
+                            <Text style={styles.keystoneText}>{faNum(progress.currentDoor.stageNumber)}</Text>
+                        </View>
+                        <View style={styles.archOuterFrame}>
+                            <View style={styles.archInnerGlow}>
+                                <View style={styles.doorLeafLeft}>
+                                    <View style={styles.knocker} />
+                                </View>
+                                <View style={styles.doorLeafRight}>
+                                    <View style={styles.knocker} />
+                                </View>
                             </View>
                         </View>
+                        <View style={styles.thresholdBeam} />
+                    </View>
 
-                        <Text style={styles.vipTitle} numberOfLines={2}>
-                            {flagship.title}
+                    {/* Lobby Text & Primary Copper CTA */}
+                    <View style={styles.lobbyMetaRow}>
+                        <Text style={styles.lobbyMetaGold}>
+                            {progress.currentDoor.doorLabel} از {faNum(progress.totalStages)} · {progress.progressSummaryLabel}
                         </Text>
-
-                        {/* Visual KPI Chips Row instead of long summary paragraph */}
-                        <View style={styles.vipMetricsRow}>
-                            <View style={styles.vipMetricChip}>
-                                <Ionicons name="videocam-outline" size={14} color="#D6F39A" />
-                                <Text style={styles.vipMetricText}>
-                                    {faNum(flagship.lessons_count || 24)} جلسه
-                                </Text>
-                            </View>
-                            <View style={styles.vipMetricChip}>
-                                <Ionicons name="layers-outline" size={14} color="#D6F39A" />
-                                <Text style={styles.vipMetricText}>
-                                    {faNum(flagship.modules?.length || 4)} فصل
-                                </Text>
-                            </View>
-                            <View style={styles.vipMetricChip}>
-                                <Ionicons name="shield-checkmark-outline" size={14} color="#D6F39A" />
-                                <Text style={styles.vipMetricText}>پشتیبانی VIP</Text>
-                            </View>
-                        </View>
-
-                        {isVipUnlocked ? (
-                            <View style={styles.vipProgressBox}>
-                                <View style={styles.vipProgressRow}>
-                                    <Ionicons name="pie-chart-outline" size={14} color="#D6F39A" />
-                                    <Text style={styles.vipProgressLabel}>
-                                        {faNum(data?.flagship_course?.progress_percent ?? 0)}٪
-                                    </Text>
-                                </View>
-                                <ProgressBar value={data?.flagship_course?.progress_percent ?? 0} />
-                            </View>
-                        ) : null}
-
-                        {/* Compact Visual Modules Preview */}
-                        {flagship.modules && flagship.modules.length > 0 ? (
-                            <View style={styles.modulesList}>
-                                {flagship.modules.slice(0, 3).map((mod, idx) => {
-                                    const firstLesson = mod.lessons?.[0];
-                                    const unlocked = isVipUnlocked || Boolean(firstLesson?.is_free) || idx === 0;
-                                    return (
-                                        <Pressable
-                                            key={mod.id}
-                                            onPress={() =>
-                                                navigation.navigate('CourseDetail', { slug: flagship.slug })
-                                            }
-                                            style={styles.moduleRow}
-                                        >
-                                            <Ionicons
-                                                name={unlocked ? 'play-circle' : 'lock-closed'}
-                                                size={18}
-                                                color={unlocked ? '#D6F39A' : '#FCD34D'}
-                                            />
-                                            <Text style={styles.moduleTitle} numberOfLines={1}>
-                                                {mod.title}
-                                            </Text>
-                                            <Ionicons
-                                                name={unlocked ? 'eye-outline' : 'key-outline'}
-                                                size={15}
-                                                color="#D6F39A"
-                                            />
-                                        </Pressable>
-                                    );
-                                })}
-                            </View>
-                        ) : null}
-
-                        <View style={styles.vipFooter}>
-                            <View style={styles.vipPriceWrap}>
-                                <Ionicons name="pricetag-outline" size={15} color="#D6F39A" />
-                                <Text style={styles.vipPriceValue}>
-                                    {formatToman(flagship.discount_price ?? flagship.price)}
-                                </Text>
-                            </View>
-                            <Pressable
-                                accessibilityRole="button"
-                                onPress={() => navigation.navigate('CourseDetail', { slug: flagship.slug })}
-                                style={({ pressed }) => [styles.vipCtaBtn, pressed && styles.pressed]}
-                            >
-                                <Ionicons
-                                    name={isVipUnlocked ? 'play' : 'rocket-outline'}
-                                    size={15}
-                                    color="#10382B"
-                                />
-                                <Text style={styles.vipCtaText}>
-                                    {isVipUnlocked ? 'ورود به دوره' : 'مشاهده و شروع'}
-                                </Text>
-                            </Pressable>
-                        </View>
+                        <Text style={styles.lobbyMetaMuted}>
+                            درهای ۱ تا {faNum(progress.completedCount)} تأییدشده
+                        </Text>
                     </View>
-                ) : null}
 
-                {/* 4. Compact Next Session Pill */}
-                {data?.next_session ? (
+                    <Text style={styles.lobbyTitle}>
+                        {progress.currentDoor.doorLabel}: {progress.currentDoor.title}
+                    </Text>
+                    <Text style={styles.lobbySub}>
+                        مأموریت امروز در کارگاه: {progress.currentDoor.assignmentTitle} — خروجی این در به پروندهٔ آینده ({progress.bookmarkedFractionLabel} نشان‌شده) افزوده می‌شود.
+                    </Text>
+
                     <Pressable
                         accessibilityRole="button"
-                        onPress={() => navigation.navigate('Sessions')}
-                        style={[styles.nextSessionCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                        onPress={() => navigation.navigate('Roadmap')}
+                        style={({ pressed }) => [styles.primaryCta, pressed && styles.pressed]}
                     >
-                        <View style={styles.nextSessionRight}>
-                            <View style={[styles.sessionIconBox, { backgroundColor: colors.primarySoft }]}>
-                                <Ionicons name="calendar-outline" size={20} color={colors.primary} />
-                            </View>
-                            <View style={styles.nextSessionCopy}>
-                                <Text style={[styles.nextSessionTitle, { color: colors.text }]} numberOfLines={1}>
-                                    {data.next_session.title}
-                                </Text>
-                                {data.next_session.scheduled_at ? (
-                                    <View style={styles.userMiniRow}>
-                                        <Ionicons name="time-outline" size={12} color={colors.muted} />
-                                        <Text style={[styles.nextSessionMeta, { color: colors.muted }]}>
-                                            {data.next_session.scheduled_at}
-                                        </Text>
-                                    </View>
-                                ) : null}
-                            </View>
-                        </View>
-                        <Ionicons name="chevron-back" size={18} color={colors.muted} />
+                        <Text style={styles.primaryCtaText}>
+                            گشودن {progress.currentDoor.doorLabel} در راهروی ۱۲ در
+                        </Text>
+                        <Ionicons name="arrow-back" size={16} color="#FFFFFF" />
                     </Pressable>
-                ) : null}
 
-                {/* 5. Other Courses Rail */}
-                {section('دوره‌های تخصصی', 'school-outline', () => navigation.navigate('Courses'))}
-                {loading ? (
-                    <View style={styles.loading}>
-                        <ActivityIndicator color={colors.primary} />
-                    </View>
-                ) : otherCourses.length > 0 ? (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-                        {otherCourses.map((course) => (
-                            <CourseCard
-                                key={course.id}
-                                course={course}
-                                compact
-                                onPress={() => navigation.navigate('CourseDetail', { slug: course.slug })}
-                            />
-                        ))}
-                    </ScrollView>
-                ) : (
-                    <View style={[styles.empty, { backgroundColor: colors.surface }]}>
-                        <Ionicons name="school-outline" size={28} color={colors.muted} />
-                        {error ? <Text style={[styles.body, { color: colors.muted }]}>{error}</Text> : null}
-                    </View>
-                )}
+                    <Pressable
+                        accessibilityRole="button"
+                        onPress={() => navigation.navigate('FutureFile')}
+                        style={styles.secondaryAction}
+                    >
+                        <Text style={styles.secondaryActionText}>
+                            ثبت یا مرور خروجی در پروندهٔ آینده ({faNum(progress.bookmarkedCount)} نشان‌شده از ۱۲)
+                        </Text>
+                    </Pressable>
+                </View>
 
-                {/* 6. Podcasts & Books Rail */}
-                {section('پادکست و کتاب', 'headset-outline', () => navigation.navigate('Shop'))}
-                {data?.featured_products?.length ? (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-                        {data.featured_products.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                onPress={() => navigation.navigate('ProductDetail', { slug: product.slug })}
-                            />
+                {/* 2. 5 Main Mansion Rooms Navigation */}
+                <View style={styles.roomsSection}>
+                    <View style={styles.roomsHeader}>
+                        <Text style={[styles.sectionTitle, { color: colors.text }]}>۵ اتاق اصلی عمارت رشد</Text>
+                        <Text style={[styles.sectionSub, { color: colors.muted }]}>مسیر ۱۳ تا ۲۰ سال</Text>
+                    </View>
+
+                    <View style={styles.roomsList}>
+                        {MANSION_ROOMS.map((room) => (
+                            <Pressable
+                                key={room.id}
+                                onPress={() => navigation.navigate(room.target)}
+                                style={({ pressed }) => [
+                                    styles.roomCard,
+                                    { backgroundColor: colors.surface, borderColor: colors.border },
+                                    pressed && styles.pressed,
+                                ]}
+                            >
+                                <View style={styles.roomArchBadge}>
+                                    <Text style={styles.roomArchNum}>{faNum(room.num)}</Text>
+                                </View>
+                                <View style={styles.roomInfo}>
+                                    <Text style={[styles.roomTitle, { color: colors.text }]}>{room.title}</Text>
+                                    <Text style={[styles.roomWing, { color: colors.muted }]}>{room.wing}</Text>
+                                </View>
+                                <Ionicons name="chevron-back" size={16} color="#C9652B" />
+                            </Pressable>
                         ))}
-                    </ScrollView>
-                ) : null}
+                    </View>
+                </View>
+
+                {/* 3. Coach Observatory Shortcut + Executive Specs Ledger */}
+                <Pressable
+                    onPress={() => navigation.navigate('CoachQueue')}
+                    style={[styles.coachLinkRow, { borderColor: colors.border, backgroundColor: colors.surfaceAlt }]}
+                >
+                    <Ionicons name="chevron-back" size={16} color="#C9652B" />
+                    <Text style={[styles.coachLinkText, { color: colors.text }]}>
+                        رصدخانه همراهی (صف بررسی نمونهٔ کوچ)
+                    </Text>
+                </Pressable>
+
+                <View style={[styles.specsLedger, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    <Text style={[styles.specsHeading, { color: colors.text }]}>مشخصات اجرایی دورهٔ مسیر کامل رشد و کارآفرینی</Text>
+                    <Text style={[styles.specsLine, { color: colors.muted }]}>
+                        شهریه: {tuition} · ظرفیت: {capacity} · مدت: {duration}
+                    </Text>
+                </View>
             </ScrollView>
         </Screen>
     );
 }
 
 const styles = StyleSheet.create({
-    page: {
-        width: '100%',
-        maxWidth: 1060,
-        alignSelf: 'center',
-        paddingHorizontal: 18,
-        paddingTop: 14,
-        paddingBottom: 32,
-        gap: 14,
-    },
-    topbar: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 10,
-    },
-    brand: { flexDirection: 'row-reverse', gap: 10, alignItems: 'center' },
-    logo: { width: 40, height: 40, borderRadius: 14 },
-    nameRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
-    greeting: { fontFamily: 'VazirmatnBlack', fontSize: 15, lineHeight: 24, textAlign: 'right' },
-    vipBadge: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 3,
-        backgroundColor: '#FEF3C7',
-        paddingHorizontal: 7,
-        paddingVertical: 2,
-        borderRadius: 12,
-    },
-    vipBadgeText: { fontFamily: 'VazirmatnBold', fontSize: 10, color: '#B45309' },
-    userMiniRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4 },
-    brandCaption: { fontFamily: 'Vazirmatn', fontSize: 11, lineHeight: 18, textAlign: 'right' },
-    topActions: { flexDirection: 'row', gap: 6 },
-    iconButton: {
-        width: 38,
-        height: 38,
-        borderRadius: 12,
-        borderWidth: 1,
+    container: { padding: 18, paddingBottom: 40, gap: 18, maxWidth: 720, alignSelf: 'center', width: '100%' },
+    topbar: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
+    brand: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+    crestMedallion: {
+        width: 34,
+        height: 36,
+        borderTopLeftRadius: 14,
+        borderTopRightRadius: 14,
+        borderBottomLeftRadius: 6,
+        borderBottomRightRadius: 6,
+        backgroundColor: '#0B2F22',
+        borderWidth: 1.5,
+        borderColor: '#C89A54',
         alignItems: 'center',
         justifyContent: 'center',
     },
-    quickDock: {
-        flexDirection: 'row-reverse',
-        gap: 8,
+    crestChar: { fontFamily: 'VazirmatnBlack', fontSize: 15, color: '#F5CE85' },
+    greeting: { fontFamily: 'VazirmatnBlack', fontSize: 16 },
+    demoLabel: { fontFamily: 'Vazirmatn', fontSize: 11 },
+    lobbyHero: {
+        borderRadius: 24,
+        backgroundColor: '#0B2F22',
+        borderWidth: 1.5,
+        borderColor: '#C89A54',
+        padding: 18,
+        gap: 10,
     },
-    dockTile: {
+    clerestoryRow: {
+        flexDirection: 'row-reverse',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 4,
+        paddingBottom: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(200, 154, 84, 0.25)',
+    },
+    clerestoryArch: {
         flex: 1,
+        height: 18,
+        borderTopLeftRadius: 8,
+        borderTopRightRadius: 8,
+        borderBottomLeftRadius: 2,
+        borderBottomRightRadius: 2,
+        borderWidth: 1,
+    },
+    clerestoryDone: { backgroundColor: '#F5CE85', borderColor: '#C89A54' },
+    clerestoryActive: { backgroundColor: '#C9652B', borderColor: '#FFF5D9', borderWidth: 1.5 },
+    clerestoryLocked: { backgroundColor: '#061C14', borderColor: 'rgba(200, 154, 84, 0.35)' },
+    doorwayStage: { alignItems: 'center', paddingTop: 6, paddingBottom: 2 },
+    keystoneDiamond: {
+        width: 24,
+        height: 24,
+        borderRadius: 6,
+        backgroundColor: '#C9652B',
+        borderWidth: 1.5,
+        borderColor: '#FFF5D9',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 10,
-        borderRadius: 16,
-        borderWidth: 1,
-        gap: 5,
+        marginBottom: -10,
+        zIndex: 2,
     },
-    dockIconWrap: {
-        width: 38,
-        height: 38,
-        borderRadius: 12,
-        alignItems: 'center',
+    keystoneText: { fontFamily: 'VazirmatnBlack', fontSize: 11, color: '#FFF5D9' },
+    archOuterFrame: {
+        width: 112,
+        height: 118,
+        borderTopLeftRadius: 56,
+        borderTopRightRadius: 56,
+        borderBottomLeftRadius: 4,
+        borderBottomRightRadius: 4,
+        backgroundColor: '#061C14',
+        borderWidth: 2,
+        borderColor: '#C89A54',
+        padding: 8,
+        justifyContent: 'flex-end',
+    },
+    archInnerGlow: {
+        flex: 1,
+        borderTopLeftRadius: 46,
+        borderTopRightRadius: 46,
+        backgroundColor: '#FFF5D9',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-end',
+        overflow: 'hidden',
+    },
+    doorLeafLeft: {
+        width: 22,
+        height: '86%',
+        backgroundColor: '#124231',
+        borderRightWidth: 1,
+        borderColor: '#F5CE85',
         justifyContent: 'center',
+        alignItems: 'flex-end',
+        paddingRight: 4,
     },
-    dockLabel: { fontFamily: 'VazirmatnBold', fontSize: 11 },
-    vipCard: {
-        backgroundColor: '#10382B',
-        borderRadius: 22,
-        padding: 16,
-        gap: 10,
-        borderWidth: 1,
-        borderColor: 'rgba(214, 243, 154, 0.25)',
+    doorLeafRight: {
+        width: 22,
+        height: '86%',
+        backgroundColor: '#124231',
+        borderLeftWidth: 1,
+        borderColor: '#F5CE85',
+        justifyContent: 'center',
+        alignItems: 'flex-start',
+        paddingLeft: 4,
     },
-    vipPillRow: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 8,
+    knocker: { width: 5, height: 5, borderRadius: 2.5, backgroundColor: '#E07B42' },
+    thresholdBeam: {
+        width: 136,
+        height: 6,
+        borderRadius: 3,
+        backgroundColor: '#C9652B',
+        marginTop: 4,
     },
-    vipPill: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 4,
-        backgroundColor: '#D6F39A',
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 10,
-    },
-    vipPillText: { fontFamily: 'VazirmatnBlack', fontSize: 11, color: '#10382B' },
-    vipStatusChip: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 4,
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        paddingHorizontal: 9,
-        paddingVertical: 4,
-        borderRadius: 10,
-    },
-    vipStatusText: { fontFamily: 'VazirmatnBold', fontSize: 11, color: '#D6F39A' },
-    vipTitle: { fontFamily: 'VazirmatnBlack', fontSize: 17, lineHeight: 26, color: '#FFFFFF', textAlign: 'right' },
-    vipMetricsRow: {
-        flexDirection: 'row-reverse',
-        flexWrap: 'wrap',
-        gap: 8,
-    },
-    vipMetricChip: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 5,
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: 10,
-    },
-    vipMetricText: { fontFamily: 'VazirmatnBold', fontSize: 11, color: '#E2F2EA' },
-    vipProgressBox: { gap: 6, marginTop: 2 },
-    vipProgressRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 5 },
-    vipProgressLabel: { fontFamily: 'VazirmatnBold', fontSize: 12, color: '#D6F39A' },
-    modulesList: { gap: 6, marginTop: 2 },
-    moduleRow: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 8,
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
-        paddingHorizontal: 12,
-        paddingVertical: 9,
-        borderRadius: 12,
-    },
-    moduleTitle: { fontFamily: 'VazirmatnBold', fontSize: 12, color: '#FFFFFF', flex: 1, textAlign: 'right' },
-    vipFooter: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        borderTopWidth: 1,
-        borderTopColor: 'rgba(255, 255, 255, 0.14)',
-        paddingTop: 12,
-        marginTop: 2,
-    },
-    vipPriceWrap: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
-    vipPriceValue: { fontFamily: 'VazirmatnBlack', fontSize: 15, color: '#D6F39A', textAlign: 'right' },
-    vipCtaBtn: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 6,
-        backgroundColor: '#D6F39A',
-        paddingHorizontal: 14,
-        paddingVertical: 10,
+    lobbyMetaRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
+    lobbyMetaGold: { fontFamily: 'VazirmatnBlack', fontSize: 11, color: '#F5CE85' },
+    lobbyMetaMuted: { fontFamily: 'Vazirmatn', fontSize: 11, color: '#CFE0D7' },
+    lobbyTitle: { fontFamily: 'VazirmatnBlack', fontSize: 21, color: '#FFF5D9', textAlign: 'right', lineHeight: 32 },
+    lobbySub: { fontFamily: 'Vazirmatn', fontSize: 12, color: '#D7E6DF', textAlign: 'right', lineHeight: 22 },
+    primaryCta: {
+        minHeight: 48,
         borderRadius: 14,
-    },
-    vipCtaText: { fontFamily: 'VazirmatnBlack', fontSize: 12, color: '#10382B' },
-    nextSessionCard: {
+        backgroundColor: '#C9652B',
         flexDirection: 'row-reverse',
         alignItems: 'center',
         justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        marginTop: 4,
+    },
+    primaryCtaText: { fontFamily: 'VazirmatnBlack', fontSize: 13, color: '#FFFFFF' },
+    secondaryAction: { alignItems: 'center', paddingVertical: 6 },
+    secondaryActionText: { fontFamily: 'VazirmatnBold', fontSize: 11, color: '#F5CE85', textDecorationLine: 'underline' },
+    roomsSection: { gap: 10 },
+    roomsHeader: { flexDirection: 'row-reverse', alignItems: 'baseline', justifyContent: 'space-between' },
+    sectionTitle: { fontFamily: 'VazirmatnBlack', fontSize: 14, textAlign: 'right' },
+    sectionSub: { fontFamily: 'Vazirmatn', fontSize: 11 },
+    roomsList: { gap: 10 },
+    roomCard: {
+        flexDirection: 'row-reverse',
+        alignItems: 'center',
+        gap: 12,
         padding: 12,
         borderRadius: 16,
         borderWidth: 1,
     },
-    sessionIconBox: {
-        width: 38,
+    roomArchBadge: {
+        width: 34,
         height: 38,
-        borderRadius: 12,
+        borderTopLeftRadius: 17,
+        borderTopRightRadius: 17,
+        borderBottomLeftRadius: 6,
+        borderBottomRightRadius: 6,
+        backgroundColor: '#0B2F22',
+        borderWidth: 1,
+        borderColor: '#C89A54',
         alignItems: 'center',
         justifyContent: 'center',
     },
-    nextSessionRight: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, flex: 1 },
-    nextSessionCopy: { flex: 1, alignItems: 'flex-end', gap: 2 },
-    nextSessionTitle: { fontFamily: 'VazirmatnBold', fontSize: 13, textAlign: 'right' },
-    nextSessionMeta: { fontFamily: 'Vazirmatn', fontSize: 11, textAlign: 'right' },
-    sectionHeading: {
-        flexDirection: 'row-reverse',
+    roomArchNum: { fontFamily: 'VazirmatnBlack', fontSize: 12, color: '#F5CE85' },
+    roomInfo: { flex: 1, alignItems: 'flex-end', gap: 2 },
+    roomTitle: { fontFamily: 'VazirmatnBlack', fontSize: 13, textAlign: 'right' },
+    roomWing: { fontFamily: 'Vazirmatn', fontSize: 11, textAlign: 'right' },
+    coachLinkRow: {
+        flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: 2,
+        padding: 14,
+        borderRadius: 14,
+        borderWidth: 1,
     },
-    sectionTitleWrap: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
-    sectionTitle: { fontFamily: 'VazirmatnBold', fontSize: 15, textAlign: 'right' },
-    moreLink: {
-        flexDirection: 'row-reverse',
-        alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-    },
-    rail: { gap: 12, paddingBottom: 4, flexDirection: 'row-reverse' },
-    body: { fontFamily: 'Vazirmatn', fontSize: 12, textAlign: 'center' },
-    loading: { minHeight: 100, justifyContent: 'center', alignItems: 'center' },
-    empty: { padding: 20, borderRadius: 18, gap: 8, alignItems: 'center' },
-    pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+    coachLinkText: { fontFamily: 'VazirmatnBold', fontSize: 12, textAlign: 'right' },
+    specsLedger: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 4 },
+    specsHeading: { fontFamily: 'VazirmatnBold', fontSize: 12, textAlign: 'right' },
+    specsLine: { fontFamily: 'Vazirmatn', fontSize: 12, textAlign: 'right', lineHeight: 20 },
+    pressed: { opacity: 0.88 },
 });

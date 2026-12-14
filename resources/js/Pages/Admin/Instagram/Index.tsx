@@ -37,7 +37,7 @@ export default function InstagramIndex() {
             {[['گفتگوها', stats.total], ['باز', stats.open], ['خوانده‌نشده', stats.unread], ['پیام‌ها', stats.messages], ['وضعیت اتصال', stats.configured ? 'متصل' : 'ناقص']].map(([label, value]) => <div key={label} className="rounded-2xl border border-white/80 bg-white/80 p-4 shadow-soft"><div className="text-xl font-black text-navy">{value}</div><div className="mt-1 text-xs font-bold text-navy/45">{label}</div></div>)}
         </section>
 
-        {!stats.configured && <section className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900"><XCircle className="mt-0.5 size-5 shrink-0" /><div><strong className="text-sm font-black">اتصال هنوز فعال نشده است.</strong><p className="mt-1 text-xs leading-6 text-amber-900/70">برای دریافت وب‌هوک و ارسال پاسخ، حساب Professional، شناسه Business، توکن Meta، App Secret و Verify Token را در تنظیمات وارد کنید.</p></div></section>}
+        {!stats.configured && <section className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900"><XCircle className="mt-0.5 size-5 shrink-0" /><div><strong className="text-sm font-black">نیازمند اتصال سرویس (Meta Instagram API) — حالت پیش‌نمایش</strong><p className="mt-1 text-xs leading-6 text-amber-900/75">در محیط پیش‌نمایش هیچ پیامی به اینستاگرام ارسال نمی‌شود. برای اتصال واقعی، شناسه Business، توکن Meta، App Secret و Verify Token را در تنظیمات سرور وارد کنید.</p></div></section>}
 
         <InstagramGuide
             title="این صفحه چطور کار می‌کند؟"

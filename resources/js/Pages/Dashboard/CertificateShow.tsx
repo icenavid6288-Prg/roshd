@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Award, Download, Printer, ShieldCheck, Sparkles } from 'lucide-react';
+import { Award, Download, Printer, ShieldCheck } from 'lucide-react';
+import { RoshdMonogramMark } from '@/Components/ui/StudioIcons';
 import { QRCodeSVG } from 'qrcode.react';
 import type { ReactNode } from 'react';
 import BrandLogo from '@/Components/BrandLogo';
@@ -31,8 +32,8 @@ export default function CertificateShow() {
 
             <div className="print-area relative rounded-[2.5rem] bg-gradient-to-br from-gold/50 via-white to-brand-100/60 p-2 shadow-lift sm:p-3">
                 <div className="relative overflow-hidden rounded-[2rem] border-4 border-double border-gold/70 bg-white px-6 py-10 text-center md:px-14 md:py-12">
-                    <Sparkles className="pointer-events-none absolute -right-6 -top-6 size-28 rotate-12 text-gold/10" aria-hidden />
-                    <Sparkles className="pointer-events-none absolute -bottom-8 -left-8 size-32 -rotate-12 text-brand-300/15" aria-hidden />
+                    <RoshdMonogramMark className="pointer-events-none absolute -right-6 -top-6 size-28 rotate-12 text-gold/10" aria-hidden />
+                    <RoshdMonogramMark className="pointer-events-none absolute -bottom-8 -left-8 size-32 -rotate-12 text-brand-300/15" aria-hidden />
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-gold via-brand-500 to-gold" aria-hidden />
 
                     <div className="flex justify-center"><BrandLogo className="h-16 w-auto sm:h-20" /></div>

@@ -309,10 +309,10 @@ export function ProfileScreen() {
                     ]}
                 >
                     <PrimaryButton
-                        title="پنل مدرس و مدیریت"
+                        title="صف بررسی کوچ و مدرس"
                         icon="shield-checkmark-outline"
                         variant="outline"
-                        onPress={() => navigation.navigate('AdminPanel')}
+                        onPress={() => navigation.navigate('CoachQueue')}
                     />
                 </View>
 

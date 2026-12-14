@@ -9,12 +9,13 @@ import {
     Lock,
     Plus,
     Save,
-    Sparkles,
+    SlidersHorizontal,
     Trash2,
     UserCheck,
     Users,
     Video,
 } from 'lucide-react';
+import { GoalFocusIcon } from '@/Components/ui/StudioIcons';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Button } from '@/Components/ui/Button';
@@ -28,9 +29,13 @@ import {
     type DynamicVipSession,
 } from '@/lib/dynamicAppStore';
 import type { CourseItemInstructor } from '@/lib/mobileAppLogic';
+import { buildPublicExecutiveProjection } from '@/lib/executiveSpecs';
+import type { PageProps } from '@/types';
 
 export default function CourseForm() {
-    const pageUrl = usePage().url || (typeof window !== 'undefined' ? window.location.pathname : '');
+    const page = usePage<PageProps>();
+    const pageUrl = page.url || (typeof window !== 'undefined' ? window.location.pathname : '');
+    const projection = page.props.public_executive_specs || buildPublicExecutiveProjection(null);
     const match = pageUrl.match(/\/admin\/courses\/([^/?#]+)\/edit/);
     const editId = match ? Number(match[1]) : null;
 
@@ -73,7 +78,9 @@ export default function CourseForm() {
         existingCourse?.instructor?.title ??
             'تیم اساتید خودشناسی، هدف‌گذاری، ارتباطات و کارآفرینی'
     );
-    const [price, setPrice] = useState<number>(existingCourse?.price ?? 6800000);
+    const [price, setPrice] = useState<number>(
+        projection.rawFinalized.tuitionToman ?? existingCourse?.price ?? 0
+    );
     const [discountPrice, setDiscountPrice] = useState<string>(
         existingCourse?.discount_price !== null &&
             existingCourse?.discount_price !== undefined
@@ -81,7 +88,7 @@ export default function CourseForm() {
             : ''
     );
     const [durationMinutes, setDurationMinutes] = useState<number>(
-        existingCourse?.duration_minutes ?? 2400
+        existingCourse?.duration_minutes ?? 0
     );
     const [thumbnail, setThumbnail] = useState(
         existingCourse?.thumbnail ?? '/images/vip-teen-future.svg'
@@ -112,7 +119,7 @@ export default function CourseForm() {
         existingCourse?.schedule_summary ?? vipConfig.scheduleSummary
     );
     const [maxStudents, setMaxStudents] = useState<number>(
-        existingCourse?.max_students ?? vipConfig.capacity ?? 30
+        projection.rawFinalized.capacityCount ?? existingCourse?.max_students ?? vipConfig.capacity ?? 0
     );
 
     // Local draft of 4 specialized items, VIP features, VIP sessions, and video/audio lessons
@@ -122,7 +129,7 @@ export default function CourseForm() {
     const [sessionsDraft, setSessionsDraft] = useState<DynamicVipSession[]>(vipSessions);
     const [newSessionTitle, setNewSessionTitle] = useState('');
     const [newSessionMode, setNewSessionMode] = useState<'in_person' | 'online'>('in_person');
-    const [newSessionDate, setNewSessionDate] = useState('سه‌شنبه ۱۶ اردیبهشت ۱۴۰۴');
+    const [newSessionDate, setNewSessionDate] = useState('به‌زودی اعلام می‌شود');
     const [newSessionTime, setNewSessionTime] = useState('۱۷:۰۰ تا ۱۹:۰۰');
     const [lessonsDraft, setLessonsDraft] = useState<DynamicLessonItem[]>(lessons);
     const [newLessonTitle, setNewLessonTitle] = useState('');
@@ -394,15 +401,15 @@ export default function CourseForm() {
             </div>
 
             {savedMessage && (
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-900 px-5 py-3.5 text-xs font-bold text-white shadow-lg">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--site-primary)] bg-[var(--site-surface)] px-5 py-3.5 text-xs font-bold text-[var(--site-text)] shadow-[var(--site-shadow-card)]">
                     <div className="flex items-center gap-2">
-                        <CheckCircle2 className="size-4 text-[#D6F39A] shrink-0" />
+                        <CheckCircle2 className="size-4 text-[var(--site-primary-ink)] shrink-0" />
                         <span>{savedMessage}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                         <Link
                             href={`/courses/${targetSlug}`}
-                            className="rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-black text-white hover:bg-white/25"
+                            className="rounded-lg bg-[var(--site-card)] px-3 py-1.5 text-[11px] font-black text-[var(--site-primary-ink)] hover:opacity-85"
                         >
                             مشاهده صفحه دوره ←
                         </Link>
@@ -410,10 +417,44 @@ export default function CourseForm() {
                 </div>
             )}
 
+            {/* Authoritative Single Source of Truth Card */}
+            <section className="rounded-2xl border border-[#C89A54]/70 bg-[#FAF8F2] p-5 shadow-sm">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#0B2F22] px-2.5 py-0.5 text-[11px] font-black text-[#F5CE85]">
+                                منبع واحد حقیقت
+                            </span>
+                            <span className="text-xs font-black text-[#0B261C]">
+                                همگام‌سازی مسیر عمومی <code dir="ltr">/courses/designing-teen-future</code> و <code dir="ltr">/courses/designing-teen-future-vip</code>
+                            </span>
+                        </div>
+                        <p className="text-xs leading-6 text-[#274639]">
+                            مقادیر شهریه، مدت، زمان‌بندی شروع، قالب برگزاری، ظرفیت و مکان در سایت عمومی فقط از بخش «مشخصات اجرایی و تماس» خوانده می‌شوند (مقادیر پیش‌نویس مرورگر زیر جایگزین آن نمی‌شوند).
+                        </p>
+                    </div>
+                    <Link
+                        href="/admin/executive-specs"
+                        className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#15543A] px-4 py-2.5 text-xs font-black text-[#FAF8F2] transition hover:bg-[#0F4730]"
+                    >
+                        <SlidersHorizontal className="size-4 text-[#F5CE85]" />
+                        <span>ویرایش مشخصات اجرایی و تماس</span>
+                    </Link>
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-5">
+                    {projection.courseCards.map((c) => (
+                        <div key={c.key} className="rounded-xl border border-[#0B2F22]/15 bg-white px-3 py-2">
+                            <span className="block text-[10px] font-bold text-[#445C4F]">{c.label}</span>
+                            <strong className="mt-0.5 block text-xs font-black text-[#0B261C]">{c.value}</strong>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
             {/* Section 1: Main Course Info */}
             <section className="rounded-2xl bg-white p-6 shadow-soft ring-1 ring-navy/5">
                 <h2 className="mb-5 flex items-center gap-2 text-sm font-black text-navy">
-                    <Sparkles className="size-4 text-brand-600" />
+                    <GoalFocusIcon className="size-4 text-[var(--site-primary-ink)]" />
                     <span>اطلاعات اصلی دوره</span>
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -635,7 +676,7 @@ export default function CourseForm() {
                             className="size-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
                         />
                         <Crown className="size-4 text-amber-600" />
-                        <span>دوره پریمیوم VIP (دارای ۴ آیتم تخصصی، چت اساتید و باشگاه VIP)</span>
+                        <span>دوره پریمیوم VIP (دارای بخش‌های تخصصی، چت اساتید و باشگاه VIP)</span>
                     </label>
                 </div>
             </section>
@@ -701,10 +742,10 @@ export default function CourseForm() {
                             <div>
                                 <h2 className="flex items-center gap-2 text-sm font-black text-navy">
                                     <UserCheck className="size-4 text-brand-600" />
-                                    <span>مدیریت ۴ آیتم تخصصی دوره و اساتید هر آیتم</span>
+                                    <span>مدیریت بخش‌های تخصصی دوره و اساتید</span>
                                 </h2>
                                 <p className="mt-1 text-xs text-navy/55">
-                                    هر تغییری در عنوان آیتم‌ها یا نام اساتید، بلافاصله در سرفصل‌های سایت، چت اختصاصی با اساتید و اپلیکیشن اعمال می‌شود.
+                                    هر تغییری در عنوان بخش‌ها یا نام اساتید، بلافاصله در سرفصل‌های سایت، چت اختصاصی با اساتید و اپلیکیشن اعمال می‌شود.
                                 </p>
                             </div>
 
@@ -942,7 +983,7 @@ export default function CourseForm() {
                                 <button
                                     type="button"
                                     onClick={handleAddSession}
-                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#10382B] px-4 py-2 text-xs font-black text-[#D6F39A]"
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--site-primary)] px-4 py-2 text-xs font-black text-[var(--site-primary-contrast)] hover:opacity-90 cursor-pointer"
                                 >
                                     <Plus className="size-4" />
                                     <span>افزودن جلسه به تقویم دوره</span>

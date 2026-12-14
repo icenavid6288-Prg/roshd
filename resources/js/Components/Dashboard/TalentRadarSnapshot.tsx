@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Brain, Sparkles, Award, ArrowLeft, Download, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Download, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import { formatNumber } from '@/lib/format';
 import { vibrate } from '@/lib/haptics';
+import { useDiscoveryWizard } from '@/hooks/useDiscoveryWizard';
+import PersonalizedRoadmapRadar from '@/Components/Home/PersonalizedRoadmapRadar';
 
 interface IntelligenceMetric {
     title: string;
@@ -18,20 +21,26 @@ const TALENTS: IntelligenceMetric[] = [
 
 export default function TalentRadarSnapshot() {
     const [downloaded, setDownloaded] = useState(false);
+    const { profile, updateDraftField } = useDiscoveryWizard();
 
     return (
-        <div className="overflow-hidden rounded-3xl border border-white/80 bg-white/85 p-6 shadow-soft backdrop-blur-xl md:p-7 dark:border-white/10 dark:bg-[#0f241a]/90">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-navy/5 pb-4 dark:border-white/10">
+        <div className="overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] p-6 shadow-[var(--site-shadow-card)] md:p-7 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--site-border)] pb-4">
                 <div className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-white/10 dark:text-amber-300">
-                        <Brain className="size-5" />
+                    <span className="flex size-10 items-center justify-center rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-accent-ink)]">
+                        <TalentCompassIcon className="size-5" />
                     </span>
                     <div>
-                        <h3 className="text-sm font-black text-navy dark:text-white md:text-base">
-                            کارنامه خلاصه استعدادیابی و هوش‌ها
-                        </h3>
-                        <span className="text-xs text-navy/45 dark:text-white/45">
-                            تحلیل علمی آزمون هاوارد گاردنر + MBTI (تیپ: INTJ معماری)
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-sm font-black text-[var(--site-text)] md:text-base">
+                                کارنامه راداری استعدادیابی و پیشرفت نقشه راه شخصی
+                            </h3>
+                            <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-black text-amber-700 dark:text-amber-300">
+                                داده آزمایشی
+                            </span>
+                        </div>
+                        <span className="text-xs text-[var(--site-text-muted)]">
+                            تحلیل علمی آزمون هاوارد گاردنر و نقشه مسیر یادگیری
                         </span>
                     </div>
                 </div>
@@ -43,37 +52,44 @@ export default function TalentRadarSnapshot() {
                         setDownloaded(true);
                         setTimeout(() => setDownloaded(false), 3500);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100 dark:border-white/15 dark:bg-white/10 dark:text-brand-300"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-3 py-1.5 text-xs font-bold text-[var(--site-primary-ink)] hover:border-[var(--site-border-strong)] cursor-pointer"
                 >
-                    {downloaded ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <Download className="size-3.5" />}
-                    {downloaded ? 'گزارش ۳۰ صفحه‌ای آماده دانلود شد' : 'دانلود گزارش کامل PDF'}
+                    {downloaded ? <CheckCircle2 className="size-3.5 text-[var(--site-primary-ink)]" /> : <Download className="size-3.5" />}
+                    {downloaded ? 'خروجی PDF نیازمند اتصال سرویس است' : 'خروجی گزارش PDF (نیازمند اتصال سرویس)'}
                 </button>
             </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Interactive Recharts Radar Chart for Personalized Roadmap */}
+            <PersonalizedRoadmapRadar
+                profile={profile}
+                onSelectGoal={(goalId) => updateDraftField('goalId', goalId)}
+                variant="dashboard"
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {TALENTS.map((t) => (
                     <div
                         key={t.title}
-                        className={`rounded-2xl p-4 transition-all ${
+                        className={`rounded-2xl border p-4 transition-colors ${
                             t.highlight
-                                ? 'border border-amber-300/60 bg-amber-50/50 dark:border-amber-400/30 dark:bg-amber-500/10'
-                                : 'border border-navy/5 bg-soft-gray/40 dark:border-white/5 dark:bg-white/[0.02]'
+                                ? 'border-[var(--site-accent)] bg-[var(--site-card)]'
+                                : 'border-[var(--site-border)] bg-[var(--site-card)]'
                         }`}
                     >
                         <div className="flex items-center justify-between text-xs font-bold">
-                            <span className={t.highlight ? 'text-amber-900 font-black dark:text-amber-200' : 'text-navy/70 dark:text-white/70'}>
+                            <span className={t.highlight ? 'text-[var(--site-text)] font-black' : 'text-[var(--site-text-muted)]'}>
                                 {t.title}
                             </span>
-                            <span className="font-mono text-sm font-black text-brand-700 dark:text-brand-300">
+                            <span className="font-mono text-sm font-black text-[var(--site-primary-ink)]">
                                 {formatNumber(t.score)}٪
                             </span>
                         </div>
-                        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-navy/10 dark:bg-white/10">
+                        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full border border-[var(--site-border)] bg-[var(--site-surface)]">
                             <div
                                 className={`h-full rounded-full ${
                                     t.highlight
-                                        ? 'bg-gradient-to-r from-amber-500 to-amber-400 shadow-sm'
-                                        : 'bg-brand-500'
+                                        ? 'bg-[var(--site-accent)]'
+                                        : 'bg-[var(--site-primary)]'
                                 }`}
                                 style={{ width: `${t.score}%` }}
                             />
@@ -82,15 +98,15 @@ export default function TalentRadarSnapshot() {
                 ))}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-3 dark:border-white/10 dark:bg-white/5">
-                <div className="flex items-center gap-2 text-xs font-black text-brand-900 dark:text-white">
-                    <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] px-4 py-3">
+                <div className="flex items-center gap-2 text-xs font-black text-[var(--site-text)]">
+                    <ShieldCheck className="size-4 text-[var(--site-primary-ink)] shrink-0" />
                     <span>توصیه هدایت شغلی:</span>
-                    <span className="font-bold text-navy/70 dark:text-white/70">
+                    <span className="font-bold text-[var(--site-text-muted)]">
                         رشته‌های مهندسی خلاق، طراحی معماری، فناوری اطلاعات و علوم تصمیم‌گیری
                     </span>
                 </div>
-                <span className="text-[0.68rem] font-bold text-brand-700 dark:text-brand-300">
+                <span className="text-[0.68rem] font-bold text-[var(--site-primary-ink)]">
                     تأییدشده توسط دکتر بیدی
                 </span>
             </div>

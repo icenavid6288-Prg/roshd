@@ -1,7 +1,6 @@
-import { Clock, MapPin, PlayCircle, Star, Users } from 'lucide-react';
+import { ArrowLeft, Clock, MapPin } from 'lucide-react';
 import { Link } from '@inertiajs/react';
-import { Badge } from '@/Components/ui/Badge';
-import { formatDuration, formatNumber, formatPrice } from '@/lib/format';
+import { formatDuration, formatNumber } from '@/lib/format';
 
 export interface CourseCardData {
     id: number;
@@ -26,78 +25,151 @@ const levelLabels: Record<string, string> = {
     advanced: 'پیشرفته',
 };
 
+const STUDIO_FALLBACK_IMAGES = [
+    '/src/assets/images/cinema_scene_future_1794416103666.jpg',
+    '/src/assets/images/cinema_scene_talent_1794416101826.jpg',
+    '/src/assets/images/cinema_scene_mentorship_1794416103202.jpg',
+];
+
 export function CourseCard({ course }: { course: CourseCardData }) {
-    const finalPrice = course.discount_price ?? course.price;
-    const hasDiscount = course.discount_price !== null && course.discount_price !== undefined;
+    const coverImage =
+        course.thumbnail && course.thumbnail.trim().length > 0
+            ? course.thumbnail
+            : STUDIO_FALLBACK_IMAGES[(course.id || 0) % STUDIO_FALLBACK_IMAGES.length];
+
+    const instructorName = course.instructor?.user?.name || 'اساتید استودیو رشد';
 
     return (
         <Link
             href={`/courses/${course.slug}`}
             prefetch="hover"
-            className="liquid-card group flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1.5"
+            className="group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-1"
+            style={{
+                backgroundColor: 'var(--site-surface)',
+                borderColor: 'var(--site-border)',
+                boxShadow: 'var(--site-shadow-card)',
+            }}
         >
-            <span className="liquid-blob blob-a" aria-hidden />
-            <span className="liquid-blob blob-b" aria-hidden />
-            <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-brand-100 to-emerald-50">
-                {course.thumbnail ? (
-                    <img
-                        src={course.thumbnail}
-                        alt={course.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                ) : (
-                    <div className="flex size-full items-center justify-center text-brand-400">
-                        <PlayCircle className="size-14 transition-transform duration-300 group-hover:scale-110" />
-                    </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-navy/30 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                <div className="absolute right-3 top-3 flex gap-2">
-                    <Badge tone="navy">{levelLabels[course.level] ?? course.level}</Badge>
-                    {course.is_in_person && <Badge tone="green"><MapPin className="size-3 inline" /> حضوری</Badge>}
-                    {hasDiscount && <Badge tone="gold">تخفیف</Badge>}
+            {/* Widescreen 16:9 Studio Cover */}
+            <div className="relative h-48 w-full overflow-hidden" style={{ backgroundColor: 'var(--site-bg)' }}>
+                <img
+                    src={coverImage}
+                    alt={course.title}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+
+                <div className="absolute right-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-lg border border-white/15 bg-black/70 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                        {levelLabels[course.level] ?? course.level}
+                    </span>
+                    {course.is_in_person && (
+                        <span
+                            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold"
+                            style={{
+                                backgroundColor: 'var(--site-accent)',
+                                color: 'var(--site-accent-contrast)',
+                            }}
+                        >
+                            <MapPin className="size-3" aria-hidden />
+                            حضوری
+                        </span>
+                    )}
+                </div>
+
+                <div className="absolute inset-x-4 bottom-3 flex items-center justify-between gap-2 text-xs font-bold text-white/90">
+                    <span className="truncate">{instructorName}</span>
                 </div>
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 p-5">
-                <h3 className="line-clamp-2 text-base font-black leading-7 text-navy transition-colors group-hover:text-brand-700">
-                    {course.title}
-                </h3>
-                {course.subtitle && (
-                    <p className="line-clamp-2 text-sm leading-6 text-navy/55">{course.subtitle}</p>
-                )}
+            {/* Card Body */}
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                <div>
+                    <h3
+                        className="line-clamp-2 text-base font-black leading-snug sm:text-lg"
+                        style={{ color: 'var(--site-text)' }}
+                    >
+                        {course.title}
+                    </h3>
 
-                <div className="mt-auto flex items-center gap-4 text-xs font-medium text-navy/50">
-                    {course.duration_minutes > 0 && (
-                        <span className="flex items-center gap-1">
-                            <Clock className="size-3.5" /> {formatDuration(course.duration_minutes)}
-                        </span>
+                    {course.subtitle && (
+                        <p
+                            className="mt-2 line-clamp-2 text-xs leading-6"
+                            style={{ color: 'var(--site-text-muted)' }}
+                        >
+                            {course.subtitle}
+                        </p>
                     )}
-                    <span className="flex items-center gap-1">
-                        <Users className="size-3.5" /> {formatNumber(course.students_count)} دانش‌آموز
-                    </span>
-                    {course.rating_avg > 0 && (
-                        <span className="flex items-center gap-1 text-gold">
-                            <Star className="size-3.5 fill-gold" /> {formatNumber(course.rating_avg)}
-                        </span>
-                    )}
-                </div>
 
-                <div className="flex items-end justify-between border-t border-navy/5 pt-4">
-                    <div className="flex flex-col">
-                        {hasDiscount && (
-                            <span className="relative inline-block text-base font-bold text-navy/55" aria-label={`قیمت قبلی ${formatPrice(course.price)}`}>
-                                {formatPrice(course.price)}
-                                <span className="pointer-events-none absolute inset-x-[-0.2rem] top-1/2 h-0.5 -rotate-12 bg-red-600" aria-hidden="true" />
+                    {/* Clean Unboxed Metadata Line */}
+                    <div
+                        className="mt-4 flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums"
+                        style={{ color: 'var(--site-text-muted)' }}
+                    >
+                        {course.duration_minutes > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                                <Clock className="size-3.5" style={{ color: 'var(--site-primary-ink)' }} aria-hidden />
+                                {formatDuration(course.duration_minutes)}
                             </span>
                         )}
-                        <span className="text-lg font-black text-brand-700">
-                            {formatPrice(finalPrice)}
+                        <span aria-hidden="true">·</span>
+                        <span style={{ color: 'var(--site-primary-ink)' }}>دوره تخصصی نوجوان</span>
+                    </div>
+                </div>
+
+                {/* Progress Bar if enrolled */}
+                {typeof course.progress_percent === 'number' && course.progress_percent > 0 && (
+                    <div className="mt-4">
+                        <div
+                            className="flex items-center justify-between text-[11px] font-bold"
+                            style={{ color: 'var(--site-text-muted)' }}
+                        >
+                            <span>پیشرفت دوره</span>
+                            <span style={{ color: 'var(--site-primary-ink)' }}>
+                                {formatNumber(course.progress_percent)}٪
+                            </span>
+                        </div>
+                        <div
+                            className="mt-1.5 h-1.5 overflow-hidden rounded-full"
+                            style={{ backgroundColor: 'var(--site-border)' }}
+                        >
+                            <div
+                                className="h-full rounded-full"
+                                style={{
+                                    width: `${Math.min(100, course.progress_percent)}%`,
+                                    backgroundColor: 'var(--site-primary)',
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                {/* Footer Price & Action */}
+                <div
+                    className="mt-5 flex items-end justify-between gap-3 border-t pt-4"
+                    style={{ borderColor: 'var(--site-border)' }}
+                >
+                    <div className="flex flex-col">
+                        <span className="text-[11px] font-bold" style={{ color: 'var(--site-text-muted)' }}>
+                            شهریه دوره
+                        </span>
+                        <span className="text-sm font-black" style={{ color: 'var(--site-primary-ink)' }}>
+                            به‌زودی اعلام می‌شود
                         </span>
                     </div>
-                    <span className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white shadow-glow transition-all duration-200 group-hover:bg-brand-700">
-                        مشاهده دوره
+
+                    <span
+                        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-black transition-opacity group-hover:opacity-90"
+                        style={{
+                            backgroundColor: 'var(--site-primary)',
+                            color: 'var(--site-primary-contrast)',
+                        }}
+                    >
+                        <span>مشاهده دوره</span>
+                        <ArrowLeft className="size-3.5" aria-hidden />
                     </span>
                 </div>
             </div>

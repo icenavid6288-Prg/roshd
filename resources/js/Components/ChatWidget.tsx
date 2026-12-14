@@ -167,10 +167,9 @@ export default function ChatWidget() {
                 >
                     {/* Header */}
                     <div className="relative overflow-hidden bg-deep-gradient px-5 py-4 text-white">
-                        <div className="pointer-events-none absolute -left-10 -top-12 size-32 rounded-full bg-brand-400/20 blur-2xl" aria-hidden />
                         <div className="relative flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <span className="flex size-10 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-md">
+                                <span className="flex size-10 items-center justify-center rounded-2xl bg-white/15">
                                     <Headset className="size-5" aria-hidden />
                                 </span>
                                 <div className="leading-tight">
@@ -238,15 +237,11 @@ export default function ChatWidget() {
                             </div>
                         ))}
                         {sending && (
-                            <div className="flex items-center gap-2 text-xs font-bold text-navy/45">
+                            <div className="flex items-center gap-2 text-xs font-bold text-navy/55">
                                 <span className="flex size-7 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                                     <Bot className="size-3.5" aria-hidden />
                                 </span>
-                                <span className="flex gap-1">
-                                    <span className="size-1.5 animate-bounce rounded-full bg-navy/40" />
-                                    <span className="size-1.5 animate-bounce rounded-full bg-navy/40 [animation-delay:120ms]" />
-                                    <span className="size-1.5 animate-bounce rounded-full bg-navy/40 [animation-delay:240ms]" />
-                                </span>
+                                <span>در حال ارسال...</span>
                             </div>
                         )}
                     </div>
@@ -296,7 +291,6 @@ export default function ChatWidget() {
             >
                 <Headset className="size-6" aria-hidden />
                 <span className="absolute -right-0.5 -top-0.5 flex size-3.5">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" aria-hidden />
                     <span className="relative inline-flex size-3.5 rounded-full border-2 border-white bg-emerald-500" aria-hidden />
                 </span>
             </button>

@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Gift, Sparkles, TicketPercent } from 'lucide-react';
+import { ArrowLeft, Gift, TicketPercent } from 'lucide-react';
+import { TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import GuestLayout from '@/Layouts/GuestLayout';
 import type { PageProps } from '@/types';
 
@@ -34,7 +35,7 @@ export default function Invite() {
                 </div>
 
                 <div className="mx-auto mt-10 flex max-w-md items-center justify-center gap-6 text-xs font-bold text-navy/40">
-                    <span className="flex items-center gap-1.5"><Sparkles className="size-4 text-brand-600" /> تخفیف برای هر دو نفر</span>
+                    <span className="flex items-center gap-1.5"><TalentCompassIcon className="size-4 text-[var(--site-primary-ink)]" /> تخفیف برای هر دو نفر</span>
                     <span className="flex items-center gap-1.5"><Gift className="size-4 text-brand-600" /> اعتبار ۳ ماهه</span>
                 </div>
             </div>

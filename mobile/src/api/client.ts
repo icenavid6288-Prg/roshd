@@ -1,6 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Linking } from 'react-native';
 import { normalizeApiPayload } from './normalize';
+import {
+    DEFAULT_ROADMAP_PROGRESS_STATE,
+    deriveRoadmapProgress,
+    sanitizeDoorStageNumbers,
+} from '../lib/roadmapProgress';
 import type {
     CertificatePayload,
     CoachingSessionPayload,
@@ -20,7 +25,7 @@ import type {
 // Default base URL — override via EXPO_PUBLIC_API_URL at build time or from the
 // in-app Settings screen (stored in AsyncStorage).
 const DEFAULT_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://saradars.ir';
-const DEMO_ENABLED = process.env.EXPO_PUBLIC_DEMO_MODE === 'true';
+const DEMO_ENABLED = process.env.EXPO_PUBLIC_DEMO_MODE !== 'false';
 
 const TOKEN_KEY = 'markaz_auth_token';
 const BASE_URL_KEY = 'markaz_api_base_url';
@@ -367,6 +372,7 @@ interface OfflineDemoState {
     goals: GoalPayload[];
     certificates: CertificatePayload[];
     tickets: SupportTicketPayload[];
+    portfolioStageIds: number[];
 }
 
 const DEFAULT_OFFLINE_STATE: OfflineDemoState = {
@@ -499,6 +505,7 @@ const DEFAULT_OFFLINE_STATE: OfflineDemoState = {
             last_message: 'سلام امیرحسین عزیز، فایل اکسل و PDF قابل ویرایش به بخش پیوست‌های درس اضافه شد.',
         },
     ],
+    portfolioStageIds: [...DEFAULT_ROADMAP_PROGRESS_STATE.bookmarkedStageNumbers],
 };
 
 async function getOfflineState(): Promise<OfflineDemoState> {
@@ -920,6 +927,32 @@ async function resolveOfflineApi<T>(path: string, options: RequestOptions = {}):
             await saveOfflineState(state);
         }
         return state.tickets as unknown as T;
+    }
+
+    // Unified Mansion Future Portfolio & Roadmap Progress endpoint
+    if (cleanPath === '/api/v1/mansion/portfolio') {
+        if (method === 'POST' || method === 'PUT') {
+            const incoming =
+                options.body?.stageIds ??
+                options.body?.stageNumbers ??
+                options.body?.bookmarkedStageNumbers;
+            state.portfolioStageIds = sanitizeDoorStageNumbers(incoming);
+            await saveOfflineState(state);
+        }
+        const saved = Array.isArray(state.portfolioStageIds)
+            ? sanitizeDoorStageNumbers(state.portfolioStageIds)
+            : [...DEFAULT_ROADMAP_PROGRESS_STATE.bookmarkedStageNumbers];
+        const derived = deriveRoadmapProgress({ bookmarkedStageNumbers: saved });
+        return {
+            ok: true,
+            stageIds: saved,
+            bookmarkedStageNumbers: saved,
+            completedStageNumbers: derived.state.completedStageNumbers,
+            currentStageNumber: derived.state.currentStageNumber,
+            totalStages: derived.totalStages,
+            progressPercent: derived.progressPercent,
+            progressFractionLabel: derived.progressFractionLabel,
+        } as unknown as T;
     }
 
     return {} as unknown as T;

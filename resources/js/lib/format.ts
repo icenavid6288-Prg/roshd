@@ -44,3 +44,16 @@ export function truncate(text: string, length = 120): string {
     if (text.length <= length) return text;
     return `${text.slice(0, length).trim()}…`;
 }
+
+export function normalizeDigits(input: string | number): string {
+    return toEn(input);
+}
+
+export function validateIranMobile(phone: string): true | string {
+    const clean = toEn(phone).replace(/[\s-]/g, '');
+    if (!/^09\d{9}$/.test(clean)) {
+        return 'لطفاً شماره موبایل معتبر ۱۱ رقمی (با شروع ۰۹) وارد کنید.';
+    }
+    return true;
+}
+

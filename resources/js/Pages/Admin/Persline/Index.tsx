@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { BarChart3, ClipboardPen, Clock, Edit3, Eye, FilePlus2, Link2, Megaphone, MessagesSquare, Plus, Send, Share2, Sparkles, Target, Trash2, Users } from 'lucide-react';
+import { BarChart3, ClipboardPen, Clock, Edit3, Eye, FilePlus2, Link2, Megaphone, MessagesSquare, Plus, Send, Share2, Target, Trash2, Users } from 'lucide-react';
+import { TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import type { ReactNode } from 'react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import type { PageProps } from '@/types';
@@ -50,21 +51,20 @@ export default function PerslineIndex() {
     };
 
     return <div className="flex flex-col gap-6">
-        <section className="relative overflow-hidden rounded-[2rem] bg-deep-gradient p-6 text-white shadow-lift md:p-8">
-            <div className="pointer-events-none absolute -left-16 -top-20 size-72 rounded-full bg-brand-400/20 blur-3xl" />
+        <section className="relative overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-[var(--site-shadow-card)] md:p-8">
             <div className="relative flex flex-wrap items-end justify-between gap-5">
                 <div>
-                    <div className="flex items-center gap-2 text-xs font-black text-brand-200"><ClipboardPen className="size-4" /> لیدگیری با فرم‌های آماده</div>
+                    <div className="flex items-center gap-2 text-xs font-black text-[var(--site-accent-ink)]"><ClipboardPen className="size-4" /> لیدگیری با فرم‌های آماده</div>
                     <h1 className="mt-3 text-2xl font-black md:text-3xl">فرم‌های پرسلاین</h1>
-                    <p className="mt-2 max-w-2xl text-sm leading-7 text-white/65">از یک قالب آماده شروع کنید، سؤال‌ها را ویرایش کنید و لینک را در تبلیغات یا کانال ایتا منتشر کنید. پاسخ‌ها به CRM می‌رسند.</p>
-                    <div className="mt-3 inline-flex items-center rounded-lg bg-white/10 px-3 py-1 text-[0.68rem] font-black text-brand-100">نسخه OTP + نتایج کاربران · ۱۴۰۵/۰۶/۰۱</div>
+                    <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--site-text-muted)]">از یک قالب آماده شروع کنید، سؤال‌ها را ویرایش کنید و لینک را در تبلیغات یا کانال ایتا منتشر کنید. پاسخ‌ها به CRM می‌رسند.</p>
+                    <div className="mt-3 inline-flex items-center rounded-lg border border-[var(--site-border)] bg-[var(--site-card)] px-3 py-1 text-[0.68rem] font-black text-[var(--site-primary-ink)]">نسخه OTP + نتایج کاربران</div>
                 </div>
-                <Link href="/admin/persline/create" className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-deep-green shadow-soft hover:bg-brand-100"><Plus className="size-4" /> فرم جدید</Link>
+                <Link href="/admin/persline/create" className="inline-flex items-center gap-2 rounded-xl bg-[var(--site-primary)] px-5 py-3 text-sm font-black text-[var(--site-primary-contrast)] shadow-soft hover:opacity-90"><Plus className="size-4" /> فرم جدید</Link>
             </div>
         </section>
         <section className="grid gap-4 md:grid-cols-3">
             {Object.entries(types).map(([key, type]) => {
-                const Icon = typeIcons[key] ?? Sparkles;
+                const Icon = typeIcons[key] ?? TalentCompassIcon;
                 return <Link key={key} href={`/admin/persline/create?type=${key}`} className="group rounded-2xl border border-white/80 bg-white/80 p-5 shadow-soft backdrop-blur-xl transition-colors hover:border-brand-200 hover:bg-white">
                     <div className="flex items-center justify-between">
                         <span className="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white"><Icon className="size-5" /></span>
@@ -80,7 +80,7 @@ export default function PerslineIndex() {
             <div className="flex items-center justify-between border-b border-navy/5 px-5 py-4"><div className="text-sm font-black text-navy">فهرست فرم‌ها</div><div className="text-xs font-bold text-navy/40">{forms.total} مورد</div></div>
             <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-right"><thead className="border-b border-navy/5 bg-soft-gray/60 text-xs font-black text-navy/45"><tr><th className="px-5 py-4">عنوان</th><th className="px-5 py-4">قالب</th><th className="px-5 py-4">وضعیت</th><th className="px-5 py-4">سؤال‌ها</th><th className="px-5 py-4">پاسخ‌ها</th><th className="px-5 py-4">لینک خصوصی</th><th className="px-5 py-4">عملیات</th></tr></thead><tbody>
                 {forms.data.map((form) => {
-                    const Icon = typeIcons[form.persline_type] ?? Sparkles;
+                    const Icon = typeIcons[form.persline_type] ?? TalentCompassIcon;
                     return <tr key={form.id} className="border-b border-navy/5 last:border-0 hover:bg-soft-gray/40">
                         <td className="px-5 py-4"><strong className="block max-w-[18rem] truncate text-sm font-black text-navy">{form.title}</strong><span className="text-xs text-navy/35">/{form.share_token}</span></td>
                         <td className="px-5 py-4"><span className="inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1 text-[0.68rem] font-black text-brand-700"><Icon className="size-3" /> {types[form.persline_type]?.short_label ?? '—'}</span></td>

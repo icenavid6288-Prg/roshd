@@ -46,8 +46,8 @@ const fields: InstagramField[] = [
 ];
 
 export default function InstagramSettings() {
-    const { settings } = usePage<PageProps & { settings: Record<string, StoredSetting[]> }>().props;
-    const existing = useMemo(() => Object.values(settings).flat().reduce<Record<string, StoredSetting>>((map, item) => { map[item.key] = item; return map; }, {}), [settings]);
+    const { settings = {} } = usePage<PageProps & { settings?: Record<string, StoredSetting[]> }>().props;
+    const existing = useMemo(() => Object.values(settings || {}).flat().reduce<Record<string, StoredSetting>>((map, item) => { map[item.key] = item; return map; }, {}), [settings]);
     const initial = useMemo(() => fields.reduce<Record<string, string>>((values, field) => { values[field.key] = existing[field.key]?.value ?? field.defaultValue ?? ''; return values; }, {}), [existing]);
     const form = useForm<{ settings: Record<string, string> }>({ settings: initial });
     const [health, setHealth] = useState<Health | null>(null);

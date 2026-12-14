@@ -1,5 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
-import { Copy, Gift, Share2, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, Copy, Gift, Share2, Users } from 'lucide-react';
 import { useState } from 'react';
 import UserDashboardLayout from '@/Layouts/UserDashboardLayout';
 import { formatDate, toFa } from '@/lib/format';
@@ -37,15 +37,14 @@ export default function Referrals() {
                     <p className="mt-2 text-sm leading-7 text-navy/50">برای هر کسی که با لینک شما ثبت‌نام کند، هم شما و هم او کد تخفیف دریافت می‌کنید.</p>
                 </header>
 
-                <section className="relative overflow-hidden rounded-[2rem] bg-deep-gradient p-6 text-white shadow-lift md:p-8">
-                    <div className="pointer-events-none absolute -left-16 -top-24 size-72 rounded-full bg-brand-400/20 blur-3xl" aria-hidden />
+                <section className="relative overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-[var(--site-shadow-card)] md:p-8">
                     <div className="relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
                         <div>
-                            <span className="inline-flex items-center gap-2 text-xs font-bold text-brand-200"><Gift className="size-4" /> کد اختصاصی شما</span>
+                            <span className="inline-flex items-center gap-2 text-xs font-bold text-[var(--site-accent-ink)]"><Gift className="size-4" /> کد اختصاصی شما</span>
                             <div className="mt-3 flex flex-wrap items-center gap-3" dir="ltr">
-                                <code className="rounded-2xl border border-white/15 bg-white/10 px-6 py-3 text-2xl font-black tracking-[0.2em]">{code}</code>
-                                <button type="button" onClick={copy} className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-black text-deep-green transition-colors hover:bg-brand-100">
-                                    {copied ? <Sparkles className="size-4" /> : <Copy className="size-4" />} {copied ? 'کپی شد!' : 'کپی لینک دعوت'}
+                                <code className="rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] px-6 py-3 text-2xl font-black tracking-[0.2em]">{code}</code>
+                                <button type="button" onClick={copy} className="inline-flex items-center gap-2 rounded-2xl bg-[var(--site-primary)] px-5 py-3 text-sm font-black text-[var(--site-primary-contrast)] transition-opacity hover:opacity-90 cursor-pointer">
+                                    {copied ? <CheckCircle2 className="size-4" /> : <Copy className="size-4" />} {copied ? 'کپی شد!' : 'کپی لینک دعوت'}
                                 </button>
                             </div>
                             <p className="mt-4 text-xs font-bold leading-6 text-white/55" dir="ltr">{invite_url}</p>

@@ -99,8 +99,8 @@ export const defaultCourseItemsWithInstructors: CourseItemInstructor[] = [
     {
         itemId: 2,
         itemNumber: 2,
-        itemTitle: 'آیتم ۲: هدف‌گذاری ۹۰ روزه، برنامه‌ریزی و مدیریت زمان',
-        itemSubtitle: 'طراحی بوم نقشه راه فصلی، ساخت عادت‌های پایدار و تمرکز عمیق',
+        itemTitle: 'آیتم ۲: هدف‌گذاری مرحله‌ای، برنامه‌ریزی و مدیریت زمان',
+        itemSubtitle: 'طراحی تقویم هفتگی متعادل، ساخت عادت‌های پایدار و تمرکز عمیق',
         deliveryMode: 'آنلاین',
         lessonsCount: 5,
         duration: '۱۰ ساعت',
@@ -108,14 +108,14 @@ export const defaultCourseItemsWithInstructors: CourseItemInstructor[] = [
         instructorName: 'استاد سارا کریمی',
         instructorRole: 'مدرس آیتم هدف‌گذاری و کوچ برنامه‌ریزی',
         instructorAvatar: '/images/brand-logo.png',
-        instructorStatus: 'بررسی بوم ۹۰ روزه و ژورنال هفتگی',
+        instructorStatus: 'بررسی برنامه هفتگی و دفترچه تمرین',
         initialMessages: [
             {
                 id: 'm-karimi-1',
                 sender: 'instructor',
                 senderName: 'استاد سارا کریمی',
                 senderRole: 'مدرس آیتم ۲ (هدف‌گذاری و برنامه‌ریزی)',
-                text: 'سلام نوید عزیز! بوم هدف‌گذاری ۹۰ روزه‌ات خیلی دقیق تنظیم شده. فقط برای هدف سوم (مطالعه روزانه)، زمان مشخص بعد از ساعت مدرسه رو هم داخل جدول اضافه کن.',
+                text: 'سلام نوید عزیز! تقویم هفتگی و برنامه عادت ۲۱ روزه‌ات خیلی دقیق تنظیم شده. فقط برای هدف سوم (مطالعه روزانه)، زمان مشخص بعد از ساعت مدرسه رو هم داخل جدول اضافه کن.',
                 time: 'امروز · ۱۰:۱۵',
             },
         ],
@@ -197,7 +197,7 @@ export const defaultGroupChatMessages: ChatMessage[] = [
     {
         id: 'grp-4',
         sender: 'classmate',
-        senderName: 'سارا محمدی',
+        senderName: 'عضو گروه دوره',
         senderRole: 'دانش‌پذیر دوره VIP',
         text: 'بچه‌ها برای پروژه گروهی آیتم ۴ (کارآفرینی) کسی هست هم‌تیمی بشیم؟',
         time: 'امروز · ۱۲:۱۰',

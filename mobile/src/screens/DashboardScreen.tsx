@@ -300,9 +300,9 @@ export function DashboardScreen() {
                 <View style={s.emptyWrap}>
                     <EmptyState icon="school-outline" title="دوره فعالی ندارید" />
                     <PrimaryButton
-                        title="مشاهده دوره‌ها"
-                        icon="grid-outline"
-                        onPress={() => navigation.navigate('Courses')}
+                        title="مشاهده مسیر ۱۲ در"
+                        icon="map-outline"
+                        onPress={() => navigation.navigate('Roadmap')}
                     />
                 </View>
             </Screen>
@@ -815,7 +815,11 @@ const s = StyleSheet.create({
         height: '100%',
     },
     tileShade: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
         backgroundColor: 'rgba(8, 28, 20, 0.45)',
     },
     tileTopIcons: {
@@ -843,7 +847,11 @@ const s = StyleSheet.create({
         justifyContent: 'center',
     },
     tileCenterIconWrap: {
-        ...StyleSheet.absoluteFillObject,
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
         alignItems: 'center',
         justifyContent: 'center',
     },

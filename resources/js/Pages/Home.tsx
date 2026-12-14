@@ -1,747 +1,770 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
-    Award,
-    BookOpen,
-    CheckCircle2,
+    BookOpenCheck,
+    Bookmark,
+    Briefcase,
+    CalendarCheck2,
     Compass,
-    ExternalLink,
-    FlaskConical,
-    Headphones,
-    HeartHandshake,
-    Lightbulb,
-    MessageCircle,
-    Mic,
-    Phone,
-    Radio,
-    Rocket,
-    Smartphone,
-    Sparkles,
-    Star,
-    Target,
-    TrendingUp,
+    DoorOpen,
+    HelpCircle,
+    Landmark,
+    MapPin,
+    RotateCcw,
+    User,
     Users,
-    Video,
-    Brain,
-    ShieldCheck,
-    Zap,
-    type LucideIcon,
 } from 'lucide-react';
-import { type FormEvent, type ReactNode } from 'react';
-import { CourseCard, type CourseCardData } from '@/Components/CourseCard';
-import JourneyProgress from '@/Components/JourneyProgress';
-import SectionMedia from '@/Components/SectionMedia';
-import FuturePathFinder from '@/Components/FuturePathFinder';
-import FutureRadioPlayer from '@/Components/FutureRadioPlayer';
-import TransformationStories from '@/Components/TransformationStories';
-import ParentFaqSection from '@/Components/ParentFaqSection';
-import TalentCompassHeroVisual from '@/Components/TalentCompassHeroVisual';
-import { formatNumber, formatPrice } from '@/lib/format';
-import { vibrate } from '@/lib/haptics';
 import PublicLayout from '@/Layouts/PublicLayout';
+import { type SeoData } from '@/Components/SeoHead';
+import { getPublicRoomIcon } from '@/Components/Mansion/PublicRoomFrame';
+import { useVisitorRole, VisitorLensSwitch } from '@/Components/Mansion/RoomAtmospheres';
+
+const CinematicTeaser = lazy(() => import('@/Components/Mansion/CinematicTeaser'));
+import { formatNumber } from '@/lib/format';
+import {
+    ASSESSMENT_SESSION_CTA,
+    MAIN_COURSE_TITLE,
+    MANSION_BRAND_TITLE,
+    MANSION_THRESHOLD_HEADLINE,
+    PUBLIC_MANSION_ROOMS,
+    formatPortfolioBookmarkCounter,
+    getDefaultActiveRoomForRole,
+    getOrderedMansionRoomsForRole,
+    hasSessionEntered,
+    markSessionEntered,
+    readThresholdDismissed,
+    shouldShowThresholdOnEntry,
+    writeThresholdDismissed,
+    type MansionVisitorRole,
+    type PublicMansionRoom,
+} from '@/lib/mansionRooms';
+import { MAIN_COURSE_HREF } from '@/lib/mansionPhase2Content';
+import { useSharedRoadmapProgress } from '@/lib/roadmapProgress';
 import type { PageProps } from '@/types';
 
-interface ServiceData {
-    id: number;
-    title: string;
-    slug: string;
-    summary?: string | null;
-    icon?: string | null;
-    price?: number | null;
-    features?: string[] | null;
+interface Props {
+    seo?: SeoData;
 }
 
-interface TestimonialData {
-    id: number;
-    name: string;
-    role: string;
-    content: string;
-    rating?: number | null;
-}
+export default function Home({ seo }: Props) {
+    const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    const { url, props } = usePage<PageProps & { portfolioStageIds?: number[] }>();
 
-interface PostData {
-    id: number;
-    title: string;
-    slug: string;
-    excerpt?: string | null;
-    cover_image?: string | null;
-    published_at?: string | null;
-    author?: { name?: string } | null;
-}
-
-interface ProductData {
-    id: number;
-    title: string;
-    slug: string;
-    type: string;
-    image?: string | null;
-    price: number;
-    discount_price?: number | null;
-    author?: string | null;
-    pages?: number | null;
-    episodes?: Array<{ id: number; title: string; duration_seconds: number | null; is_free: boolean }>;
-}
-
-const keyPillars = [
-    {
-        icon: Brain,
-        title: 'استعدادیابی علمی گاردنر و MBTI',
-        desc: 'شناخت ۸ هوش چندگانه، رغبت‌سنجی شغلی و کشف نقاط قوت پنهان نوجوان بدون حدس و گمان.',
-    },
-    {
-        icon: Target,
-        title: 'هدایت تحصیلی و انتخاب رشته نهم به دهم',
-        desc: 'پایان سردرگمی بین تجربی، ریاضی و انسانی با کارنامه تحلیلی ۳۰ صفحه‌ای و جلسه با خانواده.',
-    },
-    {
-        icon: HeartHandshake,
-        title: 'کوچینگ فردی ۱ به ۱ با منتور ارشد',
-        desc: 'همراهی هفتگی برای تقویت اعتماد‌به‌نفس، رفع اهمال‌کاری و مدیریت اضطراب کنکور و مدرسه.',
-    },
-    {
-        icon: Rocket,
-        title: 'مهارت‌های پول‌ساز و کارآفرینی نوجوانان',
-        desc: 'آموزش تفکر ثروت‌آفرین، فن بیان، مذاکره و ورود مطمئن به مشاغل قرن ۲۱ و عصر هوش مصنوعی.',
-    },
-];
-
-const quickDeskServices = [
-    {
-        title: 'وبینارها و کلاس آنلاین',
-        subtitle: 'ورود به اسکای‌روم و گوگل‌میت',
-        badge: '۱ کلاس زنده',
-        badgeColor: 'text-rose-600 dark:text-rose-300 bg-rose-500/15 border-rose-500/30',
-        dotColor: 'bg-rose-500 animate-pulse',
-        href: '/events?type=webinar',
-        appHref: '/mobile-app?screen=sessions',
-        icon: Video,
-        gradient:
-            'from-rose-500/15 via-amber-500/5 to-transparent dark:from-rose-500/25 dark:via-rose-900/10 dark:to-white/[0.02]',
-        iconBg: 'bg-rose-500/15 text-rose-600 dark:bg-rose-500/25 dark:text-rose-300 ring-rose-500/30',
-    },
-    {
-        title: 'گفتگو با اساتید (۴ آیتم)',
-        subtitle: 'ارتباط مستقیم با مدرس هر بخش',
-        badge: 'پاسخگویی آنلاین',
-        badgeColor: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
-        dotColor: 'bg-emerald-400',
-        href: '/mobile-app?screen=chat',
-        appHref: '/mobile-app?screen=chat',
-        icon: MessageCircle,
-        gradient:
-            'from-emerald-500/15 via-teal-500/5 to-transparent dark:from-emerald-500/25 dark:via-emerald-900/10 dark:to-white/[0.02]',
-        iconBg: 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-300 ring-emerald-500/30',
-    },
-    {
-        title: 'مطالعه کتاب و پادکست',
-        subtitle: 'پخش و مطالعه امن درون‌برنامه‌ای',
-        badge: '۴ محصول فعال',
-        badgeColor: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
-        dotColor: 'bg-amber-400',
-        href: '/shop',
-        appHref: '/mobile-app?screen=inAppReader',
-        icon: BookOpen,
-        gradient:
-            'from-amber-500/15 via-orange-500/5 to-transparent dark:from-amber-500/25 dark:via-amber-900/10 dark:to-white/[0.02]',
-        iconBg: 'bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 ring-amber-500/30',
-    },
-    {
-        title: 'نقشه راه ۹۰ روزه و حضور',
-        subtitle: 'ثبت حضور و کارنامه رشد نوجوان',
-        badge: '۹۵٪ حضور VIP',
-        badgeColor: 'text-sky-700 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
-        dotColor: 'bg-sky-400',
-        href: '/dashboard/goals',
-        appHref: '/mobile-app?screen=goals',
-        icon: Compass,
-        gradient:
-            'from-sky-500/15 via-indigo-500/5 to-transparent dark:from-sky-500/25 dark:via-sky-900/10 dark:to-white/[0.02]',
-        iconBg: 'bg-sky-500/15 text-sky-700 dark:bg-sky-500/25 dark:text-sky-300 ring-sky-500/30',
-    },
-];
-
-const syncedLiveWebinars = [
-    {
-        id: 1,
-        title: 'وبینار زنده کشف استعداد و نقشه راه آینده نوجوان',
-        instructor: 'دکتر علیرضا بیدی · راهبر اصلی دوره',
-        platformLabel: 'اسکای‌روم (Skyroom)',
-        roomCode: 'ROSHD-VIP-104',
-        time: 'امروز · پنج‌شنبه ۱۱ اردیبهشت · ساعت ۱۷:۰۰',
-        status: 'live' as const,
-        link: 'https://www.skyroom.online/ch/roshd-academy/teen-future-vip',
-        slug: 'teen-talent-discovery-webinar',
-    },
-    {
-        id: 2,
-        title: 'کلاس آنلاین کارگاه تصمیم‌گیری و هدف‌گذاری ۹۰ روزه (آیتم ۲)',
-        instructor: 'استاد سارا کریمی · مدرس برنامه‌ریزی و هدف‌گذاری',
-        platformLabel: 'گوگل میت (Google Meet)',
-        roomCode: 'rsh-daca-vip',
-        time: 'یکشنبه ۱۴ اردیبهشت · ساعت ۱۸:۰۰',
-        status: 'upcoming' as const,
-        link: 'https://meet.google.com/rsh-daca-vip',
-        slug: 'systemic-decision-making-google-meet',
-    },
-    {
-        id: 3,
-        title: 'نشست آنلاین پرسش و پاسخ والدین با تیم کوچینگ رشد',
-        instructor: 'دکتر محمدرضا صادقی · منتور خودشناسی و استعدادیابی',
-        platformLabel: 'اسکای‌روم (Skyroom)',
-        roomCode: 'PARENTS-1404',
-        time: 'چهارشنبه ۱۷ اردیبهشت · ساعت ۲۰:۰۰',
-        status: 'upcoming' as const,
-        link: 'https://www.skyroom.online/ch/roshd-academy/parents-club',
-        slug: 'parents-coaching-qa-skyroom',
-    },
-];
-
-export default function Home() {
-    const { courses, services, testimonials, posts, books, podcast, stats, site, pageContent } = usePage<
-        PageProps & {
-            courses: CourseCardData[];
-            services: ServiceData[];
-            testimonials: TestimonialData[];
-            posts: PostData[];
-            books: ProductData[];
-            podcast: ProductData | null;
-            stats: Array<{ value: number; suffix: string; label: string }>;
-        }
-    >().props;
-
-    const pageFields = pageContent?.fields ?? {};
-    const editable = (key: string, fallback: string) => pageFields[key]?.value?.trim() || fallback;
-    const media = (key: string) => pageFields[key]?.value?.trim() || '';
-
-    const lead = useForm({
-        name: '',
-        phone: '',
-        need: '',
-        consent: false,
+    const [visitorRole, setVisitorRole] = useVisitorRole();
+    const [showThreshold, setShowThreshold] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return true;
+        return shouldShowThresholdOnEntry({
+            search: window.location.search,
+            sessionEntered: hasSessionEntered(),
+            thresholdDismissed: readThresholdDismissed(),
+        });
     });
+    const [teaserRunKey, setTeaserRunKey] = useState(0);
+    const [activeRoomId, setActiveRoomId] = useState<PublicMansionRoom['id']>(() =>
+        getDefaultActiveRoomForRole(visitorRole)
+    );
+    const { progress, bookmarkedIds: portfolioIds } = useSharedRoadmapProgress(
+        Array.isArray(props.portfolioStageIds) ? props.portfolioStageIds : undefined
+    );
 
-    const submitLead = (e: FormEvent) => {
-        e.preventDefault();
-        vibrate();
-        lead.post('/leads', { preserveScroll: true });
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('threshold') === '1' || params.get('teaser') === '1') {
+            setTeaserRunKey((k) => k + 1);
+            setShowThreshold(true);
+        } else if (params.get('view') === 'lobby') {
+            markSessionEntered();
+            writeThresholdDismissed(true);
+            setShowThreshold(false);
+        }
+    }, [url]);
+
+    useEffect(() => {
+        if (!showThreshold) {
+            markSessionEntered();
+        }
+    }, [showThreshold]);
+
+    const enterMansionLobby = (role?: MansionVisitorRole) => {
+        if (role) {
+            setVisitorRole(role);
+            setActiveRoomId(getDefaultActiveRoomForRole(role));
+        }
+        markSessionEntered();
+        writeThresholdDismissed(true);
+        setShowThreshold(false);
     };
 
+    const replayTeaserFromLobby = () => {
+        setTeaserRunKey((k) => k + 1);
+        setShowThreshold(true);
+    };
+
+    const handleRoleSwitchInLobby = (role: MansionVisitorRole) => {
+        setVisitorRole(role);
+        setActiveRoomId(getDefaultActiveRoomForRole(role));
+    };
+
+    const orderedRooms = useMemo(
+        () => getOrderedMansionRoomsForRole(visitorRole),
+        [visitorRole]
+    );
+
+    const activeRoom = useMemo(
+        () => PUBLIC_MANSION_ROOMS.find((r) => r.id === activeRoomId) ?? orderedRooms[0],
+        [activeRoomId, orderedRooms]
+    );
+
+    const activeRoomNote =
+        visitorRole === 'parent'
+            ? activeRoom.parentNote
+            : visitorRole === 'teen'
+              ? activeRoom.teenNote
+              : activeRoom.purpose;
+
     return (
-        <div className="bg-[#fafbf7] text-navy transition-colors duration-300 dark:bg-[#061811] dark:text-white">
-            <JourneyProgress />
-
-            {/* ── ۱. Luxury Hero Section ── */}
-            <section
-                id="home-hero"
-                data-journey-section="hero"
-                className="relative overflow-hidden bg-gradient-to-b from-[#071f17] via-[#061811] to-[#09241a] pb-16 pt-24 text-white md:pb-24 md:pt-32"
-            >
-                {/* Ambient Radial Lights */}
-                <div className="pointer-events-none absolute -right-40 top-0 size-[32rem] rounded-full bg-emerald-500/15 blur-[120px]" />
-                <div className="pointer-events-none absolute -left-40 top-40 size-[32rem] rounded-full bg-amber-400/10 blur-[120px]" />
-
-                <div className="container-site relative z-10 grid items-center gap-12 lg:grid-cols-12">
-                    {/* Right/Text Content (7 cols) */}
-                    <div className="flex flex-col items-start gap-6 lg:col-span-7">
-                        {/* Kicker Tag */}
-                        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-black text-emerald-300 backdrop-blur-md">
-                            <span className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                            <span>{editable('hero_eyebrow', 'مرکز تخصصی هدایت شغلی و استعدادیابی · دکتر علیرضا بیدی')}</span>
-                        </div>
-
-                        {/* Master Headline */}
-                        <h1 className="text-4xl font-black leading-[1.25] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                            مسیر آینده‌ات کجاست؟
-                            <span className="mt-2 block bg-gradient-to-l from-amber-300 via-emerald-300 to-white bg-clip-text text-transparent">
-                                طراحی مسیر رشد و استعدادیابی نوجوانان
-                            </span>
-                        </h1>
-
-                        {/* Subtitle */}
-                        <p className="max-w-2xl text-base leading-8 text-emerald-100/75 md:text-lg md:leading-9">
-                            {editable(
-                                'hero_subtitle',
-                                'با متدهای علمی استعدادیابی هاوارد گاردنر، مدل شخصیت‌شناسی هالند و جلسات کوچینگ ۱:۱؛ پیش از آنکه دیر شود، نقاط قوت و رسالت واقعی فرزندتان را کشف کنید.'
-                            )}
-                        </p>
-
-                        {/* High-Converting CTA Row */}
-                        <div className="flex flex-wrap items-center gap-4 pt-2">
-                            <a
-                                href="#home-consultation"
-                                onClick={() => vibrate()}
-                                className="group relative inline-flex min-h-[3.35rem] items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-8 py-3.5 text-base font-black text-slate-950 shadow-xl shadow-amber-500/25 transition-all hover:brightness-110 active:scale-[0.98]"
-                            >
-                                <Phone className="size-5" />
-                                <span>{editable('hero_cta_primary', 'رزرو ارزیابی رایگان مسیر رشد')}</span>
-                            </a>
-
-                            <Link
-                                href="/mobile-app"
-                                onClick={() => vibrate()}
-                                className="inline-flex min-h-[3.35rem] items-center gap-2.5 rounded-2xl border border-[#D6F39A]/40 bg-[#D6F39A]/15 px-7 py-3.5 text-base font-bold text-[#D6F39A] backdrop-blur-md transition-all hover:border-[#D6F39A] hover:bg-[#D6F39A]/25 active:scale-[0.98]"
-                            >
-                                <Smartphone className="size-5" />
-                                <span>ورود به اپلیکیشن رشد</span>
-                                <ArrowLeft className="size-5" />
-                            </Link>
-                        </div>
-
-                        {/* Quiet Clean Social Proof Row (No Pill Enclosures) */}
-                        <div className="mt-2 flex flex-wrap items-center gap-4 text-xs font-bold text-white/60">
-                            <span className="flex items-center gap-1.5 text-emerald-300">
-                                <CheckCircle2 className="size-4" />
-                                روش علمی ثبت‌شده
-                            </span>
-                            <span className="text-white/25">·</span>
-                            <span className="flex items-center gap-1.5 text-emerald-300">
-                                <ShieldCheck className="size-4" />
-                                گزارش ۳۰ صفحه‌ای نقشه راه
-                            </span>
-                            <span className="text-white/25">·</span>
-                            <span className="flex items-center gap-1.5 text-emerald-300">
-                                <Award className="size-4" />
-                                همگام‌سازی کامل وب‌سایت و اپلیکیشن
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Left/Visual Content (5 cols): Interactive Talent Compass Visual */}
-                    <div className="lg:col-span-5">
-                        <TalentCompassHeroVisual />
-                    </div>
-                </div>
-            </section>
-
-            {/* ── ۲. Impact Metric Stats Bar ── */}
-            <section id="home-stats" data-journey-section="stats" className="border-y border-emerald-900/10 bg-white py-8 backdrop-blur-xl dark:border-white/10 dark:bg-[#04120d]/80">
-                <div className="container-site">
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                        {(stats && stats.length > 0 ? stats : [
-                            { value: 1025, suffix: '+', label: 'دانش‌آموز و مراجع موفق' },
-                            { value: 14, suffix: '', label: 'دوره تخصصی و کارگاه' },
-                            { value: 8, suffix: 'نفر', label: 'کوچ و مشاور ارشد' },
-                            { value: 97, suffix: '٪', label: 'رضایت والدین و دانش‌آموزان' },
-                        ]).map((stat) => (
-                            <div
-                                key={stat.label}
-                                className="flex flex-col items-center justify-center rounded-2xl border border-emerald-900/10 bg-[#f4f8f5] p-5 text-center transition-all hover:border-emerald-500/30 dark:border-white/5 dark:bg-white/[0.02] dark:hover:bg-white/[0.04]"
-                            >
-                                <div className="text-3xl font-black text-amber-600 dark:text-amber-300 md:text-4xl">
-                                    {formatNumber(stat.value)}
-                                    <span className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{stat.suffix}</span>
-                                </div>
-                                <div className="mt-1 text-xs font-bold text-navy/70 dark:text-white/60">{stat.label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ── ۲.۵. Synchronized Quick Services Desk & Live Webinars Hub (Glassmorphic Bento) ── */}
-            <section className="relative overflow-hidden border-b border-emerald-900/10 bg-gradient-to-b from-[#f4f8f5] to-white py-16 dark:border-white/10 dark:from-[#071c14] dark:to-[#061811]">
-                <div className="pointer-events-none absolute -top-24 left-1/3 size-96 rounded-full bg-emerald-500/10 blur-[110px]" />
-                <div className="container-site relative z-10">
-                    <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300">
-                                <Zap className="size-3.5 text-amber-500 dark:text-amber-400" />
-                                اکوسیستم یکپارچه وب‌سایت و اپلیکیشن رشد
-                            </span>
-                            <h2 className="mt-3 text-2xl font-black text-navy dark:text-white md:text-4xl">
-                                میز خدمات سریع رشد و درگاه کلاس‌های آنلاین
-                            </h2>
-                            <p className="mt-2 text-xs leading-7 text-navy/65 dark:text-white/65 md:text-sm">
-                                دسترسی آنی به اتاق‌های وبینار (اسکای‌روم و گوگل‌میت)، گفتگو با اساتید ۴ آیتم دوره، کتابخانه صوتی و کارنامه حضور نوجوان.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <Link
-                                href="/events?type=webinar"
-                                className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/15 bg-white px-4 py-2.5 text-xs font-black text-emerald-800 shadow-sm transition hover:border-emerald-500/50 dark:border-white/15 dark:bg-white/5 dark:text-emerald-300"
-                            >
-                                <Video className="size-4" />
-                                آرشیو وبینارها
-                            </Link>
-                            <Link
-                                href="/mobile-app"
-                                className="inline-flex items-center gap-2 rounded-xl bg-[#123E30] px-4 py-2.5 text-xs font-black text-[#D6F39A] shadow-md transition hover:brightness-110 dark:bg-[#D6F39A] dark:text-[#123E30]"
-                            >
-                                <Smartphone className="size-4" />
-                                باز کردن در اپلیکیشن
-                            </Link>
-                        </div>
-                    </div>
-
-                    {/* 2x2 / 4-col Glassmorphic Quick Services Grid with Scale & Lift Hover Micro-interaction */}
-                    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        {quickDeskServices.map((service) => {
-                            const Icon = service.icon;
-                            return (
-                                <Link
-                                    key={service.title}
-                                    href={service.href}
-                                    className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-emerald-950/10 bg-gradient-to-br ${service.gradient} bg-white/85 p-5 shadow-soft backdrop-blur-xl transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-lift active:scale-[0.98] dark:border-white/15 dark:bg-[#0d241b]/80 dark:hover:border-emerald-400/50`}
-                                >
-                                    <div className="flex items-start justify-between gap-3">
-                                        <span
-                                            className={`flex size-12 items-center justify-center rounded-2xl ring-1 transition-transform duration-300 group-hover:scale-110 ${service.iconBg}`}
-                                        >
-                                            <Icon className="size-6" />
-                                        </span>
-                                        <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.68rem] font-black ${service.badgeColor}`}
-                                        >
-                                            <span className={`size-1.5 rounded-full ${service.dotColor}`} />
-                                            {service.badge}
-                                        </span>
-                                    </div>
-
-                                    <div className="mt-5">
-                                        <h3 className="text-base font-black text-navy transition-colors group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">
-                                            {service.title}
-                                        </h3>
-                                        <p className="mt-1 text-xs font-bold text-navy/60 dark:text-white/65">
-                                            {service.subtitle}
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-4 flex items-center justify-between border-t border-emerald-900/10 pt-3 text-[0.7rem] font-black text-emerald-700 dark:border-white/10 dark:text-emerald-300">
-                                        <span>ورود مستقیم</span>
-                                        <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-1" />
-                                    </div>
-                                </Link>
-                            );
-                        })}
-                    </div>
-
-                    {/* Live Online Classes & Webinars Strip (Skyroom / Google Meet) */}
-                    <div className="mt-8 rounded-3xl border border-emerald-900/10 bg-white/90 p-6 shadow-soft backdrop-blur-xl dark:border-white/10 dark:bg-[#0b2018]/90">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900/10 pb-4 dark:border-white/10">
-                            <div className="flex items-center gap-2.5">
-                                <span className="flex size-9 items-center justify-center rounded-xl bg-red-500/15 text-red-600 dark:bg-red-500/25 dark:text-red-300">
-                                    <Radio className="size-5 animate-pulse" />
-                                </span>
-                                <div>
-                                    <h3 className="text-sm font-black text-navy dark:text-white md:text-base">
-                                        وبینارها و کلاس‌های آنلاین در حال برگزاری (اسکای‌روم و گوگل‌میت)
-                                    </h3>
-                                    <p className="text-xs font-bold text-navy/55 dark:text-white/55">
-                                        با یک کلیک مستقیم وارد اتاق کلاس شوید یا در اپلیکیشن دنبال کنید
-                                    </p>
-                                </div>
-                            </div>
-                            <Link
-                                href="/events?type=webinar"
-                                className="text-xs font-black text-emerald-700 hover:underline dark:text-emerald-300"
-                            >
-                                مشاهده همه ۴ وبینار و سمینار ←
-                            </Link>
-                        </div>
-
-                        <div className="mt-4 grid gap-4 lg:grid-cols-3">
-                            {syncedLiveWebinars.map((wb) => (
-                                <div
-                                    key={wb.id}
-                                    className="flex flex-col justify-between rounded-2xl border border-emerald-900/10 bg-[#f4f8f5]/80 p-4 transition-all duration-300 hover:scale-[1.01] hover:border-emerald-500/40 dark:border-white/10 dark:bg-white/[0.03]"
-                                >
-                                    <div>
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="rounded-lg bg-sky-500/15 px-2.5 py-0.5 text-[0.68rem] font-black text-sky-700 dark:text-sky-300">
-                                                {wb.platformLabel}
-                                            </span>
-                                            <span
-                                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.65rem] font-black ${
-                                                    wb.status === 'live'
-                                                        ? 'bg-red-600 text-white'
-                                                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                                }`}
-                                            >
-                                                {wb.status === 'live' ? '● در حال برگزاری' : 'پیش‌رو'}
-                                            </span>
-                                        </div>
-                                        <Link href={`/events/${wb.slug}`}>
-                                            <h4 className="mt-2.5 text-sm font-black text-navy hover:text-emerald-700 dark:text-white dark:hover:text-emerald-300">
-                                                {wb.title}
-                                            </h4>
-                                        </Link>
-                                        <p className="mt-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                                            {wb.instructor}
-                                        </p>
-                                        <p className="mt-1 text-[0.7rem] font-bold text-navy/55 dark:text-white/55">
-                                            {wb.time} · کد اتاق: <span className="font-mono">{wb.roomCode}</span>
-                                        </p>
-                                    </div>
-
-                                    <div className="mt-4 flex items-center justify-between gap-2 pt-2">
-                                        <a
-                                            href={wb.link}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3 py-2 text-xs font-black text-white shadow-sm transition hover:brightness-110"
-                                        >
-                                            <span>ورود به کلاس</span>
-                                            <ExternalLink className="size-3.5" />
-                                        </a>
-                                        <Link
-                                            href={`/events/${wb.slug}`}
-                                            className="rounded-xl border border-emerald-900/15 px-3 py-2 text-xs font-bold text-navy/75 hover:bg-emerald-50 dark:border-white/15 dark:text-white/75 dark:hover:bg-white/10"
-                                        >
-                                            جزئیات
-                                        </Link>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ── ۳. Interactive Future Path Finder Widget ── */}
-            <FuturePathFinder />
-
-            {/* ── ۴. Four Core Pillars Bento ── */}
-            <section className="relative overflow-hidden bg-white py-16 md:py-24 dark:bg-[#061811]">
-                <div className="container-site relative z-10">
-                    <div className="mx-auto max-w-3xl text-center">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-500/10 px-4 py-1.5 text-xs font-black text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300">
-                            <Sparkles className="size-3.5 text-amber-500 dark:text-amber-400" />
-                            چهار ستون رشد همه‌جانبه
-                        </div>
-                        <h2 className="mt-4 text-3xl font-black text-navy dark:text-white md:text-4xl">
-                            چرا صدها خانواده مسیر فرزندشان را به دکتر بیدی می‌سپارند؟
-                        </h2>
-                        <p className="mt-3 text-xs leading-7 text-navy/70 dark:text-emerald-100/70 md:text-sm">
-                            ما صرفاً مشاوره کنکور نمی‌دهیم؛ ما رسالت فردی و معماری آینده نوجوان را می‌سازیم.
-                        </p>
-                    </div>
-
-                    <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {keyPillars.map((pillar) => {
-                            const Icon = pillar.icon;
-                            return (
-                                <div
-                                    key={pillar.title}
-                                    className="group relative flex flex-col rounded-3xl border border-emerald-900/10 bg-[#f4f8f5] p-7 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 dark:border-white/10 dark:bg-gradient-to-b dark:from-white/[0.06] dark:to-white/[0.02] dark:hover:bg-white/[0.08]"
-                                >
-                                     <span className="flex size-14 items-center justify-center rounded-2xl bg-emerald-600/10 text-emerald-700 ring-1 ring-emerald-600/20 transition-transform duration-300 group-hover:scale-110 dark:bg-gradient-to-br dark:from-emerald-500/20 dark:to-emerald-500/5 dark:text-emerald-300 dark:ring-emerald-400/30">
-                                        <Icon className="size-7" />
-                                    </span>
-                                    <h3 className="mt-5 text-base font-black text-navy dark:text-white">{pillar.title}</h3>
-                                    <p className="mt-3 text-xs leading-6 text-navy/70 dark:text-white/60">{pillar.desc}</p>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </section>
-
-            {/* ── ۵. Featured Premier Courses Showcase ── */}
-            <section id="home-courses" data-journey-section="courses" className="border-t border-emerald-900/10 bg-[#f4f8f5] py-16 md:py-24 dark:border-white/10 dark:bg-[#05150f]">
-                <div className="container-site">
-                    <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <span className="text-xs font-black text-amber-600 dark:text-amber-400">آموزش‌های تخصصی و کاربردی</span>
-                            <h2 className="mt-2 text-2xl font-black text-navy dark:text-white md:text-4xl">
-                                دوره‌ها و بوت‌کمپ‌های مهارتی آینده
-                            </h2>
-                            <p className="mt-2 text-xs text-navy/65 dark:text-white/60 md:text-sm">
-                                یادگیری مهارت‌های عملی با تدریس مستقیم دکتر بیدی و ارائه گواهینامه معتبر.
-                            </p>
-                        </div>
-                        <Link
-                            href="/courses"
-                            className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/15 bg-white px-5 py-2.5 text-xs font-bold text-emerald-700 shadow-sm hover:border-emerald-500/50 hover:bg-emerald-50 dark:border-white/15 dark:bg-white/5 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+        <PublicLayout seo={seo} hideHeader={showThreshold} hideFooter={showThreshold}>
+            {showThreshold ? (
+                <Suspense fallback={null}>
+                    <CinematicTeaser
+                        key={teaserRunKey}
+                        prefersReducedMotion={prefersReducedMotion}
+                        onSelectRole={(role) => enterMansionLobby(role)}
+                        onEnterDirect={() => enterMansionLobby()}
+                        onSkip={() => enterMansionLobby()}
+                        onReachFinale={() => {
+                            markSessionEntered();
+                            writeThresholdDismissed(true);
+                        }}
+                    />
+                </Suspense>
+            ) : (
+                /* ═══════════════════════════════════════════════════════════════════════
+                   لابی عمارت رشد · Living Architectural Floorplan (5 Exact Rooms)
+                   ═══════════════════════════════════════════════════════════════════════ */
+                <section
+                    data-testid="mansion-lobby-screen"
+                    aria-label="لابی و نقشهٔ زندهٔ عمارت رشد"
+                    className="min-h-screen pt-20 pb-10 lg:pt-28 lg:pb-14"
+                    style={{
+                        backgroundColor: '#FAF8F2',
+                        color: '#0B2F22',
+                    }}
+                >
+                    <div className="container-site space-y-6">
+                        {/* Compact Lobby Header + Role Lens Switcher + Portfolio Bag Counter */}
+                        <div
+                            className="flex flex-col gap-5 rounded-3xl border p-6 shadow-[0_18px_40px_-24px_rgba(6,28,20,0.46)] md:flex-row md:items-end md:justify-between md:p-7"
+                            style={{
+                                backgroundColor: '#0B2F22',
+                                borderColor: '#C89A54',
+                                color: '#FAF8F2',
+                            }}
                         >
-                            مشاهده تمام دوره‌ها
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </div>
-
-                    <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {courses.map((course) => (
-                            <CourseCard key={course.id} course={course} />
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ── ۶. Future Radio Podcast Player ── */}
-            <FutureRadioPlayer podcast={podcast} />
-
-            {/* ── ۷. Transformation Stories & Case Studies ── */}
-            <TransformationStories />
-
-            {/* ── ۸. Free Consultation & Assessment Form ── */}
-            <section id="home-consultation" data-journey-section="consultation" className="relative overflow-hidden bg-white py-16 text-white md:py-24 dark:bg-[#061811]">
-                <div className="container-site relative z-10">
-                    <div className="grid overflow-hidden rounded-[2.5rem] border border-emerald-500/30 bg-gradient-to-br from-[#0c261e] via-[#071913] to-[#04120d] shadow-2xl lg:grid-cols-12">
-                        {/* Info Column (6 cols) */}
-                        <div className="flex flex-col justify-center gap-6 p-8 md:p-14 lg:col-span-6">
-                            <div className="inline-flex items-center gap-2 text-xs font-black text-amber-400">
-                                <Sparkles className="size-4" />
-                                بدون هیچ تعهد یا هزینه‌ای
+                            <div className="max-w-2xl space-y-2.5">
+                                <div className="flex flex-wrap items-center gap-2 text-xs font-bold" style={{ color: '#E2BC7D' }}>
+                                    <MapPin className="size-3.5 text-[#C9652B]" aria-hidden />
+                                    <span>لابی عمارت رشد</span>
+                                    <span style={{ color: 'rgba(250, 248, 242, 0.4)' }} aria-hidden>
+                                        ·
+                                    </span>
+                                    <span>دورهٔ اصلی: {MAIN_COURSE_TITLE}</span>
+                                </div>
+                                <h1 className="text-2xl font-black leading-tight tracking-tight sm:text-3xl lg:text-[2rem]" style={{ color: '#FAF8F2' }}>
+                                    {MANSION_THRESHOLD_HEADLINE}
+                                </h1>
+                                <p className="text-xs leading-7 sm:text-sm sm:leading-7" style={{ color: '#DCE6DF' }}>
+                                    {visitorRole === 'parent'
+                                        ? 'به‌عنوان والد، ابتدا مسئلهٔ دوره، ۹ خروجی واقعی، نقش خانواده، پرسش‌های پرتکرار و قدم بعدی برای شما در دسترس گذاشته شده است؛ نقشهٔ کل عمارت هم همیشه باز است.'
+                                        : visitorRole === 'teen'
+                                          ? 'به‌عنوان نوجوان، مستقیم با راهروی ۱۲ در، دیوار خروجی‌هایی که می‌سازی و راهنمای «نقطهٔ شروع تو کجاست؟» شروع کن و هر اتاقی را دوست داشتی ببین.'
+                                          : 'نقشهٔ زندهٔ عمارت پیش روی شماست؛ نقش خودتان (والد یا نوجوان) را انتخاب کنید یا مستقیم وارد یکی از ۵ اتاق عمارت شوید.'}
+                                </p>
                             </div>
-                            <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
-                                {editable('cta_title', 'اولین قدم مسیر رشد فرزندتان را همین امروز بردارید')}
-                            </h2>
-                            <p className="text-sm leading-8 text-emerald-100/75">
-                                {editable(
-                                    'cta_description',
-                                    'فرم کوتاه را تکمیل کنید تا کارشناسان ارشد استعدادیابی مرکز ظرف کمتر از ۲۴ ساعت برای هماهنگی جلسه ارزیابی اولیه با شما تماس بگیرند.'
-                                )}
-                            </p>
 
-                            <div className="space-y-3 pt-2 text-xs font-bold text-white/80">
-                                <div className="flex items-center gap-2.5">
-                                    <CheckCircle2 className="size-4 text-emerald-400" />
-                                    <span>بررسی رایگان پیشینه تحصیلی و چالش‌های فعلی نوجوان</span>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                    <CheckCircle2 className="size-4 text-emerald-400" />
-                                    <span>امکان انتخاب شیوه برگزاری (حضوری تهران / آنلاین سراسر کشور)</span>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                    <CheckCircle2 className="size-4 text-emerald-400" />
-                                    <span>پاسخگویی سریع مشاوران ارشد</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Form Column (6 cols) */}
-                        <div className="border-t border-white/10 bg-white/[0.03] p-8 backdrop-blur-2xl md:p-12 lg:border-r lg:border-t-0 lg:col-span-6">
-                            <form onSubmit={submitLead} className="flex flex-col gap-4">
-                                <div>
-                                    <label htmlFor="lead-name" className="mb-1.5 block text-xs font-bold text-white/80">
-                                        نام و نام خانوادگی والد یا دانش‌آموز *
-                                    </label>
-                                    <input
-                                        id="lead-name"
-                                        type="text"
-                                        required
-                                        value={lead.data.name}
-                                        onChange={(e) => lead.setData('name', e.target.value)}
-                                        className="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-white/30 outline-none transition-colors focus:border-amber-400 focus:bg-white/10"
-                                        placeholder="مثلاً: دکتر مریم احمدی"
-                                    />
-                                    {lead.errors.name && <p className="mt-1 text-xs text-red-400">{lead.errors.name}</p>}
-                                </div>
-
-                                <div>
-                                    <label htmlFor="lead-phone" className="mb-1.5 block text-xs font-bold text-white/80">
-                                        شماره تلفن همراه (جهت هماهنگی پیامکی و تماس) *
-                                    </label>
-                                    <input
-                                        id="lead-phone"
-                                        type="tel"
-                                        required
-                                        dir="ltr"
-                                        value={lead.data.phone}
-                                        onChange={(e) => lead.setData('phone', e.target.value)}
-                                        className="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-right text-sm text-white placeholder:text-white/30 outline-none transition-colors focus:border-amber-400 focus:bg-white/10"
-                                        placeholder="0912xxxxxxx"
-                                    />
-                                    {lead.errors.phone && <p className="mt-1 text-xs text-red-400">{lead.errors.phone}</p>}
-                                </div>
-
-                                <div>
-                                    <label htmlFor="lead-need" className="mb-1.5 block text-xs font-bold text-white/80">
-                                        موضوع اصلی مورد نیاز
-                                    </label>
-                                    <select
-                                        id="lead-need"
-                                        value={lead.data.need}
-                                        onChange={(e) => lead.setData('need', e.target.value)}
-                                        className="w-full rounded-2xl border border-white/15 bg-[#0a231b] px-4 py-3.5 text-sm text-white outline-none transition-colors focus:border-amber-400"
-                                    >
-                                        <option value="">انتخاب کنید...</option>
-                                        <option value="استعدادیابی و انتخاب رشته نهم به دهم">استعدادیابی و انتخاب رشته نهم به دهم</option>
-                                        <option value="کوچینگ انگیزه، تمرکز و برنامه‌ریزی">کوچینگ انگیزه، تمرکز و برنامه‌ریزی</option>
-                                        <option value="کارگاه‌های فن بیان و اعتماد‌به‌نفس نوجوان">کارگاه‌های فن بیان و اعتماد‌به‌نفس نوجوان</option>
-                                        <option value="انتخاب رشته تخصصی کنکور">انتخاب رشته تخصصی کنکور</option>
-                                        <option value="آموزش مهارت‌های بیزینس و کارآفرینی">آموزش مهارت‌های بیزینس و کارآفرینی</option>
-                                    </select>
-                                </div>
-
-                                <label className="flex items-start gap-2.5 text-xs leading-6 text-white/60">
-                                    <input
-                                        type="checkbox"
-                                        checked={Boolean(lead.data.consent)}
-                                        onChange={(e) => lead.setData('consent', e.target.checked)}
-                                        className="mt-1 size-4 shrink-0 rounded border-white/20 bg-white/10 text-amber-500 focus:ring-amber-400"
-                                        required
-                                    />
-                                    <span>با قوانین حفظ حریم خصوصی مرکز موافقم و اجازه ارتباط کارشناس را می‌دهم.</span>
-                                </label>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <VisitorLensSwitch
+                                    role={visitorRole}
+                                    onChange={handleRoleSwitchInLobby}
+                                    tone="dark"
+                                    testIdPrefix="lobby-lens"
+                                />
 
                                 <button
-                                    type="submit"
-                                    disabled={lead.processing}
-                                    className="mt-2 inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-4 text-base font-black text-slate-950 shadow-xl shadow-amber-500/25 transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+                                    type="button"
+                                    data-testid="reopen-threshold-btn"
+                                    onClick={replayTeaserFromLobby}
+                                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition hover:bg-white/10"
+                                    style={{
+                                        borderColor: 'rgba(200, 154, 84, 0.5)',
+                                        color: '#F5CE85',
+                                    }}
                                 >
-                                    <HeartHandshake className="size-5" />
-                                    {lead.processing ? 'در حال ثبت...' : 'ثبت درخواست ارزیابی اولیه'}
+                                    <RotateCcw className="size-3.5" aria-hidden />
+                                    <span>تماشای دوبارهٔ تیزر</span>
                                 </button>
-                            </form>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            </section>
 
-            {/* ── ۹. Parent Anxiety FAQ Section ── */}
-            <ParentFaqSection />
-
-            {/* ── ۱۰. Knowledge Hub: Books & Articles ── */}
-            <section className="border-t border-emerald-900/10 bg-white py-16 md:py-24 dark:border-white/10 dark:bg-[#05150f]">
-                <div className="container-site">
-                    <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <span className="text-xs font-black text-amber-600 dark:text-amber-400">کتاب‌ها و منابع مکمل</span>
-                            <h2 className="mt-2 text-2xl font-black text-navy dark:text-white md:text-4xl">
-                                کتاب‌ها و مقالات آموزشی مرکز
-                            </h2>
-                        </div>
-                        <Link
-                            href="/shop"
-                            className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/15 bg-[#f4f8f5] px-5 py-2.5 text-xs font-bold text-emerald-700 hover:border-emerald-500/50 hover:bg-emerald-50 dark:border-white/15 dark:bg-white/5 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+                        {/* Real Role-First Guided Strip (Distinct First-Screen Priority for Parent vs Teen) */}
+                        <section
+                            data-testid={
+                                visitorRole === 'parent'
+                                    ? 'lobby-role-priority-parent'
+                                    : visitorRole === 'teen'
+                                      ? 'lobby-role-priority-teen'
+                                      : 'lobby-role-priority-default'
+                            }
+                            aria-label="پیشنهاد ترتیب بازدید بر اساس نقش"
+                            className="rounded-3xl border p-5 shadow-[0_14px_34px_-22px_rgba(11,47,34,0.18)] sm:p-6"
+                            style={{
+                                backgroundColor: '#FFFFFF',
+                                borderColor: 'rgba(11, 47, 34, 0.14)',
+                            }}
                         >
-                            فروشگاه کتاب‌ها و ورک‌بوک‌ها
-                            <ArrowLeft className="size-4" />
-                        </Link>
-                    </div>
-
-                    <div className="mt-10 grid gap-6 md:grid-cols-3">
-                        {books.map((book) => (
-                            <Link
-                                key={book.id}
-                                href={`/shop/${book.slug}`}
-                                className="group flex flex-col justify-between rounded-3xl border border-emerald-900/10 bg-[#f4f8f5] p-6 shadow-sm backdrop-blur-xl transition-all hover:-translate-y-1 hover:border-emerald-500/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
-                            >
-                                <div>
-                                    <div className="flex items-center justify-between text-xs text-navy/60 dark:text-white/50">
-                                        <span>{book.author ?? 'دکتر علیرضا بیدی'}</span>
-                                        <span>{book.pages ? `${formatNumber(book.pages)} صفحه` : 'ورک‌بوک عملیاتی'}</span>
+                            {visitorRole === 'parent' ? (
+                                <div className="space-y-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5" style={{ borderColor: 'rgba(11, 47, 34, 0.08)' }}>
+                                        <div className="flex items-center gap-2 text-xs font-black sm:text-[13px]" style={{ color: '#C9652B' }}>
+                                            <Users className="size-4 shrink-0" aria-hidden />
+                                            <span>ترتیب پیشنهادی برای والدین (قابل تغییر در هر لحظه)</span>
+                                        </div>
+                                        <span className="text-[11px] font-bold" style={{ color: '#355446' }}>
+                                            همهٔ ۵ اتاق همچنان آزادانه در دسترس‌اند
+                                        </span>
                                     </div>
-                                    <h3 className="mt-4 text-base font-black text-navy group-hover:text-emerald-700 dark:text-white dark:group-hover:text-emerald-300">
-                                        {book.title}
+                                    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                                        <Link
+                                            href={MAIN_COURSE_HREF}
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <BookOpenCheck className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۱. مسئله و ساختار دوره</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    «طراحی آینده نوجوان» و مرز شفاف وعده‌ها
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        <Link
+                                            href="/courses"
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <Briefcase className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۲. خروجی‌های کارگاه</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    ۹ دست‌ساختهٔ واقعی که نوجوان تولید می‌کند
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        <Link
+                                            href="/coaching"
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <Landmark className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۳. نقش خانواده و کوچ</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    تفاوت حمایت آگاهانه با کنترل‌گری در خانه
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        <Link
+                                            href={`${MAIN_COURSE_HREF}#faq`}
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <HelpCircle className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۴. پرسش‌های پرتکرار و قدم بعدی</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    پاسخ‌های مستند پیش از درخواست جلسهٔ ارزیابی
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3.5" style={{ borderColor: 'rgba(11, 47, 34, 0.08)' }}>
+                                        <div className="flex items-center gap-2 text-xs font-black sm:text-[13px]" style={{ color: '#C9652B' }}>
+                                            <User className="size-4 shrink-0" aria-hidden />
+                                            <span>
+                                                {visitorRole === 'teen'
+                                                    ? 'ترتیب پیشنهادی برای نوجوانان (قابل تغییر در هر لحظه)'
+                                                    : 'سه نقطهٔ شروع سریع در عمارت رشد'}
+                                            </span>
+                                        </div>
+                                        <span className="text-[11px] font-bold" style={{ color: '#355446' }}>
+                                            همهٔ ۵ اتاق آزادانه در دسترس‌اند
+                                        </span>
+                                    </div>
+                                    <div className="grid gap-3.5 sm:grid-cols-3">
+                                        <Link
+                                            href="/curriculum-roadmap"
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <DoorOpen className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۱. راهروی ۱۲ در را باز کن</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    پرسش و تمرین عملی هر در را ببین
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        <Link
+                                            href="/courses"
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <Briefcase className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۲. خروجی‌هایی که می‌سازی</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    دیوار ۹ دست‌ساخته در کارگاه ساختن
+                                                </p>
+                                            </div>
+                                        </Link>
+                                        <Link
+                                            href="/discover"
+                                            className="group flex items-start gap-3 rounded-2xl border p-4 shadow-[0_4px_14px_-10px_rgba(11,47,34,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#C9652B] hover:shadow-[0_12px_24px_-16px_rgba(201,101,43,0.32)]"
+                                            style={{ backgroundColor: '#FAF8F2', borderColor: 'rgba(11, 47, 34, 0.12)' }}
+                                        >
+                                            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <Compass className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <div className="text-[13px] font-black leading-6" style={{ color: '#0B2F22' }}>۳. نقطهٔ شروع تو کجاست؟</div>
+                                                <p className="mt-1 text-xs leading-5" style={{ color: '#355446' }}>
+                                                    پیشنهاد اولیه با دلیل و یک قدم کوتاه
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    </div>
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Living Mansion Architectural Floorplan (Desktop Interactive SVG + Live Room Inspector) */}
+                        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+                            {/* Desktop Architectural Blueprint SVG */}
+                            <div
+                                className="hidden overflow-hidden rounded-3xl border p-5 lg:col-span-8 lg:block"
+                                style={{
+                                    backgroundColor: '#0B2F22',
+                                    borderColor: '#C89A54',
+                                    color: '#FAF8F2',
+                                }}
+                            >
+                                <div className="mb-3 flex items-center justify-between gap-2 text-xs font-bold">
+                                    <span style={{ color: '#F5CE85' }}>نقشهٔ زندهٔ عمارت رشد · ۵ اتاق اصلی</span>
+                                    <span style={{ color: '#DCE6DF' }}>برای ورود، روی هر اتاق کلیک کنید</span>
+                                </div>
+
+                                <svg
+                                    viewBox="0 0 960 540"
+                                    className="h-auto w-full select-none"
+                                    role="img"
+                                    aria-label="نقشهٔ معماری ۵ اتاق عمارت رشد"
+                                    data-testid="mansion-living-blueprint"
+                                >
+                                    {/* Outer Architectural Frame */}
+                                    <rect
+                                        x="10"
+                                        y="10"
+                                        width="940"
+                                        height="520"
+                                        rx="22"
+                                        fill="#08241A"
+                                        stroke="#C89A54"
+                                        strokeWidth="1.5"
+                                        strokeOpacity="0.65"
+                                    />
+
+                                    {/* Subtle Architectural Grid Hairlines */}
+                                    <line x1="480" y1="20" x2="480" y2="520" stroke="#C89A54" strokeOpacity="0.12" strokeDasharray="5 6" />
+                                    <line x1="20" y1="265" x2="940" y2="265" stroke="#C89A54" strokeOpacity="0.12" strokeDasharray="5 6" />
+
+                                    {/* Corridors Connecting Central Lobby Courtyard (480, 265) to Each Room */}
+                                    {PUBLIC_MANSION_ROOMS.map((room) => {
+                                        const cx = room.blueprintPos.x + room.blueprintPos.w / 2;
+                                        const cy = room.blueprintPos.y + room.blueprintPos.h / 2;
+                                        const isSelected = room.id === activeRoom.id;
+                                        return (
+                                            <line
+                                                key={`corridor-${room.id}`}
+                                                x1="480"
+                                                y1="265"
+                                                x2={cx}
+                                                y2={cy}
+                                                stroke={isSelected ? '#C9652B' : '#C89A54'}
+                                                strokeWidth={isSelected ? 3.2 : 1.5}
+                                                strokeOpacity={isSelected ? 0.95 : 0.42}
+                                                strokeDasharray={isSelected ? undefined : '6 5'}
+                                            />
+                                        );
+                                    })}
+
+                                    {/* Central Courtyard Node ("شما اینجا هستید: لابی") */}
+                                    <g>
+                                        <circle
+                                            cx="480"
+                                            cy="265"
+                                            r="64"
+                                            fill="#0B2F22"
+                                            stroke="#C89A54"
+                                            strokeWidth="2"
+                                        />
+                                        <circle
+                                            cx="480"
+                                            cy="265"
+                                            r="52"
+                                            fill="none"
+                                            stroke="#C9652B"
+                                            strokeWidth="1.2"
+                                            strokeDasharray="4 4"
+                                        />
+                                        <text
+                                            x="480"
+                                            y="258"
+                                            textAnchor="middle"
+                                            fill="#F5CE85"
+                                            fontSize="12"
+                                            fontWeight="800"
+                                        >
+                                            موقعیت شما
+                                        </text>
+                                        <text
+                                            x="480"
+                                            y="280"
+                                            textAnchor="middle"
+                                            fill="#FAF8F2"
+                                            fontSize="15"
+                                            fontWeight="900"
+                                        >
+                                            لابی عمارت
+                                        </text>
+                                    </g>
+
+                                    {/* 5 Interactive Architectural Rooms */}
+                                    {PUBLIC_MANSION_ROOMS.map((room, index) => {
+                                        const { x, y, w, h } = room.blueprintPos;
+                                        const isSelected = room.id === activeRoom.id;
+                                        return (
+                                            <g
+                                                key={room.id}
+                                                onMouseEnter={() => setActiveRoomId(room.id)}
+                                                onFocus={() => setActiveRoomId(room.id)}
+                                            >
+                                                <Link href={room.href} data-testid={`blueprint-room-${room.id}`}>
+                                                    <rect
+                                                        x={x}
+                                                        y={y}
+                                                        width={w}
+                                                        height={h}
+                                                        rx="16"
+                                                        fill={isSelected ? '#144B37' : '#0E3A2A'}
+                                                        stroke={isSelected ? '#C9652B' : '#C89A54'}
+                                                        strokeWidth={isSelected ? 2.6 : 1.4}
+                                                        className="cursor-pointer transition-colors"
+                                                    />
+                                                    <text
+                                                        x={x + w - 18}
+                                                        y={y + 30}
+                                                        textAnchor="start"
+                                                        fill="#F5CE85"
+                                                        fontSize="11.5"
+                                                        fontWeight="800"
+                                                    >
+                                                        {`۰${formatNumber(index + 1)} · ${room.audience}`}
+                                                    </text>
+                                                    <text
+                                                        x={x + w - 18}
+                                                        y={y + 62}
+                                                        textAnchor="start"
+                                                        fill="#FAF8F2"
+                                                        fontSize="19"
+                                                        fontWeight="900"
+                                                    >
+                                                        {room.title}
+                                                    </text>
+                                                    <text
+                                                        x={x + w - 18}
+                                                        y={y + 88}
+                                                        textAnchor="start"
+                                                        fill="#DCE6DF"
+                                                        fontSize="12"
+                                                        fontWeight="600"
+                                                    >
+                                                        {room.id === 'map_hall'
+                                                            ? 'راهروی ۱۲ در + کیف نمونه‌کار آینده'
+                                                            : room.id === 'workshop'
+                                                              ? 'دورهٔ اصلی طراحی آینده نوجوان'
+                                                              : room.id === 'veranda'
+                                                                ? 'همراهی آگاهانهٔ خانواده و کوچ'
+                                                                : room.id === 'future_room'
+                                                                  ? 'نقطهٔ شروع تو کجاست؟'
+                                                                  : 'فلسفه و معماری مرکز رشد'}
+                                                    </text>
+                                                    <rect
+                                                        x={x + 16}
+                                                        y={y + h - 38}
+                                                        width="92"
+                                                        height="26"
+                                                        rx="8"
+                                                        fill={isSelected ? '#C9652B' : 'rgba(250, 248, 242, 0.12)'}
+                                                    />
+                                                    <text
+                                                        x={x + 62}
+                                                        y={y + h - 21}
+                                                        textAnchor="middle"
+                                                        fill="#FAF8F2"
+                                                        fontSize="11.5"
+                                                        fontWeight="900"
+                                                    >
+                                                        ورود به اتاق
+                                                    </text>
+                                                </Link>
+                                            </g>
+                                        );
+                                    })}
+                                </svg>
+                            </div>
+
+                            {/* Live Room Inspector & Quick Actions Column */}
+                            <div className="space-y-5 lg:col-span-4">
+                                {/* Selected Room Inspector Card (Desktop & Tablet) */}
+                                <div
+                                    data-testid="lobby-room-inspector"
+                                    className="hidden rounded-3xl border p-6 shadow-[0_14px_34px_-22px_rgba(11,47,34,0.18)] lg:block"
+                                    style={{
+                                        backgroundColor: '#FFFFFF',
+                                        borderColor: 'rgba(11, 47, 34, 0.14)',
+                                    }}
+                                >
+                                    {(() => {
+                                        const ActiveIcon = getPublicRoomIcon(activeRoom.id);
+                                        return (
+                                            <>
+                                                <div
+                                                    className="flex items-center justify-between gap-2 border-b pb-3 text-xs font-bold"
+                                                    style={{ color: '#C9652B', borderColor: 'rgba(11, 47, 34, 0.08)' }}
+                                                >
+                                                    <span>{activeRoom.wingLabel}</span>
+                                                    <span>ویژه: {activeRoom.audience}</span>
+                                                </div>
+                                                <div className="mt-4 flex items-center gap-3.5">
+                                                    <span
+                                                        className="flex size-12 shrink-0 items-center justify-center rounded-2xl border shadow-xs"
+                                                        style={{
+                                                            backgroundColor: '#0B2F22',
+                                                            borderColor: 'rgba(200, 154, 84, 0.65)',
+                                                            color: '#FAF8F2',
+                                                        }}
+                                                        aria-hidden
+                                                    >
+                                                        <ActiveIcon className="size-5 text-[#F5CE85]" />
+                                                    </span>
+                                                    <h2 className="text-xl font-black tracking-tight" style={{ color: '#0B2F22' }}>
+                                                        {activeRoom.title}
+                                                    </h2>
+                                                </div>
+                                                <p className="mt-3.5 text-xs leading-7 sm:text-sm" style={{ color: '#274639' }}>
+                                                    {activeRoomNote}
+                                                </p>
+                                                <Link
+                                                    href={activeRoom.href}
+                                                    className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black shadow-xs transition hover:opacity-92 sm:text-sm"
+                                                    style={{ backgroundColor: '#0B2F22', color: '#FAF8F2' }}
+                                                >
+                                                    <span>ورود به {activeRoom.title}</span>
+                                                    <ArrowLeft className="size-4 text-[#C9652B]" aria-hidden />
+                                                </Link>
+                                            </>
+                                        );
+                                    })()}
+                                </div>
+
+                                {/* Mobile / Compact Full List of the 5 Mansion Rooms (Role-Ordered) */}
+                                <div className="space-y-3.5 lg:hidden" data-testid="lobby-mobile-rooms-grid">
+                                    <div className="flex items-center justify-between px-1 text-xs font-black" style={{ color: '#0B2F22' }}>
+                                        <span>
+                                            {visitorRole === 'parent'
+                                                ? '۵ اتاق عمارت (چیدمان پیشنهادی والدین):'
+                                                : visitorRole === 'teen'
+                                                  ? '۵ اتاق عمارت (چیدمان پیشنهادی نوجوانان):'
+                                                  : '۵ اتاق عمارت رشد را انتخاب کنید:'}
+                                        </span>
+                                    </div>
+                                    {orderedRooms.map((room, index) => {
+                                        const RoomIcon = getPublicRoomIcon(room.id);
+                                        const tailoredDesc =
+                                            visitorRole === 'parent'
+                                                ? room.parentNote
+                                                : visitorRole === 'teen'
+                                                  ? room.teenNote
+                                                  : room.purpose;
+                                        return (
+                                            <Link
+                                                key={room.id}
+                                                href={room.href}
+                                                data-testid={`mobile-room-card-${room.id}`}
+                                                className="flex items-start gap-3.5 rounded-3xl border p-4 shadow-[0_12px_28px_-22px_rgba(11,47,34,0.2)] transition hover:border-[#C9652B] active:scale-[0.99] sm:p-5"
+                                                style={{
+                                                    backgroundColor: '#FFFFFF',
+                                                    borderColor: 'rgba(11, 47, 34, 0.14)',
+                                                }}
+                                            >
+                                                <span
+                                                    className="flex size-11 shrink-0 items-center justify-center rounded-2xl border"
+                                                    style={{
+                                                        backgroundColor: '#0B2F22',
+                                                        borderColor: 'rgba(200, 154, 84, 0.6)',
+                                                        color: '#F5CE85',
+                                                    }}
+                                                    aria-hidden
+                                                >
+                                                    <RoomIcon className="size-5" />
+                                                </span>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold" style={{ color: '#C9652B' }}>
+                                                        <span>اتاق {formatNumber(index + 1)}</span>
+                                                        <span aria-hidden>·</span>
+                                                        <span>{room.audience}</span>
+                                                    </div>
+                                                    <h2 className="mt-0.5 text-base font-black tracking-tight" style={{ color: '#0B2F22' }}>
+                                                        {room.title}
+                                                    </h2>
+                                                    <p className="mt-1.5 text-xs leading-6" style={{ color: '#2E4E40' }}>
+                                                        {tailoredDesc}
+                                                    </p>
+                                                </div>
+                                                <ArrowLeft className="mt-1.5 size-4 shrink-0 text-[#C9652B]" aria-hidden />
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Honest Future Portfolio Bookmark Summary Card */}
+                                <div
+                                    data-testid="lobby-portfolio-card"
+                                    className="rounded-3xl border p-5 shadow-[0_14px_34px_-22px_rgba(11,47,34,0.18)] sm:p-6"
+                                    style={{
+                                        backgroundColor: '#FFFFFF',
+                                        borderColor: 'rgba(200, 154, 84, 0.65)',
+                                    }}
+                                >
+                                    <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: 'rgba(11, 47, 34, 0.08)' }}>
+                                        <div className="flex items-center gap-2 text-[15px] font-black" style={{ color: '#0B2F22' }}>
+                                            <span className="flex size-8 items-center justify-center rounded-xl bg-[#C9652B]/12 text-[#C9652B]" aria-hidden>
+                                                <Bookmark className="size-4" />
+                                            </span>
+                                            <span>کیف نمونه‌کار آینده</span>
+                                        </div>
+                                        <span
+                                            data-testid="lobby-portfolio-bookmark-count"
+                                            className="text-xs font-black tabular-nums"
+                                            style={{ color: '#C9652B' }}
+                                        >
+                                            {formatNumber(progress.bookmarkedCount)} نشان‌شده از ۱۲
+                                        </span>
+                                    </div>
+                                    <div
+                                        data-testid="lobby-roadmap-progress-summary"
+                                        className="mt-3.5 flex flex-wrap items-center justify-between gap-1.5 rounded-2xl border px-3.5 py-2.5 text-[11px] font-black"
+                                        style={{
+                                            backgroundColor: '#FAF8F2',
+                                            borderColor: 'rgba(11, 47, 34, 0.12)',
+                                            color: '#0B2F22',
+                                        }}
+                                    >
+                                        <span>
+                                            درهای ۱ تا {formatNumber(progress.completedCount)} تأییدشده · {progress.currentDoor.doorLabel} ({progress.currentDoor.title}) فعلی
+                                        </span>
+                                        <span className="tabular-nums" style={{ color: '#C9652B' }}>
+                                            {progress.progressSummaryLabel}
+                                        </span>
+                                    </div>
+                                    <p className="mt-3 text-xs leading-6" style={{ color: '#2E4E40' }}>
+                                        {formatPortfolioBookmarkCounter(portfolioIds.length)}. با نشان‌کردن خروجی مورد انتظار هر در، فهرست مرور خودت را در وب و موبایل هماهنگ نگه می‌داری.
+                                    </p>
+                                    <div className="mt-4 flex flex-wrap gap-2.5">
+                                        <Link
+                                            href="/curriculum-roadmap"
+                                            className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition hover:opacity-92"
+                                            style={{ backgroundColor: '#0B2F22', color: '#FAF8F2' }}
+                                        >
+                                            <span>مرور راهروی ۱۲ در</span>
+                                            <ArrowLeft className="size-3.5 text-[#F5CE85]" aria-hidden />
+                                        </Link>
+                                        <Link
+                                            href="/discover"
+                                            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-black transition hover:border-[#C9652B]"
+                                            style={{
+                                                borderColor: 'rgba(11, 47, 34, 0.22)',
+                                                color: '#0B2F22',
+                                            }}
+                                        >
+                                            <Compass className="size-3.5 text-[#C9652B]" aria-hidden />
+                                            <span>نقطهٔ شروع تو کجاست؟</span>
+                                        </Link>
+                                    </div>
+                                </div>
+
+                                {/* Persistent Assessment CTA Card in Lobby */}
+                                <div
+                                    className="rounded-3xl border p-5 shadow-[0_16px_36px_-22px_rgba(6,28,20,0.45)] sm:p-6"
+                                    style={{
+                                        backgroundColor: '#0B2F22',
+                                        borderColor: '#C89A54',
+                                        color: '#FAF8F2',
+                                    }}
+                                >
+                                    <h3 className="text-base font-black tracking-tight" style={{ color: '#FAF8F2' }}>
+                                        آمادهٔ گفت‌وگوی اختصاصی هستید؟
                                     </h3>
+                                    <p className="mt-2 text-xs leading-6" style={{ color: '#DCE6DF' }}>
+                                        برای شناخت دقیق‌تر شرایط نوجوان و چیدن نقشهٔ شروع در دورهٔ «{MAIN_COURSE_TITLE}»، درخواست جلسه ثبت کنید.
+                                    </p>
+                                    <Link
+                                        href={ASSESSMENT_SESSION_CTA.href}
+                                        data-testid="lobby-assessment-cta"
+                                        className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-black shadow-xs transition hover:opacity-92"
+                                        style={{
+                                            backgroundColor: '#C9652B',
+                                            color: '#FAF8F2',
+                                        }}
+                                    >
+                                        <CalendarCheck2 className="size-4 shrink-0" aria-hidden />
+                                        <span>{ASSESSMENT_SESSION_CTA.label}</span>
+                                    </Link>
                                 </div>
-                                <div className="mt-6 flex items-center justify-between border-t border-emerald-900/10 pt-4 text-xs font-bold dark:border-white/10">
-                                    <span className="font-mono text-sm text-amber-700 dark:text-amber-300">
-                                        {formatPrice(book.discount_price ?? book.price)}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                                        سفارش آنلاین
-                                        <ArrowLeft className="size-3.5" />
-                                    </span>
-                                </div>
-                            </Link>
-                        ))}
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </section>
-        </div>
+                </section>
+            )}
+        </PublicLayout>
     );
 }
-
-Home.layout = (page: ReactNode) => <PublicLayout>{page}</PublicLayout>;

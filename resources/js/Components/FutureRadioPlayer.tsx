@@ -1,5 +1,6 @@
-import { useState, useRef } from 'react';
-import { Play, Pause, Headphones, Radio, Volume2, Sparkles, Clock, Share2 } from 'lucide-react';
+import { useState } from 'react';
+import { Play, Pause, Headphones } from 'lucide-react';
+import { BroadcastWaveIcon } from '@/Components/ui/StudioIcons';
 import { formatNumber } from '@/lib/format';
 import { vibrate } from '@/lib/haptics';
 
@@ -29,7 +30,6 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
 
     const [activeEpisodeIndex, setActiveEpisodeIndex] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [playbackSeconds, setPlaybackSeconds] = useState(32);
 
     const activeEpisode = episodes[activeEpisodeIndex] || episodes[0];
 
@@ -45,62 +45,58 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
     };
 
     return (
-        <section className="relative overflow-hidden bg-white py-16 dark:bg-[#061811]">
+        <section className="relative overflow-hidden bg-[var(--site-bg)] py-16">
             <div className="container-site relative z-10">
-                <div className="relative overflow-hidden rounded-[2.5rem] border border-emerald-500/20 bg-gradient-to-br from-[#0c261e] via-[#071913] to-[#04100c] p-8 text-white shadow-2xl md:p-12">
-                    {/* Decorative glow */}
-                    <div className="pointer-events-none absolute -left-20 -top-20 size-80 rounded-full bg-emerald-500/15 blur-3xl" />
-                    <div className="pointer-events-none absolute -bottom-20 -right-20 size-80 rounded-full bg-amber-500/10 blur-3xl" />
-
+                <div className="relative overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-8 text-[var(--site-text)] shadow-[var(--site-shadow-card)] md:p-12">
                     <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
                         {/* Left/Main Player Box (7 cols) */}
                         <div className="flex flex-col gap-5 lg:col-span-7">
                             <div className="flex items-center gap-2">
-                                <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300">
-                                    <Radio className="size-4 animate-pulse text-emerald-400" />
+                                <span className="flex size-7 items-center justify-center rounded-lg border border-[var(--site-border)] bg-[var(--site-card)] text-[var(--site-primary-ink)]">
+                                    <BroadcastWaveIcon className="size-4" />
                                 </span>
-                                <span className="text-xs font-black tracking-wider text-emerald-300">
+                                <span className="text-xs font-black tracking-wider text-[var(--site-primary-ink)]">
                                     رادیو اختصاصی مسیر آینده · همراه والدین و نوجوانان
                                 </span>
                             </div>
 
-                            <h3 className="text-2xl font-black leading-snug text-white md:text-3xl">
+                            <h3 className="text-2xl font-black leading-snug text-[var(--site-text)] md:text-3xl">
                                 پادکست صوتی: شنیدن تجربیات طلایی کشف رسالت فردی
                             </h3>
 
-                            <p className="text-xs leading-6 text-white/60 md:text-sm md:leading-7">
+                            <p className="text-xs leading-6 text-[var(--site-text-muted)] md:text-sm md:leading-7">
                                 هر هفته یک اپیزود تخصصی شامل تحلیل چالش‌های انتخاب رشته، کنترل اضطراب تحصیلی و تکنیک‌های هدایت شغلی با کلام دکتر بیدی.
                             </p>
 
                             {/* Active Player Card */}
-                            <div className="mt-2 rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl">
+                            <div className="mt-2 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-5">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <button
                                             type="button"
                                             onClick={togglePlay}
-                                            className="flex size-14 items-center justify-center rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/30 transition-transform active:scale-95 hover:scale-105"
+                                            className="flex size-14 items-center justify-center rounded-full bg-[var(--site-primary)] text-[var(--site-primary-contrast)] transition-transform active:scale-95 hover:opacity-90 cursor-pointer"
                                             aria-label={isPlaying ? 'توقف' : 'پخش'}
                                         >
                                             {isPlaying ? <Pause className="size-6 fill-current" /> : <Play className="size-6 fill-current translate-x-[-1px]" />}
                                         </button>
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[0.62rem] font-black text-amber-300">
-                                                    در حال پخش
+                                                <span className="rounded border border-[var(--site-border)] bg-[var(--site-surface)] px-2 py-0.5 text-[0.62rem] font-black text-[var(--site-accent-ink)]">
+                                                    {isPlaying ? 'در حال پخش' : 'آماده پخش'}
                                                 </span>
-                                                <span className="text-xs font-bold text-white/40">
+                                                <span className="text-xs font-bold text-[var(--site-text-muted)]">
                                                     {formatDuration(activeEpisode.duration_seconds)}
                                                 </span>
                                             </div>
-                                            <h4 className="mt-1 text-sm font-black text-white md:text-base">
+                                            <h4 className="mt-1 text-sm font-black text-[var(--site-text)] md:text-base">
                                                 {activeEpisode.title}
                                             </h4>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Animated Sound Wave Bars */}
+                                {/* Sound Wave Bars */}
                                 <div className="mt-5 flex items-center gap-1">
                                     {Array.from({ length: 36 }).map((_, i) => {
                                         const heights = [14, 28, 42, 20, 36, 48, 22, 16, 32, 44, 26, 18];
@@ -110,7 +106,7 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
                                                 key={i}
                                                 style={{ height: `${h}px` }}
                                                 className={`w-1 rounded-full transition-all duration-300 ${
-                                                    i < 12 ? 'bg-emerald-400' : 'bg-white/20'
+                                                    i < 12 ? 'bg-[var(--site-primary)]' : 'bg-[var(--site-border)]'
                                                 }`}
                                             />
                                         );
@@ -120,10 +116,10 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
                         </div>
 
                         {/* Right/Episode Playlist (5 cols) */}
-                        <div className="flex flex-col gap-2.5 rounded-3xl border border-white/10 bg-white/[0.02] p-5 backdrop-blur-xl lg:col-span-5">
-                            <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs">
-                                <span className="font-black text-white/90">قسمت‌های پرطرفدار</span>
-                                <span className="text-white/40">{episodes.length} قسمت در دسترس</span>
+                        <div className="flex flex-col gap-2.5 rounded-3xl border border-[var(--site-border)] bg-[var(--site-card)] p-5 lg:col-span-5">
+                            <div className="flex items-center justify-between border-b border-[var(--site-border)] pb-3 text-xs">
+                                <span className="font-black text-[var(--site-text)]">قسمت‌های پرطرفدار</span>
+                                <span className="text-[var(--site-text-muted)]">{formatNumber(episodes.length)} قسمت در دسترس</span>
                             </div>
 
                             <div className="mt-2 flex flex-col gap-2">
@@ -138,15 +134,17 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
                                                 setActiveEpisodeIndex(idx);
                                                 setIsPlaying(true);
                                             }}
-                                            className={`flex items-center justify-between gap-3 rounded-xl p-3 text-right transition-all ${
+                                            className={`flex items-center justify-between gap-3 rounded-xl p-3 text-right transition-all cursor-pointer ${
                                                 isSelected
-                                                    ? 'border border-emerald-400/30 bg-emerald-500/10 text-white'
-                                                    : 'border border-transparent bg-white/[0.02] text-white/70 hover:bg-white/[0.06] hover:text-white'
+                                                    ? 'border border-[var(--site-primary)] bg-[var(--site-surface)] text-[var(--site-text)]'
+                                                    : 'border border-transparent bg-[var(--site-bg)]/40 text-[var(--site-text-muted)] hover:bg-[var(--site-surface)] hover:text-[var(--site-text)]'
                                             }`}
                                         >
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
-                                                    isSelected ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white/50'
+                                                    isSelected
+                                                        ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)]'
+                                                        : 'border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text-muted)]'
                                                 }`}>
                                                     {formatNumber(idx + 1)}
                                                 </span>
@@ -154,7 +152,7 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
                                                     {ep.title}
                                                 </span>
                                             </div>
-                                            <span className="shrink-0 text-[0.68rem] text-white/40">
+                                            <span className="shrink-0 text-[0.68rem] text-[var(--site-text-muted)]">
                                                 {formatDuration(ep.duration_seconds)}
                                             </span>
                                         </button>
@@ -164,7 +162,7 @@ export default function FutureRadioPlayer({ podcast }: PodcastProps) {
 
                             <a
                                 href="/podcast"
-                                className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-2.5 text-xs font-bold text-emerald-300 hover:bg-white/10"
+                                className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-surface)] py-2.5 text-xs font-bold text-[var(--site-primary-ink)] hover:border-[var(--site-primary)]"
                             >
                                 <Headphones className="size-3.5" />
                                 آرشیو کامل رادیو مسیر آینده در کست‌باکس و شنوتو

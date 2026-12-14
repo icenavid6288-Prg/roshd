@@ -4,11 +4,13 @@ import ThemeToggle from '@/Components/ThemeToggle';
 import {
     ArrowLeft,
     CheckCircle2,
-    Compass,
     ShieldCheck,
-    Sparkles,
-    Target,
 } from 'lucide-react';
+import {
+    GoalFocusIcon,
+    RoshdMonogramMark,
+    TalentCompassIcon,
+} from '@/Components/ui/StudioIcons';
 import type { PropsWithChildren } from 'react';
 import type { PageProps } from '@/types';
 
@@ -42,30 +44,25 @@ export default function Guest({ children }: PropsWithChildren) {
     return (
         <div
             dir="rtl"
-            className="relative flex min-h-screen flex-col overflow-hidden bg-soft-gray"
+            className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--site-bg)] text-[var(--site-text)]"
             style={background ? { backgroundImage: `url(${background})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
         >
-            {background && <div className="absolute inset-0 bg-white/80" aria-hidden />}
-            {/* ── Ambient ── */}
-            <div className="ambient ambient-green ambient-a" aria-hidden />
-            <div className="ambient ambient-gold ambient-b" aria-hidden />
-
-            <div className="pointer-events-none absolute -left-24 top-1/3 size-80 rounded-full bg-brand-400/10 blur-3xl" aria-hidden />
+            {background && <div className="absolute inset-0 bg-[var(--site-bg)]/85" aria-hidden />}
 
             {/* ── Brand bar ── */}
             <header className="container-site relative z-10 flex items-center justify-between py-6">
                 <Link href="/" className="flex items-center gap-3">
                     <BrandLogo className="guest-brand-mark" />
                     <span className="flex flex-col leading-tight">
-                        <span className="text-sm font-black text-navy">مرکز رشد و کارآفرینی</span>
-                        <span className="text-xs font-bold text-brand-700">دکتر بیدی</span>
+                        <span className="text-sm font-black text-[var(--site-text)]">مرکز رشد و کارآفرینی</span>
+                        <span className="text-xs font-bold text-[var(--site-primary-ink)]">دکتر بیدی</span>
                     </span>
                 </Link>
                 <div className="flex items-center gap-2">
                     <ThemeToggle compact />
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-navy/50 transition-colors hover:text-brand-700"
+                        className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-[var(--site-text-muted)] transition-colors hover:text-[var(--site-primary-ink)]"
                     >
                         <ArrowLeft className="size-4" aria-hidden />
                         بازگشت به سایت
@@ -76,38 +73,35 @@ export default function Guest({ children }: PropsWithChildren) {
             {/* ── Auth shell ── */}
             <main className="container-site relative z-10 flex flex-1 items-center justify-center pb-12">
                 <div className="grid w-full max-w-6xl items-stretch gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-8">
-                    {/* ── Brand panel (desktop) ── */}
-                    <aside className="relative hidden overflow-hidden rounded-[2rem] bg-deep-gradient p-10 text-white lg:flex lg:flex-col lg:justify-between">
-                        <div className="pointer-events-none absolute -left-16 -top-16 size-64 rounded-full bg-brand-400/15 blur-3xl" aria-hidden />
-                        <div className="pointer-events-none absolute -bottom-20 right-1/3 size-56 rounded-full bg-gold/10 blur-3xl" aria-hidden />
-
+                    {/* ── Brand panel (desktop) — Deep Cypress & Emerald Stage with Bronze Frame ── */}
+                    <aside className="catalog-portal-banner relative hidden overflow-hidden rounded-[2rem] border-2 border-[#C89A54] p-10 text-[#FFF5D9] lg:flex lg:flex-col lg:justify-between">
                         <div className="relative">
-                            <div className="hero-kicker !text-brand-300">
-                                <span className="hero-kicker-line !bg-brand-400" />
+                            <div className="inline-flex items-center gap-2 rounded-xl border border-[#C89A54]/60 bg-[#0B2F22]/70 px-3 py-1 text-xs font-black text-[#E2BC7D]">
+                                <span className="size-2 rounded-full bg-[#C9652B]" />
                                 <span>{panelKicker}</span>
                             </div>
-                            <h2 className="mt-5 text-3xl font-black leading-[1.35]">
+                            <h2 className="mt-5 text-3xl font-black leading-[1.35] text-[#FFF5D9]">
                                 {panelTitle}
-                                {panelTitleAccent && <span className="text-gradient-gold block">{panelTitleAccent}</span>}
+                                {panelTitleAccent && <span className="mt-1 block text-[#E2BC7D]">{panelTitleAccent}</span>}
                             </h2>
-                            <p className="mt-4 max-w-sm text-sm leading-8 text-white/65">
+                            <p className="mt-4 max-w-sm text-sm leading-8 text-[#EBDCB5]">
                                 {panelDescription}
                             </p>
                         </div>
 
                         {/* Journey timeline */}
                         <div className="relative mt-10">
-                            <div className="mb-5 flex items-center gap-2 text-xs font-black text-brand-300">
-                                <Compass className="size-4" aria-hidden />
+                            <div className="mb-4 flex items-center gap-2 text-xs font-black text-[#E2BC7D]">
+                                <TalentCompassIcon className="size-4" aria-hidden />
                                 {journeyLabel}
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 {journeyStations.map((station, i) => (
                                     <span
                                         key={station}
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-white/75 backdrop-blur-md"
+                                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#C89A54]/55 bg-[#0B2F22]/65 px-3 py-1.5 text-xs font-bold text-[#FFF5D9]"
                                     >
-                                        <span className="flex size-5 items-center justify-center rounded-full bg-brand-500/25 text-[0.6rem] font-black text-brand-300">
+                                        <span className="flex size-5 items-center justify-center rounded-lg border border-[#C89A54] bg-[#C9652B] text-[0.62rem] font-black text-[#FFF5D9]">
                                             {i + 1}
                                         </span>
                                         {station}
@@ -117,20 +111,18 @@ export default function Guest({ children }: PropsWithChildren) {
                         </div>
 
                         {/* Trust */}
-                        <ul className="relative mt-10 space-y-3 border-t border-white/10 pt-6">
+                        <ul className="relative mt-10 space-y-3 border-t border-[#C89A54]/40 pt-6">
                             {trustItems.map((item) => (
-                                <li key={item} className="flex items-center gap-2.5 text-sm font-bold text-white/75">
-                                    <CheckCircle2 className="size-4 shrink-0 text-brand-400" aria-hidden />
+                                <li key={item} className="flex items-center gap-2.5 text-sm font-bold text-[#EBDCB5]">
+                                    <CheckCircle2 className="size-4 shrink-0 text-[#E2BC7D]" aria-hidden />
                                     {item}
                                 </li>
                             ))}
                         </ul>
                     </aside>
 
-                    {/* ── Form card ── */}
-                    <div className="liquid-card relative p-7 md:p-10">
-                        <span className="liquid-blob blob-a" aria-hidden />
-                        <span className="liquid-blob blob-b" aria-hidden />
+                    {/* ── Form card (Catalog Cream Arch Panel with Bronze Frame) ── */}
+                    <div className="catalog-cream-arch-panel relative rounded-[2rem] p-7 md:p-10">
                         <div className="relative">{children}</div>
                     </div>
                 </div>
@@ -138,14 +130,14 @@ export default function Guest({ children }: PropsWithChildren) {
 
             {/* ── Footer trust strip ── */}
             <footer className="container-site relative z-10 pb-6">
-                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-navy/5 pt-5 text-[0.7rem] font-bold text-navy/40">
+                <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[var(--site-border)] pt-5 text-[0.7rem] font-bold text-[var(--site-text-muted)]">
                     <span className="inline-flex items-center gap-1.5">
-                        <ShieldCheck className="size-3.5 text-brand-600" aria-hidden />
+                        <ShieldCheck className="size-3.5 text-[var(--site-primary-ink)]" aria-hidden />
                         اطلاعات شما نزد ما امن است
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                        <Sparkles className="size-3.5 text-brand-600" aria-hidden />
-                        <Target className="size-3.5 text-gold" aria-hidden />
+                        <RoshdMonogramMark className="size-3.5 text-[var(--site-primary-ink)]" />
+                        <GoalFocusIcon className="size-3.5 text-[var(--site-accent-ink)]" />
                         مرکز رشد و کارآفرینی دکتر بیدی
                     </span>
                 </div>

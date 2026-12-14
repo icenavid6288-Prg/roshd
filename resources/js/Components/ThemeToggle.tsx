@@ -1,71 +1,88 @@
 import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useDynamicAppStore } from '@/lib/dynamicAppStore';
+import {
+    applySiteThemeToDocument,
+    DEFAULT_SITE_THEME_CONFIG,
+    PUBLIC_CATALOG_POLARITY_KEY,
+    resolvePublicCatalogPolarity,
+} from '@/lib/siteThemeEngine';
 
-const STORAGE_KEY = 'markaz-theme';
-const THEME_EVENT = 'markaz-theme-change';
-
-type Theme = 'light' | 'dark';
-
-function preferredTheme(): Theme {
-    if (typeof window === 'undefined') return 'light';
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function applyTheme(theme: Theme) {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    document.documentElement.style.colorScheme = theme;
-}
+const PUBLIC_POLARITY_SYNC_EVENT = 'roshd:public-polarity-sync';
 
 export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
-    // Keep the first client render deterministic. Reading localStorage or
-    // matchMedia during render can disagree with SSR and trigger hydration
-    // mismatches; the effect applies the real preference immediately after mount.
-    const [theme, setTheme] = useState<Theme>('light');
-    const [mounted, setMounted] = useState(false);
+    const { appState } = useDynamicAppStore();
+    const themeConfig = appState.siteBuilder?.theme || DEFAULT_SITE_THEME_CONFIG;
+
+    const [catalogPolarity, setCatalogPolarity] = useState<'light' | 'dark'>(() => {
+        if (typeof window === 'undefined') return 'light';
+        return resolvePublicCatalogPolarity(
+            window.localStorage.getItem(PUBLIC_CATALOG_POLARITY_KEY),
+        );
+    });
+
+    const isLight = catalogPolarity === 'light';
 
     useEffect(() => {
-        const initialTheme = preferredTheme();
-        setMounted(true);
-        setTheme(initialTheme);
-        applyTheme(initialTheme);
-        window.localStorage.setItem(STORAGE_KEY, initialTheme);
+        applySiteThemeToDocument(themeConfig);
+    }, [themeConfig, catalogPolarity]);
 
-        const onThemeChange = (event: Event) => {
-            const next = (event as CustomEvent<Theme>).detail;
-            if (next === 'dark' || next === 'light') setTheme(next);
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const onSync = (e: Event) => {
+            const custom = e as CustomEvent<'light' | 'dark'>;
+            if (custom.detail === 'light' || custom.detail === 'dark') {
+                setCatalogPolarity(custom.detail);
+            } else {
+                setCatalogPolarity(
+                    resolvePublicCatalogPolarity(
+                        window.localStorage.getItem(PUBLIC_CATALOG_POLARITY_KEY),
+                    ),
+                );
+            }
         };
-        window.addEventListener(THEME_EVENT, onThemeChange);
-        return () => window.removeEventListener(THEME_EVENT, onThemeChange);
+        window.addEventListener(PUBLIC_POLARITY_SYNC_EVENT, onSync);
+        return () => window.removeEventListener(PUBLIC_POLARITY_SYNC_EVENT, onSync);
     }, []);
 
-    useEffect(() => {
-        if (mounted) applyTheme(theme);
-    }, [mounted, theme]);
-
     const toggle = () => {
-        const next = theme === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        window.localStorage.setItem(STORAGE_KEY, next);
-        setTheme(next);
-        window.dispatchEvent(new CustomEvent<Theme>(THEME_EVENT, { detail: next }));
+        if (typeof window === 'undefined') return;
+        const nextPolarity: 'light' | 'dark' = catalogPolarity === 'light' ? 'dark' : 'light';
+        window.localStorage.setItem(PUBLIC_CATALOG_POLARITY_KEY, nextPolarity);
+        setCatalogPolarity(nextPolarity);
+        applySiteThemeToDocument(themeConfig);
+        window.dispatchEvent(
+            new CustomEvent<'light' | 'dark'>(PUBLIC_POLARITY_SYNC_EVENT, {
+                detail: nextPolarity,
+            }),
+        );
     };
-
-    const isDark = mounted && theme === 'dark';
 
     return (
         <button
             type="button"
+            data-testid="theme-toggle-btn"
             onClick={toggle}
-            className={compact ? 'theme-toggle theme-toggle-compact' : 'theme-toggle'}
-            aria-label={isDark ? 'فعال‌کردن حالت روشن' : 'فعال‌کردن حالت شب'}
-            title={isDark ? 'حالت روشن' : 'حالت شب'}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                compact ? 'min-w-[44px] px-2.5 text-xs font-bold' : 'px-3.5 text-xs font-bold'
+            }`}
+            style={{
+                backgroundColor: 'var(--catalog-paper-elevated, var(--site-surface))',
+                borderColor: 'var(--roshd-bronze, var(--site-border))',
+                color: 'var(--site-text)',
+            }}
+            aria-label={isLight ? 'فعال‌کردن تم تیره کاتالوگ' : 'فعال‌کردن تم روشن کاتالوگ'}
+            title={isLight ? 'تم تیره کاتالوگ' : 'تم روشن کاتالوگ'}
         >
-            <span className="theme-toggle-icon" aria-hidden>
-                {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            <span
+                className="flex items-center justify-center"
+                aria-hidden
+                style={{ color: 'var(--catalog-copper-ink, var(--site-accent-ink))' }}
+            >
+                {isLight ? <Moon className="size-4" strokeWidth={1.7} /> : <Sun className="size-4" strokeWidth={1.7} />}
             </span>
-            {!compact && <span>{isDark ? 'حالت روشن' : 'حالت شب'}</span>}
+            {!compact && <span>{isLight ? 'حالت شب' : 'حالت روز'}</span>}
         </button>
     );
 }
+

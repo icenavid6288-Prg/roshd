@@ -57,7 +57,7 @@ const COMMAND_ITEMS: CommandItem[] = [
 
     // کاربران
     { id: 'u1', title: 'دکتر علیرضا بیدی', subtitle: 'مدیر ارشد و مشاور - admin@markazbidi.ir', category: 'کاربران', href: '/admin/users?search=بیدی', icon: User, keywords: 'بیدی علیرضا مدیر' },
-    { id: 'u2', title: 'سارا محمدی', subtitle: 'دانش‌آموز پایه دهم - ۰۹۱۲۳۴۵۶۷۸۹', category: 'کاربران', href: '/admin/users?search=محمدی', icon: User, keywords: 'سارا محمدی تجربی' },
+    { id: 'u2', title: 'فهرست دانش‌آموزان', subtitle: 'جست‌وجو و مشاهده پرونده‌های دانش‌آموزان', category: 'کاربران', href: '/admin/users', icon: User, keywords: 'دانش‌آموز پرونده کاربر' },
     { id: 'u3', title: 'مهندس حسینی', subtitle: 'مدرس کارآفرینی و کسب‌وکار', category: 'کاربران', href: '/admin/users?search=حسینی', icon: User, keywords: 'حسینی مدرس' },
 
     // ابزارها

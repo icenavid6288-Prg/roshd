@@ -22,23 +22,23 @@ export const mockCourses = [
         slug: 'future-path-design',
         summary: 'دوره جامع استعدادیابی، مهارت‌آموزی و انتخاب رشته هوشمندانه بر اساس الگوهای نوین جهانی',
         description: 'این دوره به نوجوانان کمک می‌کند نقاط قوت، علایق واقعی و مهارت‌های مورد نیاز آینده را بشناسند و بهترین مسیر تحصیلی و شغلی را انتخاب کنند.',
-        price: 2850000,
-        original_price: 3600000,
+        price: 0,
+        original_price: null,
         thumbnail: '/images/brand-logo.png',
         image: '/images/brand-logo.png',
         level: 'مقدماتی تا پیشرفته',
-        duration: '۲۴ ساعت',
-        duration_minutes: 1440,
-        students_count: 342,
-        rating: 4.9,
-        reviews_count: 89,
+        duration: 'به‌زودی اعلام می‌شود',
+        duration_minutes: 0,
+        students_count: 0,
+        rating: 0,
+        reviews_count: 0,
         is_featured: true,
         is_published: true,
         category: { id: 1, name: 'استعدادیابی و هدایت تحصیلی', slug: 'talent-guidance' },
         instructor: {
             id: 1,
             name: 'دکتر علیرضا بیدی',
-            title: 'مشاور ارشد تحصیلی و مدرس توسعه فردی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
             user: { name: 'دکتر علیرضا بیدی' }
         },
@@ -66,23 +66,23 @@ export const mockCourses = [
         slug: 'teen-communication-skills',
         summary: 'تقویت فن بیان، اعتماد به نفس و هوش هیجانی (EQ) در روابط با خانواده و همسالان',
         description: 'کارگاه عملی با تمرین‌های تعاملی برای تقویت مهارت‌های کلامی، حل تعارض و مدیریت هیجانات.',
-        price: 1950000,
-        original_price: 2400000,
+        price: 0,
+        original_price: null,
         thumbnail: '/images/brand-logo.png',
         image: '/images/brand-logo.png',
         level: 'متوسط',
-        duration: '۱۶ ساعت',
-        duration_minutes: 960,
-        students_count: 215,
-        rating: 4.8,
-        reviews_count: 64,
+        duration: 'به‌زودی اعلام می‌شود',
+        duration_minutes: 0,
+        students_count: 0,
+        rating: 0,
+        reviews_count: 0,
         is_featured: true,
         is_published: true,
         category: { id: 2, name: 'توسعه فردی و کوچینگ', slug: 'coaching' },
         instructor: {
             id: 1,
             name: 'دکتر علیرضا بیدی',
-            title: 'مشاور ارشد تحصیلی و مدرس توسعه فردی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
             user: { name: 'دکتر علیرضا بیدی' }
         }
@@ -91,27 +91,27 @@ export const mockCourses = [
         id: 3,
         title: 'مبانی کارآفرینی و سواد مالی برای نسل نو',
         slug: 'teen-entrepreneurship-finance',
-        summary: 'یادگیری ارزش‌آفرینی، مدیریت بودجه، تفکر نقادانه و راه‌اندازی اولین پروژه‌های درآمدزا',
+        summary: 'یادگیری ارزش‌آفرینی، مدیریت بودجه، تفکر نقادانه و راه‌اندازی اولین پروژه‌های واقعی',
         description: 'آشنایی کاربردی با درآمد، پس‌انداز، سرمایه‌گذاری و تفکر کارآفرینانه از دوران نوجوانی.',
-        price: 2200000,
-        original_price: 2800000,
+        price: 0,
+        original_price: null,
         thumbnail: '/images/brand-logo.png',
         image: '/images/brand-logo.png',
         level: 'مقدماتی',
-        duration: '۲۰ ساعت',
-        duration_minutes: 1200,
-        students_count: 180,
-        rating: 4.95,
-        reviews_count: 42,
+        duration: 'به‌زودی اعلام می‌شود',
+        duration_minutes: 0,
+        students_count: 0,
+        rating: 0,
+        reviews_count: 0,
         is_featured: true,
         is_published: true,
         category: { id: 3, name: 'کارآفرینی و سواد مالی', slug: 'entrepreneurship' },
         instructor: {
-            id: 2,
-            name: 'مهندس حسینی',
-            title: 'مربی کسب‌وکار و کارآفرین',
+            id: 1,
+            name: 'دکتر علیرضا بیدی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
-            user: { name: 'مهندس حسینی' }
+            user: { name: 'دکتر علیرضا بیدی' }
         }
     }
 ];
@@ -121,54 +121,32 @@ export const mockServices = [
         id: 1,
         title: 'مشاوره اختصاصی هدایت تحصیلی و شغلی',
         slug: 'academic-counseling',
-        summary: 'جلسه تحلیل فردی با حضور مشاور ارشد مرکز جهت بررسی کارنامه، آزمون‌های استعداد و ترسیم نقشه راه تحصیلی.',
+        summary: 'جلسه تحلیل فردی جهت بررسی کارنامه، آزمون‌های استعداد و ترسیم نقشه راه تحصیلی.',
         icon: 'Compass',
-        price: 850000,
-        features: ['تحلیل کارنامه و آزمون‌ها', 'برنامه مدون ۶ ماهه', 'جلسه مشترک با والدین', 'پشتیبانی یک‌ماهه']
+        price: 0,
+        features: ['تحلیل کارنامه و استعدادها', 'برنامه هماهنگ با ۱۲ مرحله رشد', 'جلسه مشترک با والدین']
     },
     {
         id: 2,
         title: 'بسته جامع استعدادیابی چندبعدی',
         slug: 'talent-assessment',
-        summary: 'ارزیابی علمی شامل تست‌های استاندارد هوش، علایق شغلی هالند و تحلیل شخصیت با گزارش تحلیلی کامل.',
+        summary: 'ارزیابی نقاط قوت، علایق شغلی و تحلیل شخصیت برای شناخت مسیر رشد.',
         icon: 'Target',
-        price: 1400000,
-        features: ['تست آنلاین استاندارد', 'گزارش ۲۰ صفحه‌ای مکتوب', 'جلسه ۹۰ دقیقه‌ای تحلیل نتایج']
+        price: 0,
+        features: ['تست آنلاین استاندارد', 'پروفایل خودشناسی مکتوب', 'جلسه تحلیل نتایج']
     },
     {
         id: 3,
         title: 'کوچینگ فردی رشد و توسعه فردی',
         slug: 'personal-coaching',
-        summary: 'همراهی گام‌به‌گام برای رفع اهمال‌کاری، افزایش تمرکز در مطالعه و تقویت انگیزه تحصیلی.',
-        icon: 'Sparkles',
-        price: 950000,
-        features: ['جلسات هفتگی منظم', 'پایش روزانه تکالیف', 'تکنیک‌های مدیریت زمان']
+        summary: 'همراهی گام‌به‌گام برای رفع اهمال‌کاری، افزایش تمرکز در مطالعه و تقویت نظم شخصی.',
+        icon: 'HeartHandshake',
+        price: 0,
+        features: ['جلسات منظم', 'پایش تکالیف مسیر رشد', 'تکنیک‌های مدیریت زمان']
     }
 ];
 
-export const mockTestimonials = [
-    {
-        id: 1,
-        name: 'سارا محمدی',
-        role: 'دانش‌آموز پایه دهم - رشته تجربی',
-        content: 'با راهنمایی‌های دکتر بیدی توانستم بدون سردرگمی بین ریاضی و تجربی بهترین تصمیم را بر اساس استعداد واقعی‌ام بگیرم.',
-        rating: 5
-    },
-    {
-        id: 2,
-        name: 'مهندس رضایی',
-        role: 'ولی دانش‌آموز',
-        content: 'رویکرد علمی مرکز و کارگاه‌های مشترک والدین به درک بهتر چالش‌های پسرم کمک بسیار بزرگی کرد. بی‌نهایت سپاسگزارم.',
-        rating: 5
-    },
-    {
-        id: 3,
-        name: 'علی احمدی',
-        role: 'دانش‌آموز دوره کارآفرینی',
-        content: 'دوره سواد مالی دید من را نسبت به آینده تغییر داد و توانستم اولین پروژه کارآفرینی مدرسه‌ام را آغاز کنم.',
-        rating: 5
-    }
-];
+export const mockTestimonials: any[] = [];
 
 export const mockPosts = [
     {
@@ -208,7 +186,7 @@ export const mockBooks = [
         id: 1,
         title: 'کتاب راهنمای قطب‌نمای آینده نوجوان',
         slug: 'teen-future-compass-book',
-        price: 240000,
+        price: 0,
         type: 'book',
         cover_image: '/images/brand-logo.png',
         summary: 'راهنمای گام‌به‌گام تمرین‌های خودشناسی، استعدادیابی و هدف‌گذاری برای نوجوانان و جوانان.'
@@ -217,7 +195,7 @@ export const mockBooks = [
         id: 2,
         title: 'دفترچه تمرین سواد مالی و کارآفرینی نوجوان',
         slug: 'teen-finance-workbook',
-        price: 180000,
+        price: 0,
         type: 'book',
         cover_image: '/images/brand-logo.png',
         summary: 'ورک‌بوک عملیاتی شامل جدول بودجه‌بندی، طرح ایده و راه‌اندازی کسب‌وکار نوپا.'
@@ -230,7 +208,7 @@ export const mockUser = {
     phone: '09123456789',
     email: 'user@markazbidi.ir',
     role: 'student',
-    created_at: '1403/01/01'
+    created_at: ''
 };
 
 export function getMockPageData(component: string, url: string): MockDataPayload {
@@ -244,10 +222,10 @@ export function getMockPageData(component: string, url: string): MockDataPayload
         posts: mockPosts,
         books: mockBooks,
         stats: {
-            students: 1250,
-            courses: 14,
-            coaches: 8,
-            satisfaction: 98
+            students: 0,
+            courses: 0,
+            coaches: 0,
+            satisfaction: 0
         }
     };
 

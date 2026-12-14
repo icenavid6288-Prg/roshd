@@ -54,22 +54,22 @@ export const defaultCourseAssignments: CourseAssignment[] = [
             'تحلیل فوق‌العاده دقیق و کاربردی از نقاط قوت تحلیلی و ایده‌پردازی داشتی نوید جان. نحوه استفاده از استعداد ارتباطی در پروژه تیمی مدرسه عالی بود.',
         submissionText:
             'در جلسه شورای دانش‌آموزی موقع تقسیم وظایف، استعداد تفکر استراتژیک به کارم آمد و سه مسیر کم‌هزینه را پیشنهاد دادم.',
-        submittedAt: '۱۴ اردیبهشت',
+        submittedAt: 'ثبت‌شده',
     },
     {
         id: 'asg-vip-2',
         courseSlug: 'designing-teen-future-vip',
         sessionNumber: 2,
-        title: 'طراحی بوم چشم‌انداز ۹۰ روزه و نقشه راه فصلی',
+        title: 'تکمیل دفترچه شواهد موفقیت و هدف‌گذاری مرحله دوم',
         description:
-            'فرم بوم ۹۰ روزه را با تعیین ۱ هدف اصلی تحصیلی و ۱ هدف مهارتی تکمیل کرده و فایل یا خلاصه آن را بارگذاری کنید.',
+            'دفترچه شواهد رشد را با تعیین ۱ هدف اصلی تحصیلی و ۱ هدف مهارتی تکمیل کرده و فایل یا خلاصه آن را بارگذاری کنید.',
         dueDate: 'هم‌اکنون در انتظار بررسی استاد',
         status: 'submitted',
         grade: undefined,
-        feedback: 'تکلیف توسط مهندس رحیمی دریافت شد و در جلسه سه‌شنبه بازخورد داده می‌شود.',
+        feedback: 'تکلیف توسط مهندس رحیمی دریافت شد و در جلسه کارگاهی بازخورد داده می‌شود.',
         submissionText:
-            'هدف اصلی: تسلط بر طراحی پروتوتایپ فیگما تا تابستان و مطالعه روزانه ۳۰ دقیقه کتاب قطب‌نمای رشد.',
-        submittedAt: 'دیروز ۱۸:۳۰',
+            'هدف اصلی: تسلط بر طراحی پروتوتایپ و مطالعه منظم روزانه کتاب قطب‌نمای رشد.',
+        submittedAt: 'ثبت‌شده',
     },
     {
         id: 'asg-vip-3',
@@ -127,7 +127,7 @@ export const defaultCourseQuizzes: CourseQuiz[] = [
         score: 88,
         status: 'completed',
         minPassScore: 70,
-        completedAt: '۱۰ اردیبهشت',
+        completedAt: 'تکمیل‌شده',
     },
     {
         id: 'quiz-vip-2',
@@ -138,7 +138,7 @@ export const defaultCourseQuizzes: CourseQuiz[] = [
         score: 95,
         status: 'completed',
         minPassScore: 75,
-        completedAt: '۱۶ اردیبهشت',
+        completedAt: 'تکمیل‌شده',
     },
     {
         id: 'quiz-vip-3',
@@ -167,7 +167,7 @@ export const defaultCourseQuizzes: CourseQuiz[] = [
         score: 85,
         status: 'completed',
         minPassScore: 70,
-        completedAt: '۵ اردیبهشت',
+        completedAt: 'تکمیل‌شده',
     },
     {
         id: 'quiz-talent-2',

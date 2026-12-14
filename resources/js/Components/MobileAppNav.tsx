@@ -29,28 +29,41 @@ export default function MobileAppNav({ items, ariaLabel = 'ناوبری سریع
     };
 
     return (
-        <nav className="mobile-app-nav" aria-label={ariaLabel}>
+        <nav className="mobile-app-nav" aria-label={ariaLabel} dir="rtl">
             <div className="mobile-app-nav-inner">
                 {items.map((item) => {
                     const Icon = item.icon;
                     const active = isActive(item);
                     const content = (
                         <>
-                            <span className="mobile-app-nav-icon"><Icon className="size-[1.15rem]" strokeWidth={active ? 2.4 : 1.9} aria-hidden /></span>
+                            <span className="mobile-app-nav-icon">
+                                <Icon className="size-[1.15rem]" strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+                            </span>
                             <span className="mobile-app-nav-label">{item.label}</span>
                         </>
                     );
 
                     if (item.onClick) {
                         return (
-                            <button key={item.label} type="button" onClick={item.onClick} className={`mobile-app-nav-item ${active ? 'is-active' : ''}`}>
+                            <button
+                                key={item.label}
+                                type="button"
+                                aria-current={active ? 'page' : undefined}
+                                onClick={item.onClick}
+                                className={`mobile-app-nav-item min-h-[44px] ${active ? 'is-active' : ''}`}
+                            >
                                 {content}
                             </button>
                         );
                     }
 
                     return (
-                        <Link key={item.label} href={item.href ?? '/'} className={`mobile-app-nav-item ${active ? 'is-active' : ''}`}>
+                        <Link
+                            key={item.label}
+                            href={item.href ?? '/'}
+                            aria-current={active ? 'page' : undefined}
+                            className={`mobile-app-nav-item min-h-[44px] ${active ? 'is-active' : ''}`}
+                        >
                             {content}
                         </Link>
                     );
@@ -59,3 +72,4 @@ export default function MobileAppNav({ items, ariaLabel = 'ناوبری سریع
         </nav>
     );
 }
+

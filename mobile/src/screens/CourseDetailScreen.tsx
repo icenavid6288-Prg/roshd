@@ -152,16 +152,10 @@ export function CourseDetailScreen({ route, navigation }: Props) {
                         {!course.is_free && course.price > 0 ? (
                             <>
                                 <PrimaryButton
-                                    title="عضویت ویژه VIP"
+                                    title="درخواست جلسه ارزیابی"
                                     variant="secondary"
-                                    icon="star"
-                                    onPress={() =>
-                                        navigation.navigate('Upsell', {
-                                            source: 'course_detail',
-                                            courseSlug: course.slug,
-                                            courseTitle: course.title,
-                                        })
-                                    }
+                                    icon="calendar-outline"
+                                    onPress={() => navigation.navigate('AssessmentRequest')}
                                 />
                                 <PrimaryButton
                                     title="خرید مستقیم از سایت"

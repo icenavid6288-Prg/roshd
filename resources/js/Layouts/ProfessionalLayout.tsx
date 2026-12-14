@@ -1,62 +1,363 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { CalendarDays, ChevronLeft, FileText, Home, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react';
+import {
+    Bell,
+    CalendarDays,
+    ChevronDown,
+    ChevronLeft,
+    FileText,
+    Globe,
+    LayoutDashboard,
+    LifeBuoy,
+    LogOut,
+    Menu,
+    Settings,
+    UserRound,
+    Users,
+    X,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import DemoRoleSwitcher from '@/Components/DemoRoleSwitcher';
 import MobileAppNav from '@/Components/MobileAppNav';
-import PanelHelpGuide from '@/Components/PanelHelpGuide';
-import PwaInstallPrompt from '@/Components/PwaInstallPrompt';
+import PanelQuickHelper from '@/Components/Panel/PanelQuickHelper';
+import { clearIntroSessionRoleStorage } from '@/lib/authSecurity';
+import { formatNumber } from '@/lib/format';
+import { shouldShowHeaderNotification } from '@/lib/panelExperienceLogic';
 import type { PageProps } from '@/types';
 
-export default function ProfessionalLayout({ role, children }: { role: 'instructor' | 'coach' | 'parent'; children: ReactNode }) {
-    const { auth } = usePage<PageProps>().props;
+export default function ProfessionalLayout({
+    role,
+    children,
+}: {
+    role: 'instructor' | 'coach' | 'parent';
+    children: ReactNode;
+}) {
+    const { auth, parentNavChildren = [], selected_child_id } = usePage<PageProps>().props;
+    const currentUrl = usePage<PageProps>().url.split('?')[0];
     const [open, setOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
+
     const isInstructor = role === 'instructor';
     const isParent = role === 'parent';
+    const unread = auth.user?.unread_notifications ?? 0;
+    const showNotificationBadge = shouldShowHeaderNotification(unread);
+    const firstName = auth.user?.name?.split(' ')[0] || (isParent ? 'والد گرامی' : 'همراه');
+
     const title = isInstructor ? 'استودیو مدرس' : isParent ? 'فضای والدین' : 'اتاق کوچینگ';
-    const subtitle = isInstructor ? 'مدیریت آموزش و یادگیرندگان' : isParent ? 'همراهی مسیر رشد فرزند' : 'مدیریت جلسات و مسیرهای رشد';
-    const nav = isInstructor ? [
-        { label: 'داشبورد', href: '/panel/instructor', icon: LayoutDashboard },
-        { label: 'دوره‌های من', href: '/admin/courses', icon: FileText },
-        { label: 'یادگیرندگان', href: '/panel/instructor#learners', icon: Users },
-        { label: 'تصحیح تکلیف', href: '/panel/instructor#submissions', icon: CalendarDays },
-    ] : isParent ? [
-        { label: 'داشبورد', href: '/panel/parent', icon: LayoutDashboard },
-        { label: 'فرزندان من', href: '/panel/parent#children', icon: Users },
-        { label: 'گزارش‌ها', href: '/panel/parent#reports', icon: CalendarDays },
-    ] : [
-        { label: 'داشبورد', href: '/panel/coach', icon: LayoutDashboard },
-        { label: 'جلسات', href: '/panel/coach#sessions', icon: CalendarDays },
-        { label: 'دانش‌آموزان', href: '/panel/coach#students', icon: Users },
-        { label: 'هدف‌ها', href: '/panel/coach#goals', icon: FileText },
-    ];
-    const logout = () => router.post('/logout');
-    const parentSelector = isParent && <div className="mb-5 rounded-2xl border border-brand-100 bg-brand-50/70 p-3"><div className="mb-2 text-[0.68rem] font-black text-brand-700">فرزند انتخاب‌شده</div><select className="w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-xs font-bold text-navy" defaultValue="" onChange={(event) => { if (event.target.value) router.post(`/panel/parent/children/${event.target.value}/select`, {}, { preserveScroll: true }); }}><option value="">انتخاب فرزند</option></select><Link href="/panel/parent#children" className="mt-2 block text-[0.68rem] font-bold text-brand-700">مدیریت فرزندان</Link></div>;
-    const links = <nav className="flex flex-col gap-1">{nav.map((item, index) => <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all ${index === 0 ? 'bg-deep-green text-white shadow-soft' : 'text-navy/55 hover:bg-brand-50 hover:text-brand-700'}`}><item.icon className="size-4.5" />{item.label}{index > 0 && <ChevronLeft className="mr-auto size-3.5 opacity-40" />}</Link>)}</nav>;
+    const subtitle = isInstructor
+        ? 'مدیریت آموزش و یادگیرندگان'
+        : isParent
+          ? 'همراهی آرام مسیر رشد فرزند'
+          : 'مدیریت جلسات و مسیرهای رشد';
 
-    return <div className="mobile-app-shell professional-shell professional-panel-shell min-h-screen bg-[#f4f8f5]" dir="rtl">
-        <aside className="fixed inset-y-0 right-0 z-40 hidden w-72 flex-col border-l border-white/70 bg-white/80 p-5 shadow-soft backdrop-blur-2xl lg:flex"><Link href="/" className="mb-8 flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-deep-green text-lg font-black text-white">{isInstructor ? 'م' : isParent ? 'و' : 'ک'}</span><span><strong className="block text-sm font-black text-navy">{title}</strong><small className="text-xs font-bold text-brand-600">{subtitle}</small></span></Link><div className="mb-5 flex items-center gap-3 rounded-2xl bg-soft-gray p-3"><span className="flex size-10 items-center justify-center rounded-xl bg-brand-100 text-sm font-black text-brand-700">{auth.user?.name?.slice(0, 1) ?? '؟'}</span><div className="min-w-0"><strong className="block truncate text-sm font-black text-navy">{auth.user?.name}</strong><span className="text-[0.68rem] text-navy/40">{isInstructor ? 'مدرس' : isParent ? 'والد' : 'کوچ'}</span></div></div>{links}<div className="mt-auto border-t border-navy/5 pt-4"><Link href="/profile" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-navy/55 hover:bg-soft-gray"><Settings className="size-4.5" /> پروفایل و تنظیمات</Link><button type="button" onClick={logout} className="mt-1 flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50"><LogOut className="size-4.5" /> خروج</button>{parentSelector}</div></aside>
-        {open && <div className="fixed inset-0 z-50 lg:hidden"><div className="absolute inset-0 bg-navy/35" onClick={() => setOpen(false)} /><aside className="absolute inset-y-0 right-0 w-80 max-w-[88vw] bg-white p-5 shadow-lift"><div className="mb-8 flex items-center justify-between"><strong className="text-navy">{title}</strong><button type="button" onClick={() => setOpen(false)}><X className="size-5" /></button></div>{links}</aside></div>}
-        <div className="lg:mr-72"><header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/70 bg-[#f4f8f5]/85 px-4 backdrop-blur-xl md:px-8"><div className="flex items-center gap-3"><button type="button" onClick={() => setOpen(true)} className="rounded-xl bg-white p-2 lg:hidden" aria-label="باز کردن منو"><Menu className="size-5" /></button><div><span className="block text-xs font-bold text-brand-700">{subtitle}</span><h1 className="text-base font-black text-navy">{title}</h1></div></div><Link href="/" className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-navy/55 shadow-sm">مشاهده سایت</Link></header><main className="p-4 md:p-8"><PanelHelpGuide role={role} />{children}</main></div>
+    const primaryChildId = selected_child_id || parentNavChildren[0]?.id;
+    const parentReportHref = primaryChildId
+        ? `/panel/parent/children/${primaryChildId}`
+        : '/panel/parent#children';
 
-        <PwaInstallPrompt />
-        <MobileAppNav
-            ariaLabel={`ناوبری موبایل ${title}`}
-            items={
-                isParent
-                    ? [
-                        { label: 'داشبورد', href: '/panel/parent', icon: LayoutDashboard },
-                        { label: 'فرزندان', href: '/panel/parent#children', icon: Users },
-                        { label: 'گزارش‌ها', href: '/panel/parent#reports', icon: CalendarDays },
-                        { label: 'پروفایل', href: '/profile', icon: Settings },
-                        { label: 'سایت', href: '/', icon: Home },
-                    ]
-                    : [
-                        { label: 'داشبورد', href: isInstructor ? '/panel/instructor' : '/panel/coach', icon: LayoutDashboard },
-                        { label: isInstructor ? 'یادگیرندگان' : 'جلسات', href: isInstructor ? '#learners' : '#sessions', icon: isInstructor ? Users : CalendarDays },
-                        { label: isInstructor ? 'گزارش' : 'هدف‌ها', href: isInstructor ? '#analytics' : '#goals', icon: isInstructor ? CalendarDays : FileText },
-                        { label: 'پروفایل', href: '/profile', icon: Settings },
-                        { label: 'سایت', href: '/', icon: Home },
-                    ]
-            }
-        />
-    </div>;
+    const nav = isInstructor
+        ? [
+              { label: 'امروز', href: '/panel/instructor', icon: LayoutDashboard },
+              { label: 'برنامهٔ ۱۲ مرحله‌ای', href: '/admin/courses', icon: FileText },
+              { label: 'یادگیرندگان', href: '/panel/instructor#learners', icon: Users },
+              { label: 'تصحیح تکلیف', href: '/panel/instructor#submissions', icon: CalendarDays },
+          ]
+        : isParent
+          ? [
+                { label: 'امروز', href: '/panel/parent', icon: LayoutDashboard },
+                { label: 'وضعیت و گزارش فرزند', href: parentReportHref, icon: Users },
+                { label: 'تقویم یکپارچه', href: '/dashboard/calendar', icon: CalendarDays },
+                { label: 'پیام‌ها و یادآوری‌ها', href: '/dashboard/reminders', icon: Bell },
+                { label: 'پروفایل و پشتیبانی', href: '/profile', icon: UserRound },
+            ]
+          : [
+                { label: 'امروز', href: '/panel/coach', icon: LayoutDashboard },
+                { label: 'پروفایل مخاطبان (CRM)', href: '/crm', icon: Users },
+                { label: 'تقویم یکپارچه', href: '/dashboard/calendar', icon: CalendarDays },
+                { label: 'جلسات', href: '/panel/coach#sessions', icon: CalendarDays },
+                { label: 'هدف‌ها', href: '/panel/coach#goals', icon: FileText },
+            ];
+
+    const logout = () => {
+        clearIntroSessionRoleStorage();
+        router.post('/logout');
+    };
+
+    const parentSelector = isParent && parentNavChildren.length > 1 && (
+        <div className="mb-3 rounded-2xl border border-[#0B2F22]/30 bg-white p-3">
+            <div className="mb-2 text-xs font-black text-[#0F4730]">فرزند انتخاب‌شده</div>
+            <select
+                aria-label="انتخاب فرزند"
+                className="min-h-[42px] w-full rounded-xl border border-[#0B2F22]/32 bg-white px-3 py-2 text-xs font-bold text-[#0B261C]"
+                value={selected_child_id ? String(selected_child_id) : ''}
+                onChange={(event) => {
+                    if (event.target.value) {
+                        router.post(
+                            `/panel/parent/children/${event.target.value}/select`,
+                            {},
+                            { preserveScroll: true }
+                        );
+                    }
+                }}
+            >
+                {parentNavChildren.map((child) => (
+                    <option key={child.id} value={String(child.id)}>
+                        {child.name}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+
+    const renderNavLinks = () => (
+        <nav aria-label={`منوی ${title}`} className="flex flex-col gap-2">
+            {nav.map((item) => {
+                const cleanHref = item.href.split('#')[0];
+                const isActiveItem =
+                    !item.href.includes('#') &&
+                    (currentUrl === cleanHref ||
+                        (cleanHref.startsWith('/panel/parent/children/') &&
+                            currentUrl.startsWith('/panel/parent/children/')));
+                return (
+                    <Link
+                        key={item.label}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={isActiveItem ? 'page' : undefined}
+                        className={`catalog-portal-nav-item ${isActiveItem ? 'is-active' : ''}`}
+                    >
+                        <item.icon
+                            className={`size-4.5 shrink-0 ${
+                                isActiveItem ? 'text-[#F5CE85]' : 'text-[#0B261C]'
+                            }`}
+                            aria-hidden
+                        />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {!isActiveItem && (
+                            <ChevronLeft className="mr-auto size-4 text-[#163829]" aria-hidden />
+                        )}
+                    </Link>
+                );
+            })}
+
+            {isParent && (
+                <div className="mt-2 border-t border-[#0B2F22]/25 pt-2.5">
+                    <button
+                        type="button"
+                        aria-expanded={moreOpen}
+                        onClick={() => setMoreOpen((v) => !v)}
+                        className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#0B2F22]/26 bg-white px-3.5 py-2 text-xs font-black text-[#0B261C] transition-colors hover:border-[#C9652B]"
+                    >
+                        <span>بیشتر</span>
+                        <ChevronDown
+                            className={`size-4 shrink-0 text-[#0B261C] transition-transform motion-reduce:transition-none ${
+                                moreOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden
+                        />
+                    </button>
+
+                    {moreOpen && (
+                        <div className="mt-1.5 mr-2 flex flex-col gap-1.5 border-r-2 border-[#0B2F22]/25 pr-2.5">
+                            <Link
+                                href="/curriculum-roadmap"
+                                onClick={() => setOpen(false)}
+                                className="flex min-h-[42px] items-center gap-2.5 rounded-xl border border-[#0B2F22]/26 bg-white px-3 py-2 text-xs font-extrabold text-[#0B261C] hover:border-[#C9652B]"
+                            >
+                                <FileText className="size-4 text-[#0F4730]" aria-hidden />
+                                <span>راهروی ۱۲ در دوره</span>
+                            </Link>
+                            <Link
+                                href="/discover"
+                                onClick={() => setOpen(false)}
+                                className="flex min-h-[42px] items-center gap-2.5 rounded-xl border border-[#0B2F22]/26 bg-white px-3 py-2 text-xs font-extrabold text-[#0B261C] hover:border-[#C9652B]"
+                            >
+                                <LifeBuoy className="size-4 text-[#0F4730]" aria-hidden />
+                                <span>نقطهٔ شروع و پروندهٔ آینده</span>
+                            </Link>
+                            <Link
+                                href="/profile#settings"
+                                onClick={() => setOpen(false)}
+                                className="flex min-h-[42px] items-center gap-2.5 rounded-xl border border-[#0B2F22]/26 bg-white px-3 py-2 text-xs font-extrabold text-[#0B261C] hover:border-[#C9652B]"
+                            >
+                                <Settings className="size-4 text-[#0F4730]" aria-hidden />
+                                <span>تنظیمات و حریم خصوصی</span>
+                            </Link>
+                        </div>
+                    )}
+                </div>
+            )}
+        </nav>
+    );
+
+    const renderSidebarFooter = () => (
+        <div className="mt-auto border-t border-[#0B2F22]/25 pt-4">
+            <div className="mb-2.5 flex justify-center lg:hidden">
+                <DemoRoleSwitcher compact />
+            </div>
+            {parentSelector}
+            <Link
+                href="/"
+                onClick={() => setOpen(false)}
+                className="flex min-h-[42px] items-center gap-3 rounded-xl border border-[#0B2F22]/26 bg-white px-3.5 py-2 text-xs font-extrabold text-[#0B261C] transition hover:border-[#C9652B]"
+            >
+                <Globe className="size-4 text-[#0F4730]" aria-hidden /> مشاهده سایت اصلی
+            </Link>
+            <button
+                type="button"
+                onClick={logout}
+                className="mt-1.5 flex min-h-[42px] w-full cursor-pointer items-center gap-3 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-extrabold text-[#6E1414] transition hover:bg-rose-100"
+            >
+                <LogOut className="size-4" aria-hidden /> خروج از حساب
+            </button>
+        </div>
+    );
+
+    return (
+        <div
+            className="mobile-app-shell professional-shell professional-panel-shell catalog-portal-shell min-h-screen overflow-x-clip bg-[#FAF8F2] text-[#0B261C]"
+            dir="rtl"
+        >
+            <aside className="catalog-portal-sidebar fixed inset-y-0 right-0 z-40 hidden w-64 flex-col border-l border-[#0B2F22]/26 bg-[#F3F0E6] p-4 text-[#0B261C] lg:flex">
+                <Link href="/" className="mb-5 flex items-center gap-3 px-1">
+                    <span className="flex size-10 items-center justify-center rounded-xl border border-[#C9652B] bg-[#0B2F22] text-base font-black text-[#FAF8F2]">
+                        {isInstructor ? 'م' : isParent ? 'و' : 'ک'}
+                    </span>
+                    <span>
+                        <strong className="block text-sm font-black text-[#0B261C]">{title}</strong>
+                        <small className="text-xs font-extrabold text-[#163829]">{subtitle}</small>
+                    </span>
+                </Link>
+
+                <div className="ds-account-card mb-4 flex items-center gap-3 rounded-2xl border border-[#0B2F22]/32 bg-white p-3.5">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#C9652B] bg-[#0B2F22] text-sm font-black text-[#FAF8F2]">
+                        {auth.user?.name?.slice(0, 1) ?? '؟'}
+                    </span>
+                    <div className="min-w-0">
+                        <strong className="ds-account-card-title block truncate text-sm font-black text-[#0B261C]">
+                            {auth.user?.name}
+                        </strong>
+                        <span className="ds-account-card-meta text-xs font-extrabold text-[#163829]">
+                            {isInstructor ? 'مدرس' : isParent ? 'والد همراه' : 'کوچ همراه'}
+                        </span>
+                    </div>
+                </div>
+
+                <div className="min-h-0 flex-1 overflow-y-auto pb-2">{renderNavLinks()}</div>
+
+                {renderSidebarFooter()}
+            </aside>
+
+            {open && (
+                <div className="fixed inset-0 z-50 lg:hidden">
+                    <div
+                        className="absolute inset-0 bg-[#061C14]/55 backdrop-blur-[2px]"
+                        onClick={() => setOpen(false)}
+                    />
+                    <aside className="catalog-portal-sidebar absolute inset-y-0 right-0 flex w-80 max-w-[88vw] flex-col border-l border-[#0B2F22]/15 bg-[#F3F0E6] p-5 pb-[calc(6.2rem+env(safe-area-inset-bottom))] text-[#13221A] shadow-2xl">
+                        <div className="mb-5 flex items-center justify-between">
+                            <strong className="text-sm font-black text-[#0B2F22]">{title}</strong>
+                            <button
+                                type="button"
+                                onClick={() => setOpen(false)}
+                                aria-label="بستن منو"
+                                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border border-[#0B2F22]/15 bg-white text-[#0B2F22]"
+                            >
+                                <X className="size-5" />
+                            </button>
+                        </div>
+                        <div className="min-h-0 flex-1 overflow-y-auto pb-2">{renderNavLinks()}</div>
+                        {renderSidebarFooter()}
+                    </aside>
+                </div>
+            )}
+
+            <div className="min-w-0 lg:mr-64">
+                {/* Quiet Header: Only Name, «کمکت کنم؟», Conditional Notification, Profile */}
+                <header
+                    data-testid="panel-clean-header"
+                    className="catalog-portal-header sticky top-0 z-30 flex min-h-[4.25rem] items-center justify-between gap-3 border-b border-[var(--site-border)] bg-white px-4 py-2.5 dark:bg-[var(--site-surface)] md:px-8"
+                >
+                    <div className="flex min-w-0 items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setOpen(true)}
+                            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#C89A54] bg-[var(--site-card)] text-[var(--site-text)] lg:hidden"
+                            aria-label="باز کردن منو"
+                        >
+                            <Menu className="size-5" />
+                        </button>
+                        <h1 className="truncate text-sm font-black text-[var(--site-text)] md:text-base">
+                            سلام، {firstName}
+                        </h1>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                        <div className="hidden sm:flex">
+                            <DemoRoleSwitcher compact />
+                        </div>
+                        <PanelQuickHelper role={role} />
+
+                        {showNotificationBadge && (
+                            <Link
+                                href="/dashboard/notifications"
+                                data-testid="header-notifications-link"
+                                aria-label={`اعلان‌های خوانده‌نشده (${formatNumber(unread)})`}
+                                className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#C89A54]/70 bg-[var(--site-card)] text-[var(--site-text)] transition-colors hover:border-[#C89A54]"
+                            >
+                                <Bell className="size-4 text-[var(--site-primary-ink)]" aria-hidden />
+                                <span className="absolute -left-1 -top-1 flex min-w-5 h-5 items-center justify-center rounded-full bg-[#C9652B] px-1 text-[10px] font-black tabular-nums text-[#FFF5D9]">
+                                    {formatNumber(unread)}
+                                </span>
+                            </Link>
+                        )}
+
+                        <Link
+                            href="/profile"
+                            data-testid="header-profile-link"
+                            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#C89A54]/70 bg-[var(--site-card)] px-3 py-2 text-xs font-black text-[var(--site-text)] transition-colors hover:border-[#C89A54]"
+                        >
+                            <span className="flex size-6 items-center justify-center rounded-lg bg-[#0B2F22] text-[11px] font-black text-[#FFF5D9]">
+                                {firstName.slice(0, 1)}
+                            </span>
+                            <span className="hidden sm:inline">پروفایل</span>
+                        </Link>
+                    </div>
+                </header>
+
+                <main className="p-4 pb-28 md:p-8 lg:pb-10">{children}</main>
+            </div>
+
+            {!open && (
+                <MobileAppNav
+                    ariaLabel={`ناوبری موبایل ${title}`}
+                    items={
+                        isParent
+                            ? [
+                                  { label: 'امروز', href: '/panel/parent', icon: LayoutDashboard },
+                                  { label: 'مسیر', href: parentReportHref, icon: Users },
+                                  { label: 'پیام‌ها', href: '/dashboard/reminders', icon: Bell },
+                              ]
+                            : [
+                                  {
+                                      label: 'امروز',
+                                      href: isInstructor ? '/panel/instructor' : '/panel/coach',
+                                      icon: LayoutDashboard,
+                                  },
+                                  {
+                                      label: isInstructor ? 'یادگیرندگان' : 'جلسات',
+                                      href: isInstructor ? '#learners' : '#sessions',
+                                      icon: isInstructor ? Users : CalendarDays,
+                                  },
+                                  {
+                                      label: isInstructor ? 'گزارش' : 'هدف‌ها',
+                                      href: isInstructor ? '#analytics' : '#goals',
+                                      icon: isInstructor ? CalendarDays : FileText,
+                                  },
+                                  { label: 'پروفایل', href: '/profile', icon: Settings },
+                              ]
+                    }
+                />
+            )}
+        </div>
+    );
 }

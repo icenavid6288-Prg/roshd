@@ -18,6 +18,19 @@ import {
     defaultEarnedBadges,
     defaultNotificationSettings,
 } from './profileLogic';
+import {
+    DEFAULT_DYNAMIC_SITE_BUILDER_CONFIG,
+    type DynamicSiteBuilderConfig,
+} from './dynamicSiteBuilder';
+import {
+    applySiteThemeToDocument,
+    DEFAULT_SITE_THEME_CONFIG,
+    sanitizeLegacyThemeConfig,
+} from './siteThemeEngine';
+import {
+    DEFAULT_IN_APP_REMINDER_PREFERENCES,
+    type InAppReminderPreferences,
+} from './panelExperienceLogic';
 
 export interface DynamicGoalItem {
     id: number;
@@ -219,6 +232,10 @@ export interface DynamicAppState {
     vipSessions: DynamicVipSession[];
     vipStudents: DynamicVipStudent[];
     featureToggles: DynamicFeatureToggles;
+    themeColor?: string;
+    siteBuilder: DynamicSiteBuilderConfig;
+    completedReminderIds?: string[];
+    inAppReminderPrefs?: InAppReminderPreferences;
 }
 
 export const defaultDynamicFeatureToggles: DynamicFeatureToggles = {
@@ -240,132 +257,76 @@ export const defaultDynamicVipConfig: DynamicVipConfig = {
     title: 'طراحی آینده نوجوان (دوره جامع پریمیوم VIP)',
     subtitle: 'استعدادیابی، ساخت هویت مستقل، مهارت‌های زندگی و ترسیم نقشه راه آینده (حضوری + مجازی)',
     description:
-        'دوره پرچمدار و اختصاصی مرکز رشد ویژه نوجوانان ۱۲ تا ۱۸ سال. این دوره به صورت ترکیبی (کارگاه‌های عملی حضوری + جلسات پشتیبانی و آموزش آنلاین) برگزار می‌شود و هر دانش‌پذیر با مهر اختصاصی VIP تحت منتورینگ مستمر قرار می‌گیرد.',
+        'دوره پرچمدار و اختصاصی مرکز رشد ویژه نوجوانان ۱۳ تا ۲۰ سال. این دوره به صورت ترکیبی (کارگاه‌های عملی حضوری + جلسات پشتیبانی و آموزش آنلاین) برگزار می‌شود و هر دانش‌پذیر با مهر اختصاصی VIP تحت منتورینگ مستمر قرار می‌گیرد.',
     inPersonLocation: 'تهران، مرکز رشد دکتر بیدی — سالن کارگاه VIP طبقه ۲',
     onlinePlatform: 'اتاق اختصاصی آنلاین رشد ( اسکای‌روم / گوگل‌میت )',
     scheduleSummary: 'سه‌شنبه‌ها ساعت ۱۷:۰۰ (حضوری) و پنج‌شنبه‌ها ساعت ۱۸:۳۰ (مجازی)',
     autoSmsReminder: true,
     reminderLeadMinutes: 90,
-    price: 6800000,
-    discountPrice: 5400000,
-    capacity: 30,
+    price: 0,
+    discountPrice: 0,
+    capacity: 0,
     posterUrl: '/images/vip-teen-future.svg',
-    posterBadge: 'پوستر رسمی دوره VIP',
+    posterBadge: 'برنامه جامع ۱۲ مرحله‌ای VIP',
 };
 
 export const defaultDynamicVipFeatures: DynamicVipFeature[] = [
-    { id: 1, title: '۱۲ کارگاه حضوری پروژه‌محور و تعاملی', active: true },
-    { id: 2, title: '۸ وبینار و کلاس آنلاین تکمیلی و رفع اشکال', active: true },
-    { id: 3, title: 'آزمون جامع استعدادیابی و رغبت‌سنجی با گزارش اختصاصی', active: true },
-    { id: 4, title: '۴ جلسه کوچینگ فردی نوجوان و والدین با دکتر بیدی', active: true },
-    { id: 5, title: 'کارت عضویت و مهر طلایی VIP با اولویت رزرو و پشتیبانی', active: true },
-    { id: 6, title: 'سیستم هوشمند حضور و غیاب و گزارش ماهانه به والدین', active: true },
+    { id: 1, title: 'کارگاه‌های حضوری پروژه‌محور مطابق ۱۲ مرحله رشد', active: true },
+    { id: 2, title: 'کلاس‌ها و جلسات آنلاین تکمیلی و رفع اشکال', active: true },
+    { id: 3, title: 'آزمون جامع استعدادیابی و پروفایل خودشناسی', active: true },
+    { id: 4, title: 'جلسات کوچینگ و راهنمایی مسیر با دکتر بیدی', active: true },
+    { id: 5, title: 'کارت عضویت VIP با اولویت رزرو و پشتیبانی', active: true },
+    { id: 6, title: 'گزارش پیگیری حضور و پیشرفت ویژه خانواده‌ها', active: true },
 ];
 
 export const defaultDynamicVipSessions: DynamicVipSession[] = [
     {
         id: 101,
         number: 1,
-        title: 'کشف استعدادهای ذاتی و تحلیل نیمرخ روانشناختی نوجوان',
+        title: 'فاز ۱ — مرحله ۱: من کی هستم؟ (پروفایل خودشناسی کامل)',
         mode: 'in_person',
-        date: 'سه‌شنبه ۲ اردیبهشت ۱۴۰۴',
-        time: '۱۷:۰۰ تا ۱۹:۰۰',
-        locationOrLink: 'سالن کارگاه VIP مرکز رشد',
-        status: 'completed',
-        reminderSent: true,
+        date: 'به‌زودی اعلام می‌شود',
+        time: 'به‌زودی اعلام می‌شود',
+        locationOrLink: 'مرکز رشد دکتر بیدی',
+        status: 'upcoming',
+        reminderSent: false,
     },
     {
         id: 102,
         number: 2,
-        title: 'مهارت هدف‌گذاری، برنامه‌ریزی شخصی و مدیریت زمان',
+        title: 'فاز ۲ — مرحله ۲: من می‌توانم (دفترچه شواهد موفقیت و ذهنیت رشد)',
         mode: 'online',
-        date: 'پنج‌شنبه ۴ اردیبهشت ۱۴۰۴',
-        time: '۱۸:۳۰ تا ۲۰:۰۰',
-        locationOrLink: 'لینک مستقیم کلاس آنلاین VIP',
-        status: 'completed',
-        reminderSent: true,
+        date: 'به‌زودی اعلام می‌شود',
+        time: 'به‌زودی اعلام می‌شود',
+        locationOrLink: 'لینک کلاس آنلاین در پنل اعلام می‌شود',
+        status: 'upcoming',
+        reminderSent: false,
     },
     {
         id: 103,
         number: 3,
-        title: 'کارگاه عملی ارتباط مؤثر، عزت‌نفس و تصمیم‌گیری مستقل',
+        title: 'فاز ۲ — مرحله ۳: من خودم را مدیریت می‌کنم (تقویم هفتگی و عادت ۲۱ روزه)',
         mode: 'in_person',
-        date: 'سه‌شنبه ۹ اردیبهشت ۱۴۰۴',
-        time: '۱۷:۰۰ تا ۱۹:۰۰',
-        locationOrLink: 'سالن کارگاه VIP مرکز رشد',
+        date: 'به‌زودی اعلام می‌شود',
+        time: 'به‌زودی اعلام می‌شود',
+        locationOrLink: 'مرکز رشد دکتر بیدی',
         status: 'upcoming',
-        reminderSent: true,
+        reminderSent: false,
     },
     {
         id: 104,
         number: 4,
-        title: 'سواد مالی نوجوان، کارآفرینی و طراحی پروژه آینده من',
+        title: 'فاز ۵ و ۶ — مرحله ۱۲: تجربه واقعی بازار و خلق ارزش',
         mode: 'online',
-        date: 'پنج‌شنبه ۱۱ اردیبهشت ۱۴۰۴',
-        time: '۱۸:۳۰ تا ۲۰:۰۰',
-        locationOrLink: 'لینک مستقیم کلاس آنلاین VIP',
+        date: 'به‌زودی اعلام می‌شود',
+        time: 'به‌زودی اعلام می‌شود',
+        locationOrLink: 'لینک کلاس آنلاین در پنل اعلام می‌شود',
         status: 'upcoming',
         reminderSent: false,
     },
 ];
 
-export const defaultDynamicVipStudents: DynamicVipStudent[] = [
-    {
-        id: 1,
-        name: 'امیرعلی رضایی',
-        grade: 'پایه دهم',
-        phone: '۰۹۱۲۳۴۵۱۱۲۲',
-        vipCode: 'VIP-1404-101',
-        isVip: true,
-        attendanceRate: 100,
-        status: 'present_in_person',
-        checkInTime: '۱۶:۵۵',
-    },
-    {
-        id: 2,
-        name: 'سارا محمدی',
-        grade: 'پایه نهم',
-        phone: '۰۹۱۲۸۸۷۳۳۴۴',
-        vipCode: 'VIP-1404-102',
-        isVip: true,
-        attendanceRate: 95,
-        status: 'present_in_person',
-        checkInTime: '۱۷:۰۲',
-    },
-    {
-        id: 3,
-        name: 'پارسا کریمی',
-        grade: 'پایه یازدهم',
-        phone: '۰۹۳۵۴۴۱۲۲۱۱',
-        vipCode: 'VIP-1404-103',
-        isVip: true,
-        attendanceRate: 90,
-        status: 'present_online',
-        checkInTime: '۱۷:۰۵',
-    },
-    {
-        id: 4,
-        name: 'هلیا احمدوند',
-        grade: 'پایه هشتم',
-        phone: '۰۹۱۹۷۶۵۴۳۲۱',
-        vipCode: 'VIP-1404-104',
-        isVip: true,
-        attendanceRate: 85,
-        status: 'late',
-        checkInTime: '۱۷:۲۰',
-    },
-    {
-        id: 5,
-        name: 'ماهان صادقی',
-        grade: 'پایه دهم',
-        phone: '۰۹۱۲۵۵۵۹۹۸۸',
-        vipCode: 'VIP-1404-105',
-        isVip: true,
-        attendanceRate: 78,
-        status: 'absent',
-        checkInTime: '—',
-    },
-];
+export const defaultDynamicVipStudents: DynamicVipStudent[] = [];
 
 export const defaultDynamicCourses: DynamicCourseItem[] = [
     {
@@ -375,9 +336,9 @@ export const defaultDynamicCourses: DynamicCourseItem[] = [
         slug: 'designing-teen-future-vip',
         summary: 'دوره پرچمدار استعدادیابی، مهارت‌های زندگی و طراحی مسیر آینده نوجوانان (برگزاری ترکیبی حضوری و مجازی با مهر VIP).',
         description:
-            'این دوره اصلی‌ترین برنامه تحولی مرکز رشد برای نوجوانان است که شامل ۴ آیتم تخصصی با ۴ مدرس مجرب، کارگاه‌های حضوری، کلاس‌های آنلاین، چت مستقیم با مدرس هر آیتم و گروه اختصاصی دوره می‌باشد.',
-        price: 6800000,
-        discount_price: 5400000,
+            'این دوره اصلی‌ترین برنامه تحولی مرکز رشد برای نوجوانان است که شامل سرفصل‌های تخصصی با اساتید مجرب، کارگاه‌های حضوری، کلاس‌های آنلاین، چت مستقیم با مدرس و گروه اختصاصی دوره می‌باشد.',
+        price: 0,
+        discount_price: null,
         is_free: false,
         is_vip: true,
         is_published: true,
@@ -386,78 +347,77 @@ export const defaultDynamicCourses: DynamicCourseItem[] = [
         certificate_enabled: true,
         delivery_mode: 'حضوری + مجازی (ترکیبی)',
         level: 'پریمیوم VIP',
-        duration: '۴۰ ساعت',
-        duration_minutes: 2400,
-        lessons_count: 20,
-        students_count: 24,
-        max_students: 30,
-        rating: 5.0,
+        duration: 'برنامه ۱۲ مرحله‌ای',
+        duration_minutes: 0,
+        lessons_count: 12,
+        students_count: 0,
+        max_students: 0,
+        rating: 0,
         category: 'نوجوانان و والدین',
-        location: 'تهران، مرکز رشد دکتر بیدی — سالن کارگاه VIP طبقه ۲',
-        in_person_description: 'برگزاری کارگاه‌های حضوری پروژه‌محور سه‌شنبه‌ها ساعت ۱۷:۰۰ و جلسات آنلاین پنج‌شنبه‌ها ساعت ۱۸:۳۰ به همراه حضور و غیاب هوشمند و گزارش به والدین.',
-        schedule_summary: 'سه‌شنبه‌ها ساعت ۱۷:۰۰ (حضوری) و پنج‌شنبه‌ها ساعت ۱۸:۳۰ (مجازی)',
-        online_platform: 'اتاق اختصاصی آنلاین رشد ( اسکای‌روم / گوگل‌میت )',
+        location: 'مرکز رشد و کارآفرینی دکتر بیدی',
+        in_person_description: 'برگزاری کارگاه‌های حضوری و جلسات آنلاین مطابق برنامه ۱۲ مرحله‌ای در ۶ فاز با گزارش پیشرفت به والدین.',
+        schedule_summary: 'به‌زودی اعلام می‌شود',
+        online_platform: 'اتاق اختصاصی آنلاین رشد',
         thumbnail: '/images/vip-teen-future.svg',
         poster: '/images/vip-teen-future.svg',
-        posterTag: 'پوستر رسمی دوره VIP',
+        posterTag: 'برنامه جامع ۱۲ مرحله‌ای',
         posterGradient: 'linear-gradient(145deg, #10382B 0%, #1C5843 55%, #0D2A20 100%)',
-        instructors_count: 4,
+        instructors_count: 1,
         instructor: {
             id: 1,
-            name: '۴ مدرس تخصصی (دکتر بیدی و اساتید آیتم‌ها)',
-            title: 'تیم اساتید خودشناسی، هدف‌گذاری، ارتباطات و کارآفرینی',
+            name: 'دکتر علیرضا بیدی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
         },
         modules: [
             {
                 id: 1,
-                title: 'آیتم اول: خودشناسی و کشف استعدادهای نوجوان (حضوری + آنلاین)',
-                instructorName: 'دکتر محمدرضا صادقی',
-                instructorRole: 'متخصص روان‌شناسی نوجوان و استعدادیابی',
+                title: 'فاز ۱ — مرحله ۱: من کی هستم؟ (خودشناسی و کشف استعداد)',
+                instructorName: 'دکتر علیرضا بیدی',
+                instructorRole: 'راهبر برنامه طراحی آینده نوجوان',
                 lessons: [
-                    { id: 101, title: 'کشف استعدادهای ذاتی و نیمرخ روانشناختی (کارگاه حضوری)', duration: '۱۲۰ دقیقه', is_free: false },
-                    { id: 102, title: 'تحلیل آزمون رغبت‌سنجی و نقاط قوت (کلاس آنلاین)', duration: '۹۰ دقیقه', is_free: false },
+                    { id: 101, title: 'تدوین پروفایل خودشناسی کامل', duration: '—', is_free: false },
                 ],
             },
             {
                 id: 2,
-                title: 'آیتم دوم: مهارت هدف‌گذاری ۹۰ روزه و برنامه‌ریزی شخصی',
-                instructorName: 'استاد سارا کریمی',
-                instructorRole: 'کوچ برنامه‌ریزی و مدیریت زمان',
+                title: 'فاز ۲ — مراحل ۲ و ۳: من می‌توانم و من خودم را مدیریت می‌کنم',
+                instructorName: 'دکتر علیرضا بیدی',
+                instructorRole: 'راهبر برنامه طراحی آینده نوجوان',
                 lessons: [
-                    { id: 103, title: 'طراحی بوم نقشه راه ۹۰ روزه نوجوان (آنلاین)', duration: '۹۰ دقیقه', is_free: false },
-                    { id: 104, title: 'ساخت عادت‌های پایدار و تمرکز عمیق (کارگاه)', duration: '۱۲۰ دقیقه', is_free: false },
+                    { id: 103, title: 'دفترچه شواهد موفقیت و ذهنیت رشد', duration: '—', is_free: false },
+                    { id: 104, title: 'تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه', duration: '—', is_free: false },
                 ],
             },
             {
                 id: 3,
-                title: 'آیتم سوم: ارتباط مؤثر، عزت‌نفس و تصمیم‌گیری مستقل',
-                instructorName: 'دکتر امیرحسین نادری',
-                instructorRole: 'مدرس فن بیان، ارتباطات و رهبری نوجوان',
+                title: 'فاز ۳ و ۴ — ارتباطات، تاب‌آوری، سواد دیجیتال و هوش مصنوعی',
+                instructorName: 'دکتر علیرضا بیدی',
+                instructorRole: 'راهبر برنامه طراحی آینده نوجوان',
                 lessons: [
-                    { id: 105, title: 'کارگاه عملی عزت‌نفس و قاطعیت محترمانه (حضوری)', duration: '۱۲۰ دقیقه', is_free: false },
+                    { id: 105, title: 'ساختار ارائه ۳ دقیقه‌ای، نقشه مسیر هیجانی و پرامپت‌نویسی هوشمند', duration: '—', is_free: false },
                 ],
             },
             {
                 id: 4,
-                title: 'آیتم چهارم: سواد مالی نوجوان، کارآفرینی و پروژه آینده',
-                instructorName: 'مهندس نیما رحیمی',
-                instructorRole: 'منتور کارآفرینی و هوش مالی نوجوان',
+                title: 'فاز ۵ و ۶ — کشف مسیر، نمونه‌کار و خلق ارزش واقعی',
+                instructorName: 'دکتر علیرضا بیدی',
+                instructorRole: 'راهبر برنامه طراحی آینده نوجوان',
                 lessons: [
-                    { id: 106, title: 'طراحی اولین مینی‌پروژه کارآفرینی من (حضوری + آنلاین)', duration: '۱۲۰ دقیقه', is_free: false },
+                    { id: 106, title: 'نمونه اولیه و اولین درآمد آزمایشی یا ارزش‌آفرینی واقعی', duration: '—', is_free: false },
                 ],
             },
         ],
     },
     {
         id: 1,
-        title: 'دوره جامع استعدادیابی و طراحی مسیر شغلی (CliftonStrengths)',
-        subtitle: 'کشف ۵ استعداد غالب شما و تبدیل آن‌ها به مزیت رقابتی پایدار',
+        title: 'دوره جامع استعدادیابی و طراحی مسیر شغلی',
+        subtitle: 'کشف استعدادهای ذاتی و تبدیل آن‌ها به مسیر رشد پایدار',
         slug: 'clifton-strengths-career-mastery',
-        summary: 'کشف ۵ استعداد غالب شما و تبدیل آن‌ها به مزیت رقابتی پایدار در بازار کار و کسب‌وکار.',
-        description: 'در این دوره پروژه‌محور، با استفاده از متدولوژی گالوپ و جلسات کارگاهی، نقشه استعدادهای ذاتی خود را ترسیم کرده و مسیر شغلی ۵ ساله خود را با همراهی اساتید هر سرفصل طراحی می‌کنید.',
-        price: 2450000,
-        discount_price: 1890000,
+        summary: 'کشف استعدادهای ذاتی و تبدیل آن‌ها به مسیر تحصیلی و مهارتی شفاف در کنار نوجوانان ۱۳ تا ۲۰ سال.',
+        description: 'در این دوره، با تمرین‌های عملی خودشناسی، نقشه استعدادهای ذاتی ترسیم شده و مسیر یادگیری مرحله‌به‌مرحله طراحی می‌شود.',
+        price: 0,
+        discount_price: null,
         is_free: false,
         is_vip: false,
         is_published: true,
@@ -466,34 +426,34 @@ export const defaultDynamicCourses: DynamicCourseItem[] = [
         certificate_enabled: true,
         delivery_mode: 'آنلاین',
         level: 'مقدماتی تا پیشرفته',
-        duration: '۱۸ ساعت',
-        duration_minutes: 1080,
-        lessons_count: 24,
-        students_count: 1420,
-        rating: 4.9,
+        duration: 'به‌زودی اعلام می‌شود',
+        duration_minutes: 0,
+        lessons_count: 12,
+        students_count: 0,
+        rating: 0,
         category: 'استعدادیابی بزرگسالان',
-        thumbnail: '/images/growth-editorial.png',
-        poster: '/images/growth-editorial.png',
-        posterTag: 'پوستر دوره استعدادیابی',
+        thumbnail: '/images/vip-teen-future.svg',
+        poster: '/images/vip-teen-future.svg',
+        posterTag: 'دوره استعدادیابی',
         posterGradient: 'linear-gradient(145deg, #134434 0%, #1F684F 60%, #0E3125 100%)',
-        instructors_count: 3,
+        instructors_count: 1,
         instructor: {
             id: 1,
-            name: 'دکتر بیدی و ۲ مدرس همکار',
-            title: 'مدرس و کوچ ارشد استعدادیابی و کارآفرینی',
+            name: 'دکتر علیرضا بیدی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
         },
         modules: [],
     },
     {
         id: 2,
-        title: 'تربیت کوچ حرفه‌ای رشد و تحول فردی (سطح ۱ بین‌المللی)',
-        subtitle: 'آموزش مهارت‌های شنیدن فعال و هدایت جلسات کوچینگ طبق استانداردهای ICF',
+        title: 'مهارت‌های ارتباطی، فن بیان و ارائه نوجوان',
+        subtitle: 'آموزش ارتباط مؤثر، ساختار ارائه ۳ دقیقه‌ای و اعتمادبه‌نفس',
         slug: 'professional-life-coaching-level-1',
-        summary: 'آموزش مهارت‌های شنیدن فعال، پرسشگری قدرتمند و هدایت جلسات کوچینگ طبق استانداردهای ICF.',
-        description: 'دوره‌ای عملی همراه با سوپرویژن اختصاصی برای افرادی که می‌خواهند به عنوان کوچ حرفه‌ای فعالیت کنند یا مهارت‌های رهبری خود را ارتقا دهند.',
-        price: 4800000,
-        discount_price: 3950000,
+        summary: 'آموزش مهارت‌های شنیدن فعال، فن بیان و ساختار ارائه ۳ دقیقه‌ای در کارگاه‌های تعاملی.',
+        description: 'برنامه عملی برای تقویت مهارت‌های ارتباطی، سخنرانی و همکاری تیمی نوجوانان.',
+        price: 0,
+        discount_price: null,
         is_free: false,
         is_vip: false,
         is_published: true,
@@ -501,35 +461,35 @@ export const defaultDynamicCourses: DynamicCourseItem[] = [
         is_in_person: false,
         certificate_enabled: true,
         delivery_mode: 'آنلاین + کارگاه',
-        level: 'پیشرفته',
-        duration: '۳۲ ساعت',
-        duration_minutes: 1920,
-        lessons_count: 36,
-        students_count: 860,
-        rating: 4.95,
-        category: 'کوچینگ حرفه‌ای',
+        level: 'متوسط',
+        duration: 'به‌زودی اعلام می‌شود',
+        duration_minutes: 0,
+        lessons_count: 12,
+        students_count: 0,
+        rating: 0,
+        category: 'مهارت‌های انسانی',
         thumbnail: '/images/roshd-logo.png',
         poster: '/images/roshd-logo.png',
-        posterTag: 'پوستر دوره کوچینگ ICF',
+        posterTag: 'دوره ارتباطات و ارائه',
         posterGradient: 'linear-gradient(145deg, #19382E 0%, #275A48 60%, #112820 100%)',
-        instructors_count: 3,
+        instructors_count: 1,
         instructor: {
-            id: 2,
-            name: 'سارا رادمنش و اساتید سوپرویژن',
-            title: 'مستر کوچ بین‌المللی و مدرس ارتباطات',
+            id: 1,
+            name: 'دکتر علیرضا بیدی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
         },
         modules: [],
     },
     {
         id: 3,
-        title: 'هوش مالی، کارآفرینی و ساخت مدل کسب‌وکار شخصی',
-        subtitle: 'تبدیل مهارت‌ها و استعدادهای فردی به یک کسب‌وکار پایدار و مقیاس‌پذیر',
+        title: 'کارآفرینی نوجوان، سواد مالی و خلق ارزش واقعی',
+        subtitle: 'تبدیل مهارت‌ها و استعدادهای فردی به محصول آزمایشی و پروژه واقعی',
         slug: 'financial-intelligence-and-entrepreneurship',
-        summary: 'چگونه از مهارت‌ها و استعدادهای فردی خود یک کسب‌وکار پایدار و مقیاس‌پذیر بسازیم؟',
-        description: 'آموزش گام‌به‌گام اعتبارسنجی ایده، طراحی بوم مدل کسب‌وکار، قیمت‌گذاری خدمات آموزشی و مدیریت جریان نقدینگی.',
-        price: 1950000,
-        discount_price: 1490000,
+        summary: 'چگونه از مهارت‌ها و استعدادهای فردی خود پروژه واقعی و تجربه ارزش‌آفرینی بسازیم؟',
+        description: 'آموزش گام‌به‌گام کشف مسئله واقعی، طراحی محصول آزمایشی (MVP) و مدیریت مالی شخصی.',
+        price: 0,
+        discount_price: null,
         is_free: false,
         is_vip: false,
         is_published: true,
@@ -538,21 +498,21 @@ export const defaultDynamicCourses: DynamicCourseItem[] = [
         certificate_enabled: true,
         delivery_mode: 'آنلاین',
         level: 'متوسط',
-        duration: '۱۴ ساعت',
-        duration_minutes: 840,
-        lessons_count: 18,
-        students_count: 2150,
-        rating: 4.85,
+        duration: 'به‌زودی اعلام می‌شود',
+        duration_minutes: 0,
+        lessons_count: 12,
+        students_count: 0,
+        rating: 0,
         category: 'کارآفرینی',
         thumbnail: '/images/brand-logo.png',
         poster: '/images/brand-logo.png',
-        posterTag: 'پوستر دوره کارآفرینی',
+        posterTag: 'دوره کارآفرینی',
         posterGradient: 'linear-gradient(145deg, #1E3A2F 0%, #2B5444 60%, #13261F 100%)',
-        instructors_count: 2,
+        instructors_count: 1,
         instructor: {
             id: 1,
-            name: 'دکتر بیدی و مهندس رحیمی',
-            title: 'اساتید کارآفرینی و مدل کسب‌وکار',
+            name: 'دکتر علیرضا بیدی',
+            title: 'بنیان‌گذار مرکز رشد و کارآفرینی',
             avatar: '/images/brand-logo.png',
         },
         modules: [],
@@ -562,125 +522,76 @@ export const defaultDynamicCourses: DynamicCourseItem[] = [
 export const defaultDynamicGoals: DynamicGoalItem[] = [
     {
         id: 1,
-        title: 'تکمیل بوم هدف‌گذاری ۹۰ روزه و پروژه‌های طراحی آینده نوجوان',
-        category: 'دوره VIP آینده نوجوان',
-        dueDate: '۳۰ خرداد ۱۴۰۴',
-        totalTasks: 8,
-        completedTasks: 6,
+        title: 'تکمیل پروفایل خودشناسی کامل (فاز ۱ — مرحله ۱)',
+        category: 'مسیر ۱۲ مرحله‌ای رشد',
+        dueDate: 'بدون مهلت ثابت',
+        totalTasks: 4,
+        completedTasks: 2,
         status: 'in_progress',
     },
     {
         id: 2,
-        title: 'مطالعه کامل کتاب قطب‌نمای استعداد و انجام تمرین‌های خودشناسی',
-        category: 'کتاب‌خوان درون‌برنامه‌ای',
-        dueDate: '۱۵ اردیبهشت ۱۴۰۴',
-        totalTasks: 5,
-        completedTasks: 4,
+        title: 'ساخت دفترچه شواهد موفقیت و ذهنیت رشد (مرحله ۲)',
+        category: 'فاز ۲: عزت‌نفس و نظم شخصی',
+        dueDate: 'بدون مهلت ثابت',
+        totalTasks: 4,
+        completedTasks: 1,
         status: 'in_progress',
     },
     {
         id: 3,
-        title: 'اجرای ارائه ۳ دقیقه‌ای فن بیان و مذاکره در کارگاه حضوری',
-        category: 'آیتم ۳: ارتباط مؤثر',
-        dueDate: '۹ اردیبهشت ۱۴۰۴',
-        totalTasks: 4,
-        completedTasks: 4,
-        status: 'completed',
+        title: 'تنظیم تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه (مرحله ۳)',
+        category: 'فاز ۲: مدیریت شخصی',
+        dueDate: 'بدون مهلت ثابت',
+        totalTasks: 3,
+        completedTasks: 0,
+        status: 'in_progress',
     },
 ];
 
 export const defaultDynamicReminders: DynamicReminderItem[] = [
     {
         id: 1,
-        title: 'کلاس حضوری طراحی آینده نوجوان (سه‌شنبه‌ها)',
-        time: '۱۵:۳۰',
-        days: '۹۰ دقیقه قبل از کلاس',
-        channel: 'sms',
+        title: 'برنامه زمان‌بندی کلاس‌های حضوری (به‌زودی اعلام می‌شود)',
+        time: '—',
+        days: 'زمان‌بندی دوره پس از اطلاع‌رسانی فعال می‌شود',
+        channel: 'in_app',
         enabled: true,
     },
     {
         id: 2,
-        title: 'کلاس آنلاین طراحی آینده نوجوان (پنج‌شنبه‌ها)',
-        time: '۱۷:۰۰',
-        days: '۹۰ دقیقه قبل از کلاس',
-        channel: 'sms',
-        enabled: true,
-    },
-    {
-        id: 3,
-        title: 'ثبت ژورنال هدف‌گذاری ۹۰ روزه و مرور هفتگی',
-        time: '۲۱:۳۰',
-        days: 'شنبه‌ها و چهارشنبه‌ها',
+        title: 'مرور برنامه عادت ۲۱ روزه و ژورنال رشد',
+        time: '۲۱:۰۰',
+        days: 'هر شب',
         channel: 'in_app',
         enabled: true,
     },
 ];
 
-export const defaultDynamicReminderLogs: DynamicReminderLog[] = [
-    {
-        id: 101,
-        title: 'یادآوری کارگاه حضوری ارتباط مؤثر و عزت‌نفس (سه‌شنبه ساعت ۱۷:۰۰)',
-        recipient: '۰۹۱۲۳۴۵۶۷۸۹ (دانش‌پذیر و والدین)',
-        sentAt: 'امروز · ساعت ۱۵:۳۰',
-        channel: 'sms',
-        status: 'delivered',
-    },
-    {
-        id: 102,
-        title: 'ارسال کارنامه هفتگی حضور و پیشرفت دوره طراحی آینده به والدین',
-        recipient: '۰۹۱۲۱۱۱۲۲۳۳ (والدین)',
-        sentAt: 'دیروز · ساعت ۲۰:۰۰',
-        channel: 'sms',
-        status: 'delivered',
-    },
-];
+export const defaultDynamicReminderLogs: DynamicReminderLog[] = [];
 
 export const defaultDynamicSupportTickets: DynamicSupportTicket[] = [
     {
         id: 201,
-        subject: 'هماهنگی حضور در کارگاه سه‌شنبه طراحی آینده نوجوان',
-        department: 'آموزش و کارگاه‌های VIP',
-        priority: 'medium',
-        status: 'answered',
-        createdAt: '۱۰ اردیبهشت ۱۴۰۴',
-        messages: [
-            {
-                id: 'tk-m1',
-                sender: 'student',
-                senderName: 'نوید محمدی',
-                text: 'سلام وقت بخیر، برای کارگاه حضوری سه‌شنبه نیاز به همراه داشتن لپ‌تاپ هست یا فقط کتاب کار کافی است؟',
-                time: '۱۰ اردیبهشت · ۱۱:۲۰',
-            },
-            {
-                id: 'tk-m2',
-                sender: 'support',
-                senderName: 'پشتیبانی آموزش (خانم سعیدی)',
-                text: 'سلام نوید عزیز! همراه داشتن کتاب کار و بوم ۹۰ روزه کافی است؛ کاربرگ‌های کارگاه در سالن VIP تحویل شما می‌شود.',
-                time: '۱۰ اردیبهشت · ۱۱:۴۵',
-            },
-        ],
-    },
-    {
-        id: 202,
         subject: 'راهنمای استفاده از کتاب‌خوان و پلیر صوتی درون‌برنامه‌ای',
         department: 'پشتیبانی فنی اپلیکیشن',
         priority: 'low',
         status: 'answered',
-        createdAt: '۸ اردیبهشت ۱۴۰۴',
+        createdAt: 'ثبت‌شده در سیستم',
         messages: [
             {
                 id: 'tk-m3',
                 sender: 'student',
-                senderName: 'نوید محمدی',
+                senderName: 'دانش‌پذیر',
                 text: 'چطور می‌تونم فونت کتاب قطب‌نمای استعداد رو توی اپلیکیشن بزرگ‌تر کنم؟',
-                time: '۸ اردیبهشت · ۱۸:۱۰',
+                time: 'پاسخ‌داده‌شده',
             },
             {
                 id: 'tk-m4',
                 sender: 'support',
                 senderName: 'پشتیبانی فنی رشد',
                 text: 'در بالای صفحه کتاب‌خوان دکمه‌های A- و A+ و همچنین تغییر تم (روشن، کاغذی، شب) قرار دارد که تنظیمات شما را ذخیره می‌کند.',
-                time: '۸ اردیبهشت · ۱۸:۲۵',
+                time: 'پاسخ‌داده‌شده',
             },
         ],
     },
@@ -691,39 +602,39 @@ export const defaultDynamicLessons: DynamicLessonItem[] = [
         id: 1,
         courseSlug: 'designing-teen-future-vip',
         number: 1,
-        title: 'آشنایی با مدل استعدادهای کلیفتون و گاردنر',
-        duration: '۳۵ دقیقه',
-        videoSummary: 'در این جلسه تفاوت استعداد ذاتی، دانش و مهارت را بررسی می‌کنیم و نیمرخ روانشناختی خود را تحلیل می‌کنیم.',
+        title: 'مرحله ۱: من کی هستم؟ (پروفایل خودشناسی کامل)',
+        duration: '—',
+        videoSummary: 'شناخت علایق ذاتی، ارزش‌ها و نقاط قوت برای ساخت پروفایل خودشناسی کامل.',
         completed: true,
-        note: 'نقاط قوت تحلیلی و استراتژیک من در آزمون اول بالای ۸۵٪ بود.',
+        note: '',
     },
     {
         id: 2,
         courseSlug: 'designing-teen-future-vip',
         number: 2,
-        title: 'تفاوت استعداد، دانش و مهارت در انتخاب مسیر آینده',
-        duration: '۴۲ دقیقه',
-        videoSummary: 'چگونه علایق زودگذر را از استعدادهای ریشه‌ای تشخیص دهیم و انرژی خود را روی مهارت‌های کلیدی متمرکز کنیم.',
-        completed: true,
+        title: 'مرحله ۲: من می‌توانم (دفترچه شواهد موفقیت و ذهنیت رشد)',
+        duration: '—',
+        videoSummary: 'تقویت عزت‌نفس، ثبت شواهد موفقیت روزانه و ساخت ذهنیت رشد.',
+        completed: false,
         note: '',
     },
     {
         id: 3,
         courseSlug: 'designing-teen-future-vip',
         number: 3,
-        title: 'تحلیل ۵ استعداد غالب در محیط واقعی و پروژه‌های نوجوان',
-        duration: '۴۸ دقیقه',
-        videoSummary: 'بررسی موردی پروژه‌های دانش‌پذیران VIP و نحوه تبدیل استعداد به اولین پروژه عملی.',
+        title: 'مرحله ۳: من خودم را مدیریت می‌کنم (تقویم هفتگی و عادت ۲۱ روزه)',
+        duration: '—',
+        videoSummary: 'طراحی تقویم هفتگی متعادل و برنامه عادت ۲۱ روزه متناسب با هدف‌های نوجوان.',
         completed: false,
-        note: 'برای جلسه سه‌شنبه باید ۳ موقعیت واقعی مدرسه را یادداشت کنم.',
+        note: '',
     },
     {
         id: 4,
         courseSlug: 'designing-teen-future-vip',
         number: 4,
-        title: 'تدوین برنامه اقدام شخصی (Action Plan) و بوم ۹۰ روزه',
-        duration: '۵۰ دقیقه',
-        videoSummary: 'گام‌به‌گام تکمیل بوم هدف‌گذاری فصلی و تقسیم اهداف بزرگ به عادت‌های روزانه ۲۰ دقیقه‌ای.',
+        title: 'مرحله ۴: ارتباط با دیگران (ساختار ارائه ۳ دقیقه‌ای و فن بیان)',
+        duration: '—',
+        videoSummary: 'یادگیری ساختار ارائه ۳ دقیقه‌ای، گوش دادن فعال و ارتباط مؤثر با همسالان و خانواده.',
         completed: false,
         note: '',
     },
@@ -759,6 +670,9 @@ export function createInitialDynamicAppState(): DynamicAppState {
         vipSessions: defaultDynamicVipSessions,
         vipStudents: defaultDynamicVipStudents,
         featureToggles: defaultDynamicFeatureToggles,
+        siteBuilder: DEFAULT_DYNAMIC_SITE_BUILDER_CONFIG,
+        completedReminderIds: [],
+        inAppReminderPrefs: { ...DEFAULT_IN_APP_REMINDER_PREFERENCES },
     };
 }
 
@@ -914,11 +828,11 @@ export function saveCourseInState(
         level: courseInput.level ?? existing?.level ?? (isVip ? 'پریمیوم VIP' : 'مقدماتی'),
         duration: courseInput.duration ?? existing?.duration ?? `${durationHours} ساعت`,
         duration_minutes: durationMins,
-        lessons_count: courseInput.lessons_count ?? existing?.lessons_count ?? 16,
-        students_count: courseInput.students_count ?? existing?.students_count ?? 12,
+        lessons_count: courseInput.lessons_count ?? existing?.lessons_count ?? 12,
+        students_count: courseInput.students_count ?? existing?.students_count ?? 0,
         max_students:
             courseInput.max_students ?? existing?.max_students ?? (isVip ? 30 : 100),
-        rating: courseInput.rating ?? existing?.rating ?? 4.95,
+        rating: courseInput.rating ?? existing?.rating ?? 0,
         category: courseInput.category ?? existing?.category ?? 'نوجوانان و والدین',
         location:
             courseInput.location ??
@@ -1026,7 +940,7 @@ export function addGoalToState(
         id: Date.now(),
         title: cleanTitle,
         category: category.trim() || 'مسیر رشد شخصی',
-        dueDate: dueDate.trim() || 'تابستان ۱۴۰۴',
+        dueDate: dueDate.trim() || 'بدون مهلت ثابت',
         totalTasks: boundedTotal,
         completedTasks: 0,
         status: 'in_progress',
@@ -1223,17 +1137,97 @@ export function loadDynamicAppState(): DynamicAppState {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
+        const cleanText = (val: unknown, replacement = 'برنامه ۱۲ مرحله‌ای') => {
+            if (typeof val !== 'string') return '';
+            return val
+                .replace(/بوم هدف[‌\s]?گذاری ۹۰ روزه/g, 'برنامه ۱۲ مرحله‌ای رشد')
+                .replace(/هدف[‌\s]?گذاری ۹۰ روزه/g, 'نظم و برنامه‌ریزی')
+                .replace(/نقشه راه ۹۰ روزه/g, 'نقشه ۱۲ مرحله‌ای رشد')
+                .replace(/قابل جایگزینی با نمونه دوره جدید/g, '')
+                .replace(/۹۰ روزه/g, replacement);
+        };
+        const hasLegacyMonth = (val: unknown) =>
+            typeof val === 'string' && /(اردیبهشت|۱۴۰۴|۱۴۰۵|1404|1405)/.test(val);
+
+        const sanitizedGoals = Array.isArray(parsed.goals)
+            ? parsed.goals.map((g: any) => ({
+                  ...g,
+                  title: cleanText(g?.title),
+                  dueDate: hasLegacyMonth(g?.dueDate) ? 'بدون مهلت ثابت' : g?.dueDate || 'بدون مهلت ثابت',
+              }))
+            : fallback.goals;
+
+        const sanitizedSessions =
+            Array.isArray(parsed.vipSessions) && parsed.vipSessions.length > 0
+                ? parsed.vipSessions.map((s: any) => ({
+                      ...s,
+                      title: cleanText(s?.title),
+                      date: hasLegacyMonth(s?.date) ? 'به‌زودی اعلام می‌شود' : s?.date || 'به‌زودی اعلام می‌شود',
+                  }))
+                : fallback.vipSessions;
+
+        const rawCourses =
+            Array.isArray(parsed.courses) && parsed.courses.length > 0
+                ? parsed.courses.map((c: any) => ({
+                      ...c,
+                      title: cleanText(c?.title),
+                      subtitle: cleanText(c?.subtitle),
+                      summary: cleanText(c?.summary),
+                      price: 0,
+                      discount_price: null,
+                      students_count: 0,
+                      rating: 0,
+                  }))
+                : fallback.courses;
+
+        const seenCourseIds = new Set<number>();
+        const sanitizedCourses = rawCourses.filter((c: any) => {
+            const cid = Number(c?.id);
+            if (!cid || seenCourseIds.has(cid)) return false;
+            seenCourseIds.add(cid);
+            return true;
+        });
+
         return {
             ...fallback,
             ...parsed,
             userProfile: { ...fallback.userProfile, ...(parsed.userProfile || {}) },
             notifSettings: { ...fallback.notifSettings, ...(parsed.notifSettings || {}) },
-            vipConfig: { ...fallback.vipConfig, ...(parsed.vipConfig || {}) },
-            courses: Array.isArray(parsed.courses) && parsed.courses.length > 0 ? parsed.courses : fallback.courses,
-            vipFeatures: Array.isArray(parsed.vipFeatures) && parsed.vipFeatures.length > 0 ? parsed.vipFeatures : fallback.vipFeatures,
-            vipSessions: Array.isArray(parsed.vipSessions) && parsed.vipSessions.length > 0 ? parsed.vipSessions : fallback.vipSessions,
-            vipStudents: Array.isArray(parsed.vipStudents) && parsed.vipStudents.length > 0 ? parsed.vipStudents : fallback.vipStudents,
+            vipConfig: {
+                ...fallback.vipConfig,
+                ...(parsed.vipConfig || {}),
+                price: 0,
+                discountPrice: 0,
+                scheduleSummary:
+                    hasLegacyMonth(parsed.vipConfig?.scheduleSummary)
+                        ? 'به‌زودی اعلام می‌شود'
+                        : parsed.vipConfig?.scheduleSummary || fallback.vipConfig.scheduleSummary,
+            },
+            courses: sanitizedCourses,
+            goals: sanitizedGoals,
+            vipFeatures:
+                Array.isArray(parsed.vipFeatures) && parsed.vipFeatures.length > 0
+                    ? parsed.vipFeatures
+                    : fallback.vipFeatures,
+            vipSessions: sanitizedSessions,
+            vipStudents: [],
             featureToggles: { ...fallback.featureToggles, ...(parsed.featureToggles || {}) },
+            siteBuilder: parsed.siteBuilder
+                ? {
+                      ...fallback.siteBuilder,
+                      ...parsed.siteBuilder,
+                      theme: sanitizeLegacyThemeConfig(parsed.siteBuilder.theme),
+                      heroBox: { ...fallback.siteBuilder.heroBox, ...(parsed.siteBuilder.heroBox || {}) },
+                      roadmapBoxes: {
+                          ...fallback.siteBuilder.roadmapBoxes,
+                          ...(parsed.siteBuilder.roadmapBoxes || {}),
+                          enabledStepTypes: {
+                              ...fallback.siteBuilder.roadmapBoxes.enabledStepTypes,
+                              ...(parsed.siteBuilder.roadmapBoxes?.enabledStepTypes || {}),
+                          },
+                      },
+                  }
+                : fallback.siteBuilder,
         };
     } catch {
         return fallback;
@@ -1243,8 +1237,11 @@ export function loadDynamicAppState(): DynamicAppState {
 export function saveDynamicAppState(next: DynamicAppState, syncServer = true): void {
     if (typeof window === 'undefined') return;
     try {
+        applySiteThemeToDocument(next.siteBuilder?.theme);
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: next }));
+        queueMicrotask(() => {
+            window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: next }));
+        });
         if (syncServer) {
             fetch('/api/app-state', {
                 method: 'POST',
@@ -1261,7 +1258,13 @@ export function useDynamicAppStore() {
     );
 
     useEffect(() => {
+        applySiteThemeToDocument(appState.siteBuilder?.theme);
+    }, [appState.siteBuilder?.theme]);
+
+    useEffect(() => {
         if (typeof window === 'undefined') return;
+
+        applySiteThemeToDocument(loadDynamicAppState().siteBuilder?.theme);
 
         // Fetch latest server state on mount if localStorage wasn't initialized yet
         const hasLocal = Boolean(window.localStorage.getItem(STORAGE_KEY));
@@ -1278,6 +1281,13 @@ export function useDynamicAppStore() {
                             notifSettings: { ...fallback.notifSettings, ...(data.notifSettings || {}) },
                             vipConfig: { ...fallback.vipConfig, ...(data.vipConfig || {}) },
                             featureToggles: { ...fallback.featureToggles, ...(data.featureToggles || {}) },
+                            siteBuilder: data.siteBuilder
+                                ? {
+                                      ...fallback.siteBuilder,
+                                      ...data.siteBuilder,
+                                      theme: sanitizeLegacyThemeConfig(data.siteBuilder.theme),
+                                  }
+                                : fallback.siteBuilder,
                         };
                         setAppStateInternal(merged);
                         saveDynamicAppState(merged, false);
@@ -1289,15 +1299,20 @@ export function useDynamicAppStore() {
         const handleSync = (e: Event) => {
             const custom = e as CustomEvent<DynamicAppState>;
             if (custom.detail) {
+                applySiteThemeToDocument(custom.detail.siteBuilder?.theme);
                 setAppStateInternal(custom.detail);
             } else {
-                setAppStateInternal(loadDynamicAppState());
+                const loaded = loadDynamicAppState();
+                applySiteThemeToDocument(loaded.siteBuilder?.theme);
+                setAppStateInternal(loaded);
             }
         };
 
         const handleStorage = (e: StorageEvent) => {
             if (e.key === STORAGE_KEY) {
-                setAppStateInternal(loadDynamicAppState());
+                const loaded = loadDynamicAppState();
+                applySiteThemeToDocument(loaded.siteBuilder?.theme);
+                setAppStateInternal(loaded);
             }
         };
 

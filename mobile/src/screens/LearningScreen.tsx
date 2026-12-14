@@ -99,14 +99,9 @@ export function LearningScreen({ route, navigation }: Props) {
                     <Text style={[styles.errorTitle, { color: colors.text }]}>دسترسی محدود</Text>
                     <View style={{ marginTop: spacing.md, width: '100%', gap: spacing.sm }}>
                         <PrimaryButton
-                            title="فعال‌سازی دوره VIP"
-                            onPress={() =>
-                                navigation.navigate('Upsell', {
-                                    source: 'learning',
-                                    courseSlug: slug,
-                                })
-                            }
-                            icon="star"
+                            title="درخواست جلسه ارزیابی"
+                            onPress={() => navigation.navigate('AssessmentRequest')}
+                            icon="calendar-outline"
                         />
                         <PrimaryButton
                             title="بازگشت"

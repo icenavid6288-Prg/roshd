@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import {
-    Compass,
-    Sparkles,
-    CheckCircle2,
-    Brain,
-    Target,
-    Award,
-    TrendingUp,
     Users,
     ShieldCheck,
-    Zap,
 } from 'lucide-react';
+import {
+    GoalFocusIcon,
+    TalentCompassIcon,
+} from '@/Components/ui/StudioIcons';
 import { formatNumber } from '@/lib/format';
 import { vibrate } from '@/lib/haptics';
 
@@ -32,37 +28,36 @@ export default function TalentCompassHeroVisual() {
 
     return (
         <div className="relative mx-auto w-full max-w-lg lg:max-w-none">
-            {/* Ambient Lighting Behind Visual */}
-            <div className="pointer-events-none absolute -inset-4 rounded-[3rem] bg-gradient-to-tr from-emerald-500/20 via-amber-400/15 to-transparent blur-2xl" />
-
-            {/* Main Interactive Glassmorphic Card */}
-            <div className="relative overflow-hidden rounded-[2.5rem] border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-6 shadow-2xl backdrop-blur-2xl md:p-8">
+            {/* Main Interactive Editorial Card */}
+            <div className="relative overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 shadow-[var(--site-shadow-card)] md:p-8">
                 {/* Top Header of Card */}
-                <div className="flex items-center justify-between border-b border-white/10 pb-5">
+                <div className="flex items-center justify-between border-b border-[var(--site-border)] pb-5">
                     <div className="flex items-center gap-3">
-                        <span className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 font-black text-slate-950 shadow-md shadow-emerald-500/30">
-                            <Compass className="size-6" />
+                        <span className="flex size-11 items-center justify-center rounded-2xl bg-[var(--site-primary)] font-black text-[var(--site-primary-contrast)]">
+                            <TalentCompassIcon className="size-6" />
                         </span>
                         <div>
-                            <div className="flex items-center gap-1.5 text-xs font-black text-amber-300">
-                                <Sparkles className="size-3.5" />
-                                <span>سامانه هوشمند ارزیابی استعداد</span>
+                            <div className="flex items-center gap-1.5 text-xs font-black text-[var(--site-accent-ink)]">
+                                <GoalFocusIcon className="size-3.5" />
+                                <span>سامانه ارزیابی استعداد</span>
                             </div>
-                            <span className="text-xs font-bold text-white/60">
+                            <span className="text-xs font-bold text-[var(--site-text-muted)]">
                                 مدل تلفیقی گاردنر + هالند + MBTI
                             </span>
                         </div>
                     </div>
 
-                    <div className="flex rounded-xl bg-white/10 p-1 text-[0.68rem] font-bold">
+                    <div className="flex rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-1 text-[0.68rem] font-bold">
                         <button
                             type="button"
                             onClick={() => {
                                 vibrate();
                                 setActiveTab('radar');
                             }}
-                            className={`rounded-lg px-2.5 py-1 transition-all ${
-                                activeTab === 'radar' ? 'bg-emerald-500 text-slate-950 font-black shadow' : 'text-white/70 hover:text-white'
+                            className={`rounded-lg px-2.5 py-1 transition-all cursor-pointer ${
+                                activeTab === 'radar'
+                                    ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] font-black'
+                                    : 'text-[var(--site-text-muted)] hover:text-[var(--site-text)]'
                             }`}
                         >
                             کارنامه استعداد
@@ -73,8 +68,10 @@ export default function TalentCompassHeroVisual() {
                                 vibrate();
                                 setActiveTab('roadmap');
                             }}
-                            className={`rounded-lg px-2.5 py-1 transition-all ${
-                                activeTab === 'roadmap' ? 'bg-emerald-500 text-slate-950 font-black shadow' : 'text-white/70 hover:text-white'
+                            className={`rounded-lg px-2.5 py-1 transition-all cursor-pointer ${
+                                activeTab === 'roadmap'
+                                    ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)] font-black'
+                                    : 'text-[var(--site-text-muted)] hover:text-[var(--site-text)]'
                             }`}
                         >
                             نقشه رشد
@@ -86,25 +83,25 @@ export default function TalentCompassHeroVisual() {
                 {activeTab === 'radar' && (
                     <div className="mt-6 space-y-4">
                         <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-white/75">تحلیل هوش‌های ۸گانه هاوارد گاردنر:</span>
-                            <span className="font-mono text-emerald-300">نمره کل: ۹۲ / ۱۰۰</span>
+                            <span className="font-bold text-[var(--site-text-muted)]">تحلیل هوش‌های ۸گانه هاوارد گاردنر:</span>
+                            <span className="font-mono text-[var(--site-primary-ink)]">نمره کل: ۹۲ / ۱۰۰</span>
                         </div>
 
                         <div className="space-y-3">
                             {INTELLIGENCES.map((item) => (
                                 <div key={item.label} className="space-y-1.5">
                                     <div className="flex items-center justify-between text-[0.72rem] font-bold">
-                                        <span className={item.highlight ? 'text-amber-300 font-black' : 'text-white/80'}>
+                                        <span className={item.highlight ? 'text-[var(--site-accent-ink)] font-black' : 'text-[var(--site-text)]'}>
                                             {item.label}
                                         </span>
-                                        <span className="font-mono text-white/50">{formatNumber(item.score)}٪</span>
+                                        <span className="font-mono text-[var(--site-text-muted)]">{formatNumber(item.score)}٪</span>
                                     </div>
-                                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                                    <div className="h-2 w-full overflow-hidden rounded-full border border-[var(--site-border)] bg-[var(--site-card)]">
                                         <div
                                             className={`h-full rounded-full transition-all duration-700 ${
                                                 item.highlight
-                                                    ? 'bg-gradient-to-r from-amber-400 to-amber-300 shadow-[0_0_8px_#f59e0b]'
-                                                    : 'bg-gradient-to-r from-emerald-500 to-emerald-400'
+                                                    ? 'bg-[var(--site-accent)]'
+                                                    : 'bg-[var(--site-primary)]'
                                             }`}
                                             style={{ width: `${item.score}%` }}
                                         />
@@ -114,12 +111,12 @@ export default function TalentCompassHeroVisual() {
                         </div>
 
                         {/* Top Match Tag */}
-                        <div className="mt-4 flex items-center justify-between rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3.5 text-xs text-amber-200">
-                            <div className="flex items-center gap-2">
-                                <Zap className="size-4 text-amber-400" />
+                        <div className="mt-4 flex items-center justify-between rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-3.5 text-xs">
+                            <div className="flex items-center gap-2 text-[var(--site-accent-ink)]">
+                                <GoalFocusIcon className="size-4" />
                                 <span>پیشنهاد اولویت انتخاب رشته:</span>
                             </div>
-                            <span className="font-black text-white">ریاضی و معماری / طراحی نوآورانه</span>
+                            <span className="font-black text-[var(--site-text)]">ریاضی و معماری / طراحی نوآورانه</span>
                         </div>
                     </div>
                 )}
@@ -135,17 +132,19 @@ export default function TalentCompassHeroVisual() {
                         ].map((m) => (
                             <div
                                 key={m.step}
-                                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs"
+                                className="flex items-center justify-between rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-3 text-xs"
                             >
                                 <div className="flex items-center gap-2.5">
                                     <span className={`flex size-6 items-center justify-center rounded-lg text-[0.7rem] font-black ${
-                                        m.done ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-white'
+                                        m.done
+                                            ? 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)]'
+                                            : 'border border-[var(--site-border)] bg-[var(--site-surface)] text-[var(--site-text)]'
                                     }`}>
                                         {m.step}
                                     </span>
-                                    <span className="font-bold text-white/90">{m.title}</span>
+                                    <span className="font-bold text-[var(--site-text)]">{m.title}</span>
                                 </div>
-                                <span className={`text-[0.68rem] font-black ${m.done ? 'text-emerald-400' : 'text-amber-300'}`}>
+                                <span className={`text-[0.68rem] font-black ${m.done ? 'text-[var(--site-primary-ink)]' : 'text-[var(--site-accent-ink)]'}`}>
                                     {m.status}
                                 </span>
                             </div>
@@ -153,20 +152,20 @@ export default function TalentCompassHeroVisual() {
                     </div>
                 )}
 
-                {/* Bottom Floating Social Trust Chips */}
-                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/10 pt-5">
-                    <div className="flex items-center gap-2.5 rounded-2xl bg-white/[0.04] p-3">
-                        <Users className="size-4 text-emerald-400" />
+                {/* Bottom Trust Chips */}
+                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-[var(--site-border)] pt-5">
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-3">
+                        <Users className="size-4 text-[var(--site-primary-ink)]" />
                         <div>
-                            <div className="text-xs font-black text-white">+۱٬۰۲۵ نفر</div>
-                            <div className="text-[0.62rem] text-white/50">دانش‌آموز هدایت‌شده</div>
+                            <div className="text-xs font-black text-[var(--site-text)]">+۱٬۰۲۵ نفر</div>
+                            <div className="text-[0.62rem] text-[var(--site-text-muted)]">دانش‌آموز هدایت‌شده</div>
                         </div>
                     </div>
-                    <div className="flex items-center gap-2.5 rounded-2xl bg-white/[0.04] p-3">
-                        <ShieldCheck className="size-4 text-amber-300" />
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--site-border)] bg-[var(--site-card)] p-3">
+                        <ShieldCheck className="size-4 text-[var(--site-accent-ink)]" />
                         <div>
-                            <div className="text-xs font-black text-white">۹۷٪ رضایت</div>
-                            <div className="text-[0.62rem] text-white/50">تضمین بازگشت وجه</div>
+                            <div className="text-xs font-black text-[var(--site-text)]">۹۷٪ رضایت</div>
+                            <div className="text-[0.62rem] text-[var(--site-text-muted)]">تضمین بازگشت وجه</div>
                         </div>
                     </div>
                 </div>

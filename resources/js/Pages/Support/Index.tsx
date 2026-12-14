@@ -91,7 +91,7 @@ export default function SupportIndex() {
             <Head title="پشتیبانی" />
             <div className="mx-auto flex max-w-7xl flex-col gap-7">
                 {feedback && (
-                    <div className="flex items-center gap-2 rounded-2xl bg-[#123E30] px-5 py-3 text-xs font-black text-[#D6F39A] shadow-soft">
+                    <div className="flex items-center gap-2 rounded-2xl border border-[var(--site-primary)] bg-[var(--site-surface)] px-5 py-3 text-xs font-black text-[var(--site-primary-ink)] shadow-[var(--site-shadow-card)]">
                         <CheckCircle2 className="size-4" />
                         <span>{feedback}</span>
                     </div>
@@ -194,7 +194,7 @@ export default function SupportIndex() {
                                                             className={`rounded-xl p-3 text-xs ${
                                                                 m.sender === 'student'
                                                                     ? 'bg-brand-50 text-navy'
-                                                                    : 'bg-[#123E30] text-white'
+                                                                    : 'bg-[var(--site-primary)] text-[var(--site-primary-contrast)]'
                                                             }`}
                                                         >
                                                             <div className="flex items-center justify-between font-black text-[11px] mb-1">

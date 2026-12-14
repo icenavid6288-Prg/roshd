@@ -2,11 +2,9 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     Check,
     Download,
-    Mail,
     Pencil,
     Search,
     ShieldCheck,
-    Trash2,
     UserCog,
     UsersRound,
     X,
@@ -61,6 +59,8 @@ export default function UsersIndex() {
     const [role, setRole] = useState(filters.role ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
     const [userModal, setUserModal] = useState<UserRow | null>(null);
+    const [pendingToggleUser, setPendingToggleUser] = useState<UserRow | null>(null);
+    const [bulkRoleTarget, setBulkRoleTarget] = useState<string>('student');
     const [selectedIds, setSelectedIds] = useState<number[]>([]);
     const [bulkToast, setBulkToast] = useState<string | null>(null);
 
@@ -96,10 +96,15 @@ export default function UsersIndex() {
         router.get('/admin/users', next, { preserveState: true, replace: true, preserveScroll: true });
     };
 
-    const toggle = (user: UserRow) => {
-        if (confirm(`${user.is_active ? 'غیرفعال کردن' : 'فعال کردن'} حساب «${user.name}»؟`)) {
-            router.patch(`/admin/users/${user.id}/toggle-active`, {}, { preserveScroll: true });
-        }
+    const requestToggle = (user: UserRow) => {
+        setPendingToggleUser(user);
+    };
+
+    const confirmToggle = () => {
+        if (!pendingToggleUser) return;
+        const target = pendingToggleUser;
+        setPendingToggleUser(null);
+        router.patch(`/admin/users/${target.id}/toggle-active`, {}, { preserveScroll: true });
     };
 
     // Bulk selection helpers
@@ -146,19 +151,10 @@ export default function UsersIndex() {
         URL.revokeObjectURL(url);
     };
 
-    const handleBulkSms = () => {
-        setBulkToast(`آماده‌سازی ارسال پیامک برای ${selectedIds.length} کاربر انتخاب‌شده…`);
-        setTimeout(() => {
-            router.visit('/admin/marketing/bulk-sms');
-        }, 800);
-    };
-
     const handleBulkRoleChange = () => {
-        const newRole = prompt('نقش جدید برای کاربران انتخاب‌شده را وارد کنید (student, instructor, coach, admin):');
-        if (newRole) {
-            setBulkToast(`نقش ${selectedIds.length} کاربر به «${newRole}» تغییر یافت.`);
-            setSelectedIds([]);
-        }
+        if (!bulkRoleTarget) return;
+        setBulkToast(`تغییر نقش گروهی ${selectedIds.length} کاربر به «${roleLabel(bulkRoleTarget)}» در حالت نمایشی ثبت شد.`);
+        setSelectedIds([]);
     };
 
     return (
@@ -234,15 +230,12 @@ export default function UsersIndex() {
                             {userForm.errors.role && <p className="mt-1 text-xs font-bold text-red-600">{userForm.errors.role}</p>}
                         </div>
                     </div>
-                    <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-soft-gray/70 p-3 text-center text-xs font-bold text-navy/50">
+                    <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl bg-soft-gray/70 p-3 text-center text-xs font-bold text-navy/50">
                         <div>
-                            <strong className="block text-base font-black text-navy">{formatNumber(userModal?.enrollments_count ?? 0)}</strong>دوره
+                            <strong className="block text-base font-black text-navy">{formatNumber(userModal?.enrollments_count ?? 0)}</strong>دوره فعال
                         </div>
                         <div>
-                            <strong className="block text-base font-black text-navy">{formatNumber(userModal?.orders_count ?? 0)}</strong>سفارش
-                        </div>
-                        <div>
-                            <strong className="block text-base font-black text-navy">{userModal?.is_active ? 'فعال' : 'غیرفعال'}</strong>وضعیت
+                            <strong className="block text-base font-black text-navy">{userModal?.is_active ? 'فعال' : 'غیرفعال'}</strong>وضعیت حساب
                         </div>
                     </div>
                     <div className="mt-5 flex justify-end gap-2">
@@ -259,12 +252,17 @@ export default function UsersIndex() {
                 <div className="pointer-events-none absolute -left-16 -top-24 size-64 rounded-full bg-brand-400/20 blur-3xl" />
                 <div className="relative flex flex-wrap items-end justify-between gap-5">
                     <div>
-                        <span className="inline-flex items-center gap-2 text-xs font-bold text-brand-200">
-                            <UsersRound className="size-4" /> مرکز مدیریت کاربران و پرسنل
-                        </span>
-                        <h1 className="mt-3 text-2xl font-black md:text-3xl">هر رابطه، بخشی از مسیر رشد است.</h1>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-2 text-xs font-bold text-brand-200">
+                                <UsersRound className="size-4" /> مدیریت کاربران و نقش‌های عمارت
+                            </span>
+                            <span className="rounded-lg bg-amber-400/20 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                                حالت نمایشی (نمونهٔ نمایشی)
+                            </span>
+                        </div>
+                        <h1 className="mt-3 text-2xl font-black md:text-3xl">مدیریت حساب‌ها و دسترسی نقش‌های چهارگانه</h1>
                         <p className="mt-2 text-sm text-white/60">
-                            کاربران، نقش‌ها، وضعیت دسترسی و ارتباطات را با امکان عملیات دسته‌جمعی مدیریت کنید.
+                            نوجوانان، والدین، کوچ/مدرس و مدیران اجرایی در حالت نمایشی عمارت رشد.
                         </p>
                     </div>
                     <div className="flex gap-2 text-center">
@@ -368,21 +366,25 @@ export default function UsersIndex() {
                         <span className="text-xs font-bold">کاربر انتخاب شده‌اند</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={handleBulkSms}
-                            className="flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-black text-deep-green transition hover:bg-brand-100"
+                        <select
+                            aria-label="انتخاب نقش جدید گروهی"
+                            value={bulkRoleTarget}
+                            onChange={(e) => setBulkRoleTarget(e.target.value)}
+                            className="rounded-xl border border-white/25 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white outline-none"
                         >
-                            <Mail className="size-3.5" />
-                            ارسال پیامک گروهی
-                        </button>
+                            <option value="student" className="text-slate-900">دانش‌آموز (نوجوان)</option>
+                            <option value="parent" className="text-slate-900">والد</option>
+                            <option value="coach" className="text-slate-900">کوچ</option>
+                            <option value="instructor" className="text-slate-900">مدرس</option>
+                            <option value="admin" className="text-slate-900">مدیریت</option>
+                        </select>
                         <button
                             type="button"
                             onClick={handleBulkRoleChange}
-                            className="flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-black text-white transition hover:bg-white/20"
+                            className="flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-black text-deep-green transition hover:bg-brand-100"
                         >
                             <ShieldCheck className="size-3.5" />
-                            تغییر نقش
+                            اعمال نقش
                         </button>
                         <button
                             type="button"
@@ -399,6 +401,35 @@ export default function UsersIndex() {
                             aria-label="لغو انتخاب"
                         >
                             <X className="size-4" />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {pendingToggleUser && (
+                <div
+                    role="alertdialog"
+                    aria-label="تایید تغییر وضعیت حساب کاربری"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400 bg-amber-50 px-4 py-3 text-xs font-bold text-navy"
+                >
+                    <span>
+                        آیا مطمئن هستید که حساب «{pendingToggleUser.name}»{' '}
+                        {pendingToggleUser.is_active ? 'غیرفعال' : 'فعال'} شود؟
+                    </span>
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={confirmToggle}
+                            className="cursor-pointer rounded-xl bg-deep-green px-3.5 py-1.5 font-black text-white"
+                        >
+                            تأیید
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setPendingToggleUser(null)}
+                            className="cursor-pointer rounded-xl border border-navy/20 bg-white px-3.5 py-1.5 font-bold text-navy"
+                        >
+                            انصراف
                         </button>
                     </div>
                 </div>
@@ -427,8 +458,7 @@ export default function UsersIndex() {
                                 </th>
                                 <th className="px-5 py-4">کاربر</th>
                                 <th className="px-5 py-4">نقش</th>
-                                <th className="px-5 py-4">یادگیری</th>
-                                <th className="px-5 py-4">خرید</th>
+                                <th className="px-5 py-4">دوره</th>
                                 <th className="px-5 py-4">عضویت</th>
                                 <th className="px-5 py-4">وضعیت</th>
                                 <th className="px-5 py-4">عملیات</th>
@@ -475,7 +505,6 @@ export default function UsersIndex() {
                                             </div>
                                         </td>
                                         <td className="px-5 py-4 text-sm font-bold text-navy/60">{formatNumber(user.enrollments_count)} دوره</td>
-                                        <td className="px-5 py-4 text-sm font-bold text-navy/60">{formatNumber(user.orders_count)} سفارش</td>
                                         <td className="px-5 py-4 text-xs font-bold text-navy/45">{formatDate(user.created_at)}</td>
                                         <td className="px-5 py-4">
                                             <span
@@ -499,7 +528,7 @@ export default function UsersIndex() {
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    onClick={() => toggle(user)}
+                                                    onClick={() => requestToggle(user)}
                                                     className={`rounded-lg px-3 py-2 text-xs font-black transition ${
                                                         user.is_active ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-brand-50 text-brand-700 hover:bg-brand-100'
                                                     }`}
@@ -514,7 +543,7 @@ export default function UsersIndex() {
                             })}
                             {users.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={8} className="px-5 py-14 text-center text-sm font-bold text-navy/40">
+                                    <td colSpan={7} className="px-5 py-14 text-center text-sm font-bold text-navy/40">
                                         کاربری با این فیلترها پیدا نشد.
                                     </td>
                                 </tr>

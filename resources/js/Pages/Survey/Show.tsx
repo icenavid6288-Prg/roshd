@@ -1,6 +1,7 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardList, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardList } from 'lucide-react';
 import { type FormEvent } from 'react';
+import { TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import type { PageProps } from '@/types';
 
 type AnswerValue = string | number | string[];
@@ -74,7 +75,7 @@ export default function SurveyShow() {
 
         {survey.poster_url && <section className="overflow-hidden rounded-[2rem] bg-white shadow-lift ring-1 ring-navy/5"><img src={survey.poster_url} alt={survey.title} className="max-h-[28rem] w-full object-cover" /></section>}
 
-        <section className="relative overflow-hidden rounded-[2rem] bg-deep-gradient p-6 text-white shadow-lift md:p-9"><div className="pointer-events-none absolute -left-16 -top-16 size-64 rounded-full bg-brand-400/20 blur-3xl" /><div className="relative"><div className="flex items-center gap-2 text-xs font-black text-brand-200"><Sparkles className="size-4" /> دیدگاه شما برای ما مهم است</div><h2 className="mt-3 text-2xl font-black leading-relaxed md:text-3xl">{survey.title}</h2>{survey.description && <p className="mt-3 text-sm leading-8 text-white/65">{survey.description}</p>}{survey.welcome_message && <p className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3 text-sm leading-7 text-white/80">{survey.welcome_message}</p>}</div></section>
+        <section className="relative overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-[var(--site-shadow-card)] md:p-9"><div className="relative"><div className="flex items-center gap-2 text-xs font-black text-[var(--site-accent-ink)]"><TalentCompassIcon className="size-4" /> دیدگاه شما برای ما مهم است</div><h2 className="mt-3 text-2xl font-black leading-relaxed md:text-3xl">{survey.title}</h2>{survey.description && <p className="mt-3 text-sm leading-8 text-[var(--site-text-muted)]">{survey.description}</p>}{survey.welcome_message && <p className="mt-4 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] p-3 text-sm leading-7 text-[var(--site-text)]">{survey.welcome_message}</p>}</div></section>
 
         {completed ? <section className="rounded-[2rem] bg-white p-8 text-center shadow-soft ring-1 ring-navy/5 md:p-12"><CheckCircle2 className="mx-auto size-16 text-emerald-500" /><h2 className="mt-5 text-2xl font-black text-navy">نظرسنجی تکمیل شد</h2><p className="mx-auto mt-3 max-w-lg text-sm leading-8 text-navy/55">{survey.completion_message}</p>{survey.completion_redirect && <a href={survey.completion_redirect} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-black text-white hover:bg-brand-700">ادامه در سایت <ArrowLeft className="size-4" /></a>}</section>
         : questions.length > 0 ? <form onSubmit={submit} className="flex flex-col gap-5">

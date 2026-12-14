@@ -1,56 +1,38 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import BrandLogo from '@/Components/BrandLogo';
 import FlashToast from '@/Components/FlashToast';
-import ThemeToggle from '@/Components/ThemeToggle';
-import PanelHelpGuide from '@/Components/PanelHelpGuide';
-import PwaInstallPrompt from '@/Components/PwaInstallPrompt';
+import PanelQuickHelper from '@/Components/Panel/PanelQuickHelper';
 import AdminCommandPalette from '@/Components/AdminCommandPalette';
 import AdminNotificationsPopover from '@/Components/AdminNotificationsPopover';
+import DemoRoleSwitcher from '@/Components/DemoRoleSwitcher';
+import { DEMO_MODE_BANNER_LABEL } from '@/lib/mansionDemoAuth';
+import MobileAppNav from '@/Components/MobileAppNav';
 import {
-    Award,
-    BarChart3,
-    BellRing,
-    Bot,
     BookOpen,
-    Boxes,
+    CalendarDays,
     ChevronDown,
-    ChevronRight,
-    ClipboardList,
-    ClipboardPen,
-    CreditCard,
-    FileText,
     FolderTree,
     GraduationCap,
-    Headphones,
-    Headset,
     HeartHandshake,
-    Image,
     LayoutDashboard,
     ListChecks,
     LogOut,
-    Mail,
-    Megaphone,
     Menu as MenuIcon,
-    MessageSquare,
-    MessageSquareQuote,
     NotebookPen,
-    Package,
     PanelLeftClose,
     PanelLeftOpen,
     PanelTop,
-    Receipt,
     Search,
     Settings,
     ShieldCheck,
-    ShoppingBag,
+    SlidersHorizontal,
     Target,
-    Ticket,
-    UserRound,
     Users,
     UsersRound,
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { clearIntroSessionRoleStorage } from '@/lib/authSecurity';
 
 interface AdminLayoutProps {
     children: ReactNode;
@@ -75,92 +57,47 @@ type NavGroup = {
 const nav: NavGroup[] = [
     {
         id: 'overview',
-        section: 'داشبورد و آمار کلان',
+        section: 'نمای کلی و راهبری',
         items: [
-            { title: 'داشبورد تحلیلی', href: '/admin', icon: LayoutDashboard, exact: true },
-            { title: 'داشبورد CRM و فروش', href: '/admin/crm', icon: Target, permission: 'view leads' },
-            { title: 'گزارش‌ها و خروجی آماری', href: '/admin/reports', icon: BarChart3, permission: 'view reports' },
-            { title: 'لاگ فعالیت مدیران', href: '/admin/audit-logs', icon: ShieldCheck, permission: 'view reports' },
+            { title: 'نمای کلی عمارت', href: '/admin', icon: LayoutDashboard, exact: true },
+            { title: 'دفتر عملیات عمارت (CRM)', href: '/crm', icon: UsersRound, permission: 'view leads' },
+            { title: 'درخواست‌های جلسهٔ ارزیابی', href: '/admin/leads', icon: Users, permission: 'view leads' },
         ],
     },
     {
         id: 'academy',
-        section: 'آموزش و آکادمی',
+        section: 'دوره و محتوا',
         items: [
-            { title: 'دوره‌ها و دوره پریمیوم VIP', href: '/admin/courses', icon: GraduationCap, permission: 'view courses' },
-            { title: 'سرفصل‌ها و ماژول‌های دوره', href: '/admin/content/modules', icon: FolderTree, permission: 'view lessons' },
-            { title: 'جلسات و درس‌های ویدئویی', href: '/admin/content/lessons', icon: BookOpen, permission: 'view lessons' },
-            { title: 'فعال‌سازی دوره دانش‌پذیران', href: '/admin/content/enrollments', icon: Users, permission: 'view courses' },
-            { title: 'آزمون‌ها و کوئیزها', href: '/admin/quizzes', icon: ListChecks, permission: 'view lessons' },
-            { title: 'تکالیف دانش‌آموزان', href: '/admin/assignments', icon: NotebookPen, permission: 'view lessons' },
-            { title: 'گواهینامه‌های پایان دوره', href: '/admin/certificates', icon: Award, permission: 'view certificates' },
+            { title: 'دورهٔ «طراحی آینده نوجوان»', href: '/admin/courses', icon: GraduationCap, permission: 'view courses' },
+            { title: 'ویرایشگر ۱۲ مرحله (استودیو مدرس)', href: '/panel/instructor', icon: BookOpen, permission: 'view lessons' },
+            { title: 'تکالیف و خروجی‌های مسیر', href: '/admin/assignments', icon: NotebookPen, permission: 'view lessons' },
+            { title: 'ساختار ۱۲ مرحله در راهرو', href: '/curriculum-roadmap', icon: FolderTree },
         ],
     },
     {
-        id: 'coaching',
-        section: 'کوچینگ و استعدادیابی',
+        id: 'sessions',
+        section: 'جلسه، ظرفیت و همراهی',
         items: [
-            { title: 'جلسات مشاوره و کوچینگ', href: '/admin/content/coaching', icon: HeartHandshake, permission: 'view coaching' },
-            { title: 'خدمات مرکز', href: '/admin/content/services', icon: Boxes, permission: 'view services' },
-            { title: 'پرونده نوجوانان و والدین', href: '/admin/content/students', icon: UsersRound, permission: 'view students' },
-            { title: 'فرم‌های استعدادیابی (پرسلاین)', href: '/admin/persline', icon: ClipboardPen, permission: 'view surveys' },
-            { title: 'نظرسنجی‌های مراجعین', href: '/admin/surveys', icon: ClipboardList, permission: 'view surveys' },
-        ],
-    },
-    {
-        id: 'shop',
-        section: 'فروشگاه و سفارش‌ها',
-        items: [
-            { title: 'محصولات و کتاب‌ها', href: '/admin/content/products', icon: ShoppingBag, permission: 'view products' },
-            { title: 'پادکست مسیر آینده', href: '/admin/content/podcasts', icon: Headphones, permission: 'view podcasts' },
-            { title: 'سفارش‌ها و پرداخت‌ها', href: '/admin/content/orders', icon: Receipt, permission: 'view orders' },
-            { title: 'کدهای تخفیف', href: '/admin/content/coupons', icon: Package, permission: 'view coupons' },
-        ],
-    },
-    {
-        id: 'content',
-        section: 'محتوا و وب‌سایت',
-        items: [
-            { title: 'مقالات وبلاگ', href: '/admin/content/blog', icon: FileText, permission: 'view blog' },
-            { title: 'وبینارها و همایش‌ها', href: '/admin/content/events', icon: PanelTop, permission: 'view events' },
-            { title: 'کتابخانه رسانه و فایل‌ها', href: '/admin/media', icon: Image, permission: 'view media' },
-            { title: 'نظرات و تجربیات', href: '/admin/content/testimonials', icon: MessageSquareQuote, permission: 'view testimonials' },
-            { title: 'مدیریت صفحات سایت', href: '/admin/site-pages', icon: PanelTop, permission: 'view pages' },
-            { title: 'بنرهای کمپین', href: '/admin/content/banners', icon: Image, permission: 'view banners' },
-            { title: 'دسته‌بندی‌های کلی', href: '/admin/content/categories', icon: FolderTree, permission: 'view categories' },
-        ],
-    },
-    {
-        id: 'marketing',
-        section: 'بازاریابی و شبکه‌های اجتماعی',
-        items: [
-            { title: 'سرنخ‌ها و لیدها (Leads)', href: '/admin/leads', icon: Target, permission: 'view leads' },
-            { title: 'اتوماسیون اینستاگرام', href: '/admin/instagram', icon: MessageSquare, permission: 'view instagram' },
-            { title: 'ربات پیام‌رسان ایتا', href: '/admin/eitaa', icon: Bot, permission: 'view eitaa' },
-            { title: 'ارسال پیامک انبوه', href: '/admin/marketing/bulk-sms', icon: Mail, permission: 'create marketing' },
-            { title: 'کمپین‌های اتومارکتینگ', href: '/admin/marketing', icon: Megaphone, permission: 'view marketing' },
+            { title: 'تقویم جلسات و رویدادها', href: '/dashboard/calendar', icon: CalendarDays },
+            { title: 'کوچینگ و ظرفیت گفت‌وگوها', href: '/admin/coaching', icon: HeartHandshake, permission: 'view coaching' },
+            { title: 'رصدخانه کوچ و مدرس', href: '/panel/coach', icon: Target, permission: 'view coaching' },
         ],
     },
     {
         id: 'users',
-        section: 'کاربران و پشتیبانی',
+        section: 'کاربران و نقش‌ها',
         items: [
             { title: 'مدیریت کاربران و نقش‌ها', href: '/admin/users', icon: Users, permission: 'view users' },
-            { title: 'مدرسین و کوچ‌ها', href: '/admin/content/team', icon: UserRound, permission: 'view team' },
-            { title: 'تیکت‌های پشتیبانی', href: '/admin/content/tickets', icon: Ticket, permission: 'view tickets' },
-            { title: 'پشتیبانی زنده', href: '/admin/support-chat', icon: Headset, permission: 'view tickets' },
+            { title: 'دسترسی نقش‌های چهارگانه (RBAC)', href: '/admin/access', icon: ShieldCheck, permission: 'view roles' },
+            { title: 'لاگ فعالیت و تغییرات', href: '/admin/audit-logs', icon: ListChecks, permission: 'view reports' },
         ],
     },
     {
         id: 'settings',
-        section: 'تنظیمات و زیرساخت',
+        section: 'تنظیمات و شفافیت',
         items: [
-            { title: 'تنظیمات عمومی سایت', href: '/admin/settings', icon: Settings, permission: 'view settings', exact: true },
-            { title: 'درگاه‌های پرداخت', href: '/admin/settings/payments', icon: CreditCard, permission: 'view settings' },
-            { title: 'پنل پیامک و الگوهای OTP', href: '/admin/settings/sms', icon: MessageSquare, permission: 'view settings' },
-            { title: 'اتصال اینستاگرام', href: '/admin/settings/instagram', icon: MessageSquare, permission: 'view settings' },
-            { title: 'پیگیری خودکار و وب‌هوک‌ها', href: '/admin/settings/automations', icon: BellRing, permission: 'view settings' },
-            { title: 'نقش‌ها و دسترسی‌ها (RBAC)', href: '/admin/access', icon: ShieldCheck, permission: 'view roles' },
+            { title: 'مشخصات اجرایی و تماس', href: '/admin/executive-specs', icon: SlidersHorizontal, permission: 'view settings' },
+            { title: 'تنظیمات عمومی (حالت نمایشی)', href: '/admin/settings', icon: Settings, permission: 'view settings', exact: true },
         ],
     },
 ];
@@ -177,7 +114,6 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
     const pageTitle = title ?? 'پنل مدیریت';
     const isSuper = auth.user?.roles?.includes('super-admin') ?? false;
 
-    // Load sidebar preferences from localStorage
     useEffect(() => {
         try {
             const savedMini = localStorage.getItem('markaz-admin-mini-sidebar');
@@ -219,38 +155,39 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         items: group.items.filter((item) => !item.permission || isSuper || permissions.includes('manage all') || permissions.includes(item.permission)),
     })).filter((group) => group.items.length > 0), [isSuper, permissions]);
 
-    const logout = () => router.post('/logout');
+    const logout = () => {
+        clearIntroSessionRoleStorage();
+        router.post('/logout');
+    };
 
     const renderNav = (mobile = false) => visibleNav.map((group) => {
         const isCollapsed = !mobile && !isMiniSidebar && !!collapsedGroups[group.id];
         return (
-            <div key={group.id} className="mb-3">
-                {/* Section Header with accordion toggle */}
+            <div key={group.id} className="mb-3.5">
                 {!isMiniSidebar ? (
                     <button
                         type="button"
                         onClick={() => !mobile && toggleGroupCollapse(group.id)}
-                        className="flex w-full items-center justify-between px-3 py-1.5 text-[11px] font-black tracking-wider text-navy/40 transition-colors hover:text-navy"
+                        className="flex min-h-[38px] w-full items-center justify-between px-3 py-1.5 text-xs font-black tracking-wider text-[#0B261C] transition-colors hover:text-[#0F4730]"
                     >
                         <span className="flex items-center gap-2">
-                            <span className="size-1.5 rounded-full bg-brand-500/60" />
+                            <span className="size-2 rounded-full bg-[#C9652B]" />
                             <span>{group.section}</span>
                         </span>
                         {!mobile && (
                             <ChevronDown
-                                className={`size-3.5 transition-transform duration-200 ${
-                                    isCollapsed ? '-rotate-90 text-navy/30' : 'text-navy/50'
+                                className={`size-4 text-[#0B261C] transition-transform duration-200 ${
+                                    isCollapsed ? '-rotate-90' : ''
                                 }`}
                             />
                         )}
                     </button>
                 ) : (
-                    <div className="my-2 border-t border-navy/5" />
+                    <div className="my-2 border-t border-[#0B2F22]/25" />
                 )}
 
-                {/* Items container */}
                 {(!isCollapsed || isMiniSidebar) && (
-                    <div className="flex flex-col gap-0.5 mt-0.5">
+                    <div className="mt-1 flex flex-col gap-1.5">
                         {group.items.map((item) => {
                             const active = item.exact
                                 ? currentUrl === item.href
@@ -262,29 +199,26 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
                                     key={item.href}
                                     href={item.href}
                                     title={isMiniSidebar ? item.title : undefined}
+                                    aria-current={active ? 'page' : undefined}
                                     onClick={mobile ? () => setOpen(false) : undefined}
-                                    className={`group relative flex items-center ${
-                                        isMiniSidebar ? 'justify-center py-2.5' : 'justify-between px-3 py-2'
-                                    } rounded-xl text-xs font-bold transition-all ${
-                                        active
-                                            ? 'bg-brand-50 text-brand-700 font-black shadow-xs ring-1 ring-brand-500/10'
-                                            : 'text-navy/65 hover:bg-soft-gray hover:text-navy'
-                                    }`}
+                                    className={`catalog-portal-nav-item ${
+                                        isMiniSidebar ? 'justify-center px-2' : 'justify-between'
+                                    } ${active ? 'is-active' : ''}`}
                                 >
                                     <span className={`flex items-center ${isMiniSidebar ? 'justify-center' : 'gap-2.5'}`}>
                                         <item.icon
-                                            className={`size-4 transition-colors ${
-                                                active ? 'text-brand-600' : 'text-navy/45 group-hover:text-navy'
+                                            className={`size-4 shrink-0 transition-colors ${
+                                                active ? 'text-[#F5CE85]' : 'text-[#0B261C]'
                                             }`}
                                             aria-hidden
                                         />
                                         {!isMiniSidebar && <span>{item.title}</span>}
                                     </span>
                                     {!isMiniSidebar && active && (
-                                        <span className="size-1.5 rounded-full bg-brand-600" />
+                                        <span className="size-2 rounded-full bg-[#F5CE85]" />
                                     )}
                                     {isMiniSidebar && active && (
-                                        <span className="absolute right-1 top-2.5 size-1.5 rounded-full bg-brand-600" />
+                                        <span className="absolute right-1 top-2.5 size-1.5 rounded-full bg-[#F5CE85]" />
                                     )}
                                 </Link>
                             );
@@ -295,47 +229,52 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         );
     });
 
-    const sidebarWidthClass = isMiniSidebar ? 'w-20' : 'w-72';
-    const mainMarginClass = isMiniSidebar ? 'lg:mr-20' : 'lg:mr-72';
+    const sidebarWidthClass = isMiniSidebar ? 'w-20' : 'w-68';
+    const mainMarginClass = isMiniSidebar ? 'lg:mr-20' : 'lg:mr-68';
 
     return (
-        <div className="admin-panel-shell flex min-h-screen bg-soft-gray" dir="rtl">
-            {/* Desktop Sidebar */}
+        <div
+            className="admin-panel-shell catalog-portal-shell flex min-h-screen max-w-full overflow-x-hidden bg-[#FAF8F2] text-[#0B261C]"
+            dir="rtl"
+        >
+            {/* Desktop Lightweight Contextual Sidebar */}
             <aside
-                className={`fixed inset-y-0 right-0 z-40 hidden ${sidebarWidthClass} flex-col border-l border-navy/5 bg-white transition-all duration-300 ease-in-out lg:flex`}
+                className={`catalog-portal-sidebar fixed inset-y-0 right-0 z-40 hidden ${sidebarWidthClass} flex-col border-l border-[#0B2F22]/26 bg-[#F3F0E6] text-[#0B261C] transition-all duration-300 ease-in-out lg:flex`}
             >
-                {/* Brand & Mini-toggle Header */}
-                <div className={`flex h-16 items-center ${isMiniSidebar ? 'justify-center px-2' : 'justify-between px-4'} border-b border-navy/5`}>
-                    <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`flex h-20 items-center ${isMiniSidebar ? 'justify-center px-2' : 'justify-between px-4'} border-b border-[#0B2F22]/25`}>
+                    <div className="flex min-w-0 items-center gap-2.5">
                         <BrandLogo className="admin-brand-mark" />
                         {!isMiniSidebar && (
-                            <div className="leading-tight truncate">
-                                <div className="text-xs font-black text-navy truncate">مرکز رشد دکتر بیدی</div>
-                                <div className="text-[10px] font-bold text-brand-600">سامانه جامع مدیریت</div>
+                            <div className="truncate leading-tight">
+                                <div className="truncate text-sm font-black text-[#0B261C]">عمارت رشد</div>
+                                <div className="text-[11px] font-extrabold text-[#163829]">تالار مدیریت · {DEMO_MODE_BANNER_LABEL}</div>
                             </div>
                         )}
                     </div>
                     <button
                         type="button"
                         onClick={toggleMiniSidebar}
-                        className="rounded-lg p-1.5 text-navy/40 transition-colors hover:bg-soft-gray hover:text-navy"
+                        className="inline-flex size-10 items-center justify-center rounded-xl border border-[#0B2F22]/30 bg-white text-[#0B261C] transition-colors hover:border-[#C9652B]"
                         title={isMiniSidebar ? 'گسترش منو' : 'فشرده‌سازی منو'}
                     >
                         {isMiniSidebar ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
                     </button>
                 </div>
 
-                {/* Nav list */}
                 <nav className="flex-1 overflow-y-auto px-3 py-4">{renderNav()}</nav>
 
-                {/* Logout Footer */}
-                <div className="border-t border-navy/5 p-3">
+                <div className="space-y-2 border-t border-[#0B2F22]/10 p-3">
+                    {!isMiniSidebar && (
+                        <div className="rounded-xl border border-[#0B2F22]/15 bg-white/80 px-2.5 py-2 text-[10px] font-bold leading-5 text-[#163829]">
+                            فروشگاه، رویدادها، مجله و شبکه‌های اجتماعی تا آماده شدن داده‌های واقعی بسته هستند.
+                        </div>
+                    )}
                     <button
                         type="button"
                         onClick={logout}
-                        className={`flex w-full items-center ${
-                            isMiniSidebar ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
-                        } rounded-xl text-xs font-bold text-red-600 transition-colors hover:bg-red-50`}
+                        className={`flex min-h-[42px] w-full items-center ${
+                            isMiniSidebar ? 'justify-center p-2.5' : 'gap-3 px-3 py-2'
+                        } rounded-xl border border-rose-300 bg-rose-50 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-600 hover:text-white`}
                         title="خروج از حساب"
                     >
                         <LogOut className="size-4 shrink-0" aria-hidden />
@@ -347,11 +286,18 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
             {/* Mobile Drawer */}
             {open && (
                 <div className="fixed inset-0 z-50 lg:hidden">
-                    <div className="absolute inset-0 bg-navy/40" onClick={() => setOpen(false)} aria-hidden />
-                    <aside className="absolute inset-y-0 right-0 flex w-80 flex-col bg-white shadow-lift">
-                        <div className="flex h-16 items-center justify-between border-b border-navy/5 px-5">
-                            <span className="text-sm font-black text-navy">مرکز فرماندهی مدیریت</span>
-                            <button type="button" onClick={() => setOpen(false)} aria-label="بستن"><X className="size-5" /></button>
+                    <div className="absolute inset-0 bg-[#061C14]/55 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
+                    <aside className="catalog-portal-sidebar absolute inset-y-0 right-0 flex w-80 max-w-[90vw] flex-col border-l border-[#0B2F22]/15 bg-[#F3F0E6] text-[#13221A] shadow-2xl">
+                        <div className="flex h-20 items-center justify-between border-b border-[#0B2F22]/10 px-5">
+                            <span className="text-sm font-black text-[#0B2F22]">تالار راهبری عمارت</span>
+                            <button
+                                type="button"
+                                onClick={() => setOpen(false)}
+                                aria-label="بستن"
+                                className="inline-flex size-11 items-center justify-center rounded-xl border border-[#0B2F22]/15 bg-white text-[#0B2F22]"
+                            >
+                                <X className="size-5" />
+                            </button>
                         </div>
                         <nav className="flex-1 overflow-y-auto px-3 py-4">{renderNav(true)}</nav>
                     </aside>
@@ -360,20 +306,41 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
 
             {/* Main Content Area */}
             <div className={`flex min-w-0 flex-1 flex-col ${mainMarginClass} transition-all duration-300 ease-in-out`}>
-                <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-navy/5 bg-white/85 px-4 py-2.5 backdrop-blur-md md:px-6">
+                <div
+                    data-testid="admin-layout-demo-strip"
+                    className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C89A54]/55 bg-[#0B2F22] px-4 py-1.5 text-[11px] font-bold text-[#FAF8F2] md:px-6"
+                >
+                    <div className="flex min-w-0 items-center gap-2">
+                        <span className="inline-flex shrink-0 items-center rounded-md border border-[#D4A857]/70 bg-[#C9652B]/30 px-2 py-0.5 text-[10px] font-black text-[#FFF2D6]">
+                            {DEMO_MODE_BANNER_LABEL}
+                        </span>
+                        <span className="truncate text-[#DCE6DF]">
+                            پنل مدیریت بدون حساب کاربری واقعی اجرا می‌شود؛ تمام آمار، عددها و صف‌ها داده‌ی نمونه هستند.
+                        </span>
+                    </div>
+                    <Link
+                        href="/login"
+                        className="shrink-0 font-black text-[#F5CE85] underline-offset-4 hover:underline"
+                    >
+                        تغییر نقش (نمایشی)
+                    </Link>
+                </div>
+                <header className="catalog-portal-header sticky top-0 z-30 flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-[#C89A54] bg-[var(--site-surface)] px-4 py-2.5 md:px-6">
                     {/* Left: Mobile hamburger & Page title */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                         <button
                             type="button"
-                            className="rounded-xl p-2 text-navy lg:hidden"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#C89A54] bg-[var(--site-card)] text-[var(--site-text)] lg:hidden"
                             onClick={() => setOpen(true)}
                             aria-label="باز کردن منو"
                         >
                             <MenuIcon className="size-5" />
                         </button>
                         <div className="min-w-0">
-                            <div className="text-[10px] font-black text-brand-600">مرکز رشد و کارآفرینی دکتر بیدی</div>
-                            <h1 className="truncate text-base font-black text-navy">{pageTitle}</h1>
+                            <div className="truncate text-[10px] font-black text-[var(--site-primary-ink)]">
+                                عمارت رشد · پنل مدیریت ({DEMO_MODE_BANNER_LABEL})
+                            </div>
+                            <h1 className="truncate text-base font-black text-[var(--site-text)]">{pageTitle}</h1>
                         </div>
                     </div>
 
@@ -381,63 +348,74 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
                     <button
                         type="button"
                         onClick={() => setCommandPaletteOpen(true)}
-                        className="hidden sm:flex items-center gap-3 rounded-xl border border-navy/10 bg-soft-gray/60 px-3.5 py-1.5 text-xs font-bold text-navy/50 transition-all hover:border-brand-500/30 hover:bg-white hover:text-navy hover:shadow-xs"
+                        className="hidden min-h-[44px] items-center gap-3 rounded-xl border border-[#C89A54] bg-[var(--site-card)] px-3.5 py-1.5 text-xs font-bold text-[var(--site-text-muted)] transition-colors hover:border-[#15543A] hover:text-[var(--site-text)] sm:flex"
                     >
-                        <Search className="size-3.5 text-brand-600" />
+                        <Search className="size-3.5 text-[var(--site-primary-ink)]" />
                         <span>جستجوی سریع در پنل…</span>
-                        <kbd className="flex items-center gap-0.5 rounded-md border border-navy/10 bg-white px-1.5 py-0.5 text-[10px] font-mono text-navy/40 shadow-xs">
+                        <kbd className="flex items-center gap-0.5 rounded-md border border-[#C89A54]/60 bg-[var(--site-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--site-text-muted)]">
                             <span>⌘</span>
                             <span>K</span>
                         </kbd>
                     </button>
 
                     {/* Right: Actions, Notifications, Theme, User */}
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
                         <button
                             type="button"
                             onClick={() => setCommandPaletteOpen(true)}
-                            className="flex size-9 items-center justify-center rounded-xl text-navy/60 transition-colors hover:bg-soft-gray hover:text-navy sm:hidden"
+                            className="flex size-11 items-center justify-center rounded-xl border border-[#C89A54] bg-[var(--site-card)] text-[var(--site-text)] transition-colors sm:hidden"
                             aria-label="جستجو"
                         >
                             <Search className="size-4.5" />
                         </button>
 
+                        <PanelQuickHelper role="admin" />
+                        <DemoRoleSwitcher compact />
                         <AdminNotificationsPopover />
-                        <ThemeToggle compact />
 
                         <Link
                             href="/"
-                            className="hidden text-xs font-bold text-navy/50 transition-colors hover:text-brand-700 md:block"
+                            className="hidden min-h-[44px] items-center rounded-xl border border-[#C89A54] bg-[var(--site-card)] px-3 text-xs font-bold text-[var(--site-primary-ink)] transition-colors hover:border-[#15543A] md:inline-flex"
                         >
                             مشاهده سایت
                         </Link>
 
-                        <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-soft-gray px-2.5 py-1.5 sm:px-3 sm:py-2">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-deep-green text-xs font-black text-white shadow-xs">
+                        <div className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-xl border border-[#C89A54] bg-[var(--site-card)] px-2.5 py-1.5 sm:px-3">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#C89A54] bg-[#15543A] text-xs font-black text-[#FFF5D9]">
                                 {auth.user?.name?.slice(0, 1) ?? '؟'}
                             </span>
                             <div className="hidden max-w-32 truncate leading-tight md:block">
-                                <div className="truncate text-xs font-black text-navy">{auth.user?.name}</div>
-                                <div className="truncate text-[10px] text-navy/45">{auth.user?.roles?.join('، ')}</div>
+                                <div className="truncate text-xs font-black text-[var(--site-text)]">{auth.user?.name}</div>
+                                <div className="truncate text-[10px] text-[var(--site-text-muted)]">{auth.user?.roles?.join('، ')}</div>
                             </div>
                         </div>
                     </div>
                 </header>
 
-                <main className="flex-1 p-4 md:p-6">
-                    <PanelHelpGuide role="admin" />
+                <main className="flex-1 p-4 pb-28 md:p-6 lg:pb-10">
                     {children}
                 </main>
             </div>
 
-            {/* Global Command Palette Modal */}
             <AdminCommandPalette
                 isOpen={commandPaletteOpen}
                 onClose={() => setCommandPaletteOpen(false)}
             />
 
-            <PwaInstallPrompt />
+            {!open && (
+                <MobileAppNav
+                    ariaLabel="ناوبری موبایل پنل مدیریت"
+                    items={[
+                        { label: 'پیشخوان', href: '/admin', icon: LayoutDashboard },
+                        { label: 'درخواست‌ها', href: '/admin/leads', icon: Target },
+                        { label: 'CRM', href: '/crm', icon: Users },
+                        { label: 'دوره', href: '/admin/courses', icon: GraduationCap },
+                        { label: 'سایت', href: '/', icon: PanelTop },
+                    ]}
+                />
+            )}
             <FlashToast />
         </div>
     );
 }
+

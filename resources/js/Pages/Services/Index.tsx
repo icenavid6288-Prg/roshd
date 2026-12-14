@@ -1,9 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, Compass } from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getServiceVisualIcon, getServiceVisualVariant } from '@/Components/ServiceVisual';
+import { MansionImageOrPlaceholder } from '@/Components/Mansion/MansionBrandPlaceholder';
 import { PageHeader } from '@/Components/ui/PageHeader';
-import { formatPrice } from '@/lib/format';
+import { GoalFocusIcon, MentorshipArchIcon, TalentCompassIcon } from '@/Components/ui/StudioIcons';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { PageProps } from '@/types';
 
@@ -20,70 +21,133 @@ interface ServiceData {
     cta_url?: string | null;
 }
 
+const SERVICE_STUDIO_PHOTOS = [
+    '/src/assets/images/cinema_scene_talent_1794416101826.jpg',
+    '/src/assets/images/cinema_scene_mentorship_1794416103202.jpg',
+    '/src/assets/images/cinema_scene_future_1794416103666.jpg',
+    '/src/assets/images/studio_coaching_cards_1794427667971.jpg',
+    '/src/assets/images/studio_book_journal_1794427664605.jpg',
+    '/src/assets/images/studio_podcast_audio_1794427665752.jpg',
+];
+
 export default function ServicesIndex() {
-    const { services } = usePage<PageProps & { services: ServiceData[] }>().props;
+    const { services = [] } = usePage<PageProps & { services: ServiceData[] }>().props;
 
     return (
-        <div>
+        <div className="min-h-screen bg-[var(--site-bg)] text-[var(--site-text)] transition-colors">
             <PageHeader
-                eyebrow="خدمات ما"
-                title="راهکارهای جامع برای هر مرحله از مسیر رشد"
-                subtitle="از ارزیابی علمی استعداد تا کوچینگ تخصصی و تربیت مدرس؛ هر خدمت با یک برنامه مشخص و پشتیبانی مستمر."
+                eyebrow="زیست‌بوم خدمات تخصصی مرکز رشد"
+                badgeLabel="مسیر ۱۲ مرحله‌ای رشد و کارآفرینی"
+                title="راهکارهای جامع برای هر مرحله از مسیر آینده نوجوان"
+                subtitle="از ارزیابی علمی استعداد و کشف رغبت تا کوچینگ تخصصی، مهارت‌آموزی و اجرای پروژه واقعی؛ هر خدمت با یک نقشه راه روشن طراحی شده است."
+                backgroundImage="/src/assets/images/cinema_scene_talent_1794416101826.jpg"
                 actions={
-                    <Link
-                        href="/contact"
-                        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-brand-400 to-brand-600 px-6 py-3 text-sm font-bold text-white shadow-glow transition-all hover:from-brand-300 hover:to-brand-500"
-                    >
-                        <Compass className="size-4" aria-hidden />
-                        دریافت مشاوره رایگان
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            href="/contact"
+                            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--site-primary)] px-6 py-3 text-xs font-black text-[var(--site-primary-contrast)] shadow-lg transition hover:opacity-90"
+                        >
+                            <TalentCompassIcon className="size-4" />
+                            <span>دریافت مشاوره رایگان انتخاب مسیر</span>
+                        </Link>
+                        <Link
+                            href="/discover"
+                            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-xs font-bold text-white transition hover:bg-white/15"
+                        >
+                            <GoalFocusIcon className="size-4 text-[var(--site-accent)]" />
+                            <span>مشاهده نمودار راداری استعدادیابی</span>
+                        </Link>
+                    </div>
                 }
             />
 
-            <section className="relative overflow-hidden bg-white py-12 md:py-16">
-                <div className="ambient ambient-green ambient-a" aria-hidden />
-                <div className="ambient ambient-gold ambient-b" aria-hidden />
-                <div className="container-site relative">
+            <section className="py-12 md:py-16">
+                <div className="container-site">
+                    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <span className="inline-flex items-center gap-2 text-xs font-black text-[var(--site-accent-ink)]">
+                                <MentorshipArchIcon className="size-4" />
+                                خدمات جامع استودیو
+                            </span>
+                            <h2 className="mt-1 text-2xl font-black text-[var(--site-text)] md:text-3xl">
+                                مسیرهای اختصاصی استعدادیابی، کوچینگ و مهارت
+                            </h2>
+                        </div>
+                    </div>
+
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {services.map((service) => {
+                        {services.map((service, idx) => {
                             const variant = getServiceVisualVariant(service.slug, service.icon);
                             const Icon = getServiceVisualIcon(variant);
+                            const photo = SERVICE_STUDIO_PHOTOS[idx % SERVICE_STUDIO_PHOTOS.length];
+
                             return (
                                 <Link
                                     key={service.id}
                                     href={`/services/${service.slug}`}
                                     data-variant={variant}
-                                    className="liquid-card group flex flex-col gap-4 p-6 md:p-7"
+                                    className="group flex flex-col overflow-hidden rounded-3xl border border-[var(--site-border)] bg-[var(--site-surface)] shadow-[var(--site-shadow-card)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--site-primary)]"
                                 >
-                                    <span className="liquid-blob blob-a" aria-hidden />
-                                    <span className="liquid-blob blob-b" aria-hidden />
-                                    <div className="flex items-start justify-between gap-3">
-                                        <span className="glass-tile glass-tile-lg">
-                                            <Icon strokeWidth={1.7} aria-hidden />
-                                        </span>
-                                        {service.price ? (
-                                            <span className="rounded-xl border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-black text-brand-700">
-                                                {formatPrice(service.price)}
+                                    <div className="relative h-48 overflow-hidden bg-[#0B2F22]">
+                                        <MansionImageOrPlaceholder
+                                            src={photo}
+                                            alt={service.title}
+                                            title={service.title}
+                                            subtitle="خدمات تخصصی عمارت رشد"
+                                            compact
+                                            imgClassName="size-full object-cover transition duration-700 group-hover:scale-105"
+                                        />
+                                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+
+                                        <div className="absolute right-3.5 top-3.5 flex items-center gap-2">
+                                            <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/75 px-3 py-1.5 text-xs font-black text-white backdrop-blur-md">
+                                                <Icon className="size-3.5 text-[var(--site-primary)]" aria-hidden />
+                                                <span>خدمت ۰{idx + 1}</span>
                                             </span>
-                                        ) : null}
+                                        </div>
+
+                                        <span className="absolute left-3.5 top-3.5 rounded-xl bg-[var(--site-accent)] px-3 py-1 text-xs font-black text-[var(--site-primary-contrast)]">
+                                            به‌زودی اعلام می‌شود
+                                        </span>
                                     </div>
-                                    <h2 className="text-lg font-black text-navy">{service.title}</h2>
-                                    <p className="line-clamp-2 text-sm leading-7 text-navy/55">
-                                        {service.summary ?? service.description}
-                                    </p>
-                                    {service.features && service.features.length > 0 && (
-                                        <ul className="flex flex-col gap-2">
-                                            {service.features.slice(0, 3).map((feature) => (
-                                                <li key={feature} className="flex items-center gap-2 text-xs font-bold text-navy/60">
-                                                    <CheckCircle2 className="size-3.5 shrink-0 text-brand-500" aria-hidden />
-                                                    {feature}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                    <span className="service-more mt-auto pt-2 text-sm font-bold text-brand-700">
-                                        {service.cta_text ?? 'مشاهده جزئیات'} <ArrowLeft className="inline size-4" aria-hidden />
-                                    </span>
+
+                                    <div className="flex flex-1 flex-col justify-between p-6">
+                                        <div>
+                                            <h3 className="text-lg font-black text-[var(--site-text)] transition-colors group-hover:text-[var(--site-primary-ink)]">
+                                                {service.title}
+                                            </h3>
+                                            <p className="mt-2 line-clamp-2 text-xs leading-6 text-[var(--site-text-muted)]">
+                                                {service.summary ?? service.description}
+                                            </p>
+
+                                            {service.features && service.features.length > 0 && (
+                                                <ul className="mt-4 flex flex-col gap-2 border-t border-[var(--site-border)] pt-4">
+                                                    {service.features.slice(0, 3).map((feature) => (
+                                                        <li
+                                                            key={feature}
+                                                            className="flex items-center gap-2 text-xs font-bold text-[var(--site-text-muted)]"
+                                                        >
+                                                            <CheckCircle2
+                                                                className="size-3.5 shrink-0 text-[var(--site-primary-ink)]"
+                                                                aria-hidden
+                                                            />
+                                                            <span className="line-clamp-1">{feature}</span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </div>
+
+                                        <div className="mt-5 flex items-center justify-between border-t border-[var(--site-border)] pt-4">
+                                            <span className="text-xs font-bold text-[var(--site-text-muted)]">
+                                                برنامه اختصاصی + پشتیبانی
+                                            </span>
+                                            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--site-primary)] px-4 py-2 text-xs font-black text-[var(--site-primary-contrast)] transition group-hover:opacity-90">
+                                                <span>{service.cta_text ?? 'مشاهده جزئیات'}</span>
+                                                <ArrowLeft className="size-3.5" aria-hidden />
+                                            </span>
+                                        </div>
+                                    </div>
                                 </Link>
                             );
                         })}

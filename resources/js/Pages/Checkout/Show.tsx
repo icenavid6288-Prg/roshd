@@ -34,17 +34,28 @@ export default function CheckoutShow({
     coupon: initialCoupon = null,
     payment = { enabled: false, gateway: 'local' },
 }: {
-    order: CheckoutOrder;
+    order?: CheckoutOrder;
     coupon?: CouponData | null;
     payment?: { enabled: boolean; gateway: string };
 }) {
-    const firstCourse = order.items.find((item) => item.course_slug);
-    const firstProduct = order.items.find((item) => item.product_slug);
+    const safeOrder: CheckoutOrder = order ?? {
+        order_number: 'RSH-PREVIEW',
+        status: 'preview_pending',
+        subtotal: 0,
+        discount: 0,
+        total: 0,
+        billing: null,
+        items: [],
+    };
+    const safeItems = Array.isArray(safeOrder.items) ? safeOrder.items : [];
+    const firstCourse = safeItems.find((item) => item.course_slug);
+    const firstProduct = safeItems.find((item) => item.product_slug);
     const form = useForm({});
-    // The applied coupon comes from server props so it stays in sync after apply/remove.
     const coupon = initialCoupon;
     const couponForm = useForm({ code: '' });
     const gatewayLabels: Record<string, string> = { zarinpal: 'زرین‌پال', idpay: 'آیدی‌پی', zibal: 'زیبال', local: 'حالت آزمایشی' };
+    const formatPreviewAmount = (value?: number | null) =>
+        value && value > 0 ? formatPrice(value) : 'به‌زودی اعلام می‌شود';
 
     const handleApplyCoupon = (e: React.FormEvent) => {
         e.preventDefault();
@@ -62,7 +73,7 @@ export default function CheckoutShow({
 
     return (
         <>
-            <Head title={`تکمیل سفارش ${order.order_number}`} />
+            <Head title={`تکمیل سفارش ${safeOrder.order_number}`} />
             <div className="relative overflow-hidden bg-soft-gray py-28 md:py-36">
                 <div className="ambient ambient-green ambient-a" aria-hidden />
                 <div className="ambient ambient-gold ambient-b" aria-hidden />
@@ -70,15 +81,15 @@ export default function CheckoutShow({
                     <div className="mb-8">
                         <div className="hero-kicker">
                             <span className="hero-kicker-line" />
-                            <span>تکمیل سفارش</span>
+                            <span>پیش‌نمایش سفارش</span>
                         </div>
                         <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
                             <div>
-                                <h1 className="text-3xl font-black text-navy md:text-4xl">آماده شروع مسیر یادگیری هستید؟</h1>
-                                <p className="mt-2 text-sm text-navy/55">سفارش شما ثبت شده و برای تکمیل پرداخت آماده است.</p>
+                                <h1 className="text-3xl font-black text-navy md:text-4xl">پیش‌فاکتور ثبت‌نام در نسخه آزمایشی</h1>
+                                <p className="mt-2 text-sm text-navy/55">درخواست شما در پیش‌نمایش ثبت شده است و درگاه پرداخت واقعی متصل نیست.</p>
                             </div>
                             <span className="rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-black text-brand-700">
-                                سفارش {order.order_number}
+                                سفارش {safeOrder.order_number}
                             </span>
                         </div>
                     </div>
@@ -94,12 +105,12 @@ export default function CheckoutShow({
                                     </span>
                                     <div>
                                         <h2 className="text-lg font-black text-navy">جزئیات سفارش</h2>
-                                        <p className="mt-1 text-xs text-navy/45">محتوای انتخاب‌شده برای شما</p>
+                                        <p className="mt-1 text-xs text-navy/45">موارد انتخاب‌شده برای شما</p>
                                     </div>
                                 </div>
 
                                 <div className="mt-7 flex flex-col gap-3">
-                                    {order.items.map((item) => (
+                                    {safeItems.map((item) => (
                                         <div key={item.id} className="flex items-center gap-3 rounded-2xl border border-navy/5 bg-white/70 p-4">
                                             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
                                                 <CheckCircle2 className="size-5" aria-hidden />
@@ -108,7 +119,7 @@ export default function CheckoutShow({
                                                 <div className="text-sm font-black text-navy">{item.title}</div>
                                                 <div className="mt-1 text-xs text-navy/45">تعداد: {item.quantity}</div>
                                             </div>
-                                            <span className="text-sm font-black text-brand-700">{formatPrice(item.total)}</span>
+                                            <span className="text-xs font-black text-brand-700">{formatPreviewAmount(item.total)}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -116,17 +127,17 @@ export default function CheckoutShow({
                                 <div className="mt-7 border-t border-navy/10 pt-5">
                                     <div className="flex items-center justify-between text-sm text-navy/55">
                                         <span>جمع سفارش</span>
-                                        <span>{formatPrice(order.subtotal)}</span>
+                                        <span>{formatPreviewAmount(safeOrder.subtotal)}</span>
                                     </div>
-                                    {order.discount > 0 && (
+                                    {safeOrder.discount > 0 && (
                                         <div className="mt-2 flex items-center justify-between text-sm text-brand-700">
                                             <span>تخفیف</span>
-                                            <span>− {formatPrice(order.discount)}</span>
+                                            <span>− {formatPrice(safeOrder.discount)}</span>
                                         </div>
                                     )}
                                     <div className="mt-4 flex items-center justify-between border-t border-navy/5 pt-4">
-                                        <span className="font-black text-navy">مبلغ قابل پرداخت</span>
-                                        <span className="text-2xl font-black text-brand-700">{formatPrice(order.total)}</span>
+                                        <span className="font-black text-navy">وضعیت هزینه نهایی</span>
+                                        <span className="text-base font-black text-brand-700">{formatPreviewAmount(safeOrder.total)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -198,42 +209,24 @@ export default function CheckoutShow({
                                         <div className="flex items-start gap-3">
                                             <LockKeyhole className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
                                             <div>
-                                                <p className="text-sm font-black text-brand-800">پرداخت آنلاین امن</p>
-                                                <p className="mt-1 text-xs leading-6 text-brand-800/65">
-                                                    {payment.enabled ? `پرداخت شما از طریق ${gatewayLabels[payment.gateway] ?? 'درگاه انتخاب‌شده'} انجام می‌شود و پس از تأیید، دسترسی دوره بلافاصله فعال خواهد شد.` : 'درگاه هنوز فعال نشده است؛ مدیر سایت باید آن را از پنل مدیریت تنظیم و فعال کند.'}
+                                                <p className="text-sm font-black text-brand-800">حالت پیش‌نمایش بدون پرداخت واقعی</p>
+                                                <p className="mt-1 text-xs leading-6 text-brand-800/75">
+                                                    {payment.enabled
+                                                        ? `پرداخت از طریق ${gatewayLabels[payment.gateway] ?? 'درگاه انتخاب‌شده'} انجام می‌شود.`
+                                                        : 'درگاه پرداخت در پیش‌نمایش فعال نیست و قیمت نهایی به‌زودی اعلام می‌شود.'}
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
-                                    {order.total === 0 ? (
-                                        <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4 text-center">
-                                            <p className="text-sm font-black text-green-700">🏆 سفارش شما رایگان شد!</p>
-                                            <p className="mt-1 text-xs text-green-600">برای فعال‌سازی دسترسی دوره، دکمه زیر را بزنید.</p>
-                                            <button
-                                                type="button"
-                                                disabled={form.processing}
-                                                onClick={() => form.post(`/checkout/${order.order_number}/pay`)}
-                                                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep-green px-6 py-3.5 text-sm font-black text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                            >
-                                                {form.processing ? 'در حال فعال‌سازی...' : 'فعال‌سازی دسترسی دوره'}
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <button
-                                                type="button"
-                                                disabled={!payment.enabled || form.processing}
-                                                onClick={() => form.post(`/checkout/${order.order_number}/pay`)}
-                                                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep-green px-6 py-3.5 text-sm font-black text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                            >
-                                                <CreditCard className="size-4" aria-hidden />
-                                                {form.processing ? 'در حال اتصال به درگاه...' : 'ادامه به پرداخت آنلاین'}
-                                            </button>
-                                            <p className="mt-3 text-center text-[0.7rem] leading-5 text-navy/40">
-                                                {payment.enabled ? `درگاه فعال: ${gatewayLabels[payment.gateway] ?? payment.gateway}` : 'سفارش شما ذخیره شده است؛ درگاه از تنظیمات پنل مدیریت فعال می‌شود.'}
-                                            </p>
-                                        </>
-                                    )}
+                                    <button
+                                        type="button"
+                                        disabled={form.processing}
+                                        onClick={() => form.post(`/checkout/${safeOrder.order_number}/pay`)}
+                                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep-green px-6 py-3.5 text-sm font-black text-white transition hover:bg-brand-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <CreditCard className="size-4" aria-hidden />
+                                        {form.processing ? 'در حال ثبت...' : 'تأیید ثبت در پیش‌نمایش'}
+                                    </button>
                                 </div>
                             </section>
 
@@ -242,9 +235,9 @@ export default function CheckoutShow({
                                 <div className="relative">
                                     <h2 className="text-sm font-black text-navy">اطلاعات خریدار</h2>
                                     <div className="mt-4 flex flex-col gap-2 text-sm text-navy/60">
-                                        <span>{order.billing?.name}</span>
-                                        <span dir="ltr" className="text-right">{order.billing?.email}</span>
-                                        {order.billing?.phone && <span dir="ltr" className="text-right">{order.billing.phone}</span>}
+                                        <span>{safeOrder.billing?.name}</span>
+                                        <span dir="ltr" className="text-right">{safeOrder.billing?.email}</span>
+                                        {safeOrder.billing?.phone && <span dir="ltr" className="text-right">{safeOrder.billing.phone}</span>}
                                     </div>
                                 </div>
                             </section>

@@ -1,9 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, ChevronDown, HeartHandshake, MessageCircleQuestion, Quote, Star, Target, Users } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronDown, HeartHandshake, MessageCircleQuestion, Target, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { getServiceVisualIcon, getServiceVisualVariant } from '@/Components/ServiceVisual';
 import { PageHeader } from '@/Components/ui/PageHeader';
-import { formatNumber, formatPrice } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import PublicLayout from '@/Layouts/PublicLayout';
 import type { PageProps } from '@/types';
 
@@ -24,19 +24,12 @@ interface ServiceData {
     cta_url?: string | null;
 }
 
-interface TestimonialData {
-    id: number;
-    name: string;
-    role: string;
-    content: string;
-    rating?: number | null;
-}
-
-const roleLabels: Record<string, string> = { parent: 'والد', student: 'نوجوان', instructor: 'مدرس', coach: 'کوچ' };
-
 export default function ServiceShow() {
-    const { service, testimonials, others } = usePage<
-        PageProps & { service: ServiceData; testimonials: TestimonialData[]; others: ServiceData[] }
+    const {
+        service,
+        others = [],
+    } = usePage<
+        PageProps & { service: ServiceData; others: ServiceData[] }
     >().props;
 
     const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -45,18 +38,20 @@ export default function ServiceShow() {
     const ctaUrl = service.cta_url ?? '/contact';
 
     return (
-        <div>
+        <div className="min-h-screen bg-[var(--site-bg)] text-[var(--site-text)] transition-colors">
             <PageHeader
-                eyebrow="خدمات ما"
+                eyebrow="خدمات تخصصی مسیر ۱۲ مرحله‌ای رشد"
+                badgeLabel="همراه با پشتیبانی کوچ ارشد"
                 title={service.title}
                 subtitle={service.summary ?? service.description}
+                backgroundImage="/src/assets/images/cinema_scene_talent_1794416101826.jpg"
                 actions={
                     <Link
                         href={ctaUrl}
-                        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-brand-400 to-brand-600 px-6 py-3 text-sm font-bold text-white shadow-glow transition-all hover:from-brand-300 hover:to-brand-500 active:scale-[0.97]"
+                        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-[var(--site-primary)] px-6 py-3 text-xs font-black text-[var(--site-primary-contrast)] shadow-lg transition hover:opacity-90"
                     >
                         <HeartHandshake className="size-4" aria-hidden />
-                        {service.cta_text ?? 'رزرو جلسه مشاوره'}
+                        <span>{service.cta_text ?? 'رزرو جلسه مشاوره'}</span>
                     </Link>
                 }
             />
@@ -76,12 +71,10 @@ export default function ServiceShow() {
                             {service.description && (
                                 <p className="mt-3 text-sm leading-8 text-navy/60">{service.description}</p>
                             )}
-                            {service.price ? (
-                                <div className="mt-5 flex items-center gap-2 text-sm font-black text-brand-700">
-                                    <span>هزینه شروع:</span>
-                                    <span className="text-xl">{formatPrice(service.price)}</span>
-                                </div>
-                            ) : null}
+                            <div className="mt-5 flex items-center gap-2 text-sm font-black text-brand-700">
+                                <span>هزینه:</span>
+                                <span className="text-base">به‌زودی اعلام می‌شود</span>
+                            </div>
                         </div>
 
                         {service.target_audience && service.target_audience.length > 0 && (
@@ -191,45 +184,6 @@ export default function ServiceShow() {
                                     </div>
                                 );
                             })}
-                        </div>
-                    </div>
-                </section>
-            )}
-
-            {/* ── Testimonials ── */}
-            {testimonials.length > 0 && (
-                <section className="relative overflow-hidden bg-white py-12 md:py-16">
-                    <div className="ambient ambient-green ambient-a" aria-hidden />
-                    <div className="container-site relative">
-                        <div className="hero-kicker">
-                            <span className="hero-kicker-line" />
-                            <span>نتایج واقعی</span>
-                        </div>
-                        <h2 className="mt-3 text-2xl font-black text-navy">خانواده‌ها چه می‌گویند؟</h2>
-                        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                            {testimonials.map((t) => (
-                                <figure key={t.id} className="liquid-card flex flex-col gap-4 p-6">
-                                    <span className="liquid-blob blob-b" aria-hidden />
-                                    <Quote className="size-6 text-brand-300" aria-hidden />
-                                    <blockquote className="flex-1 text-sm leading-7 text-navy/70">«{t.content}»</blockquote>
-                                    <figcaption className="flex items-center gap-3 border-t border-navy/5 pt-4">
-                                        <span className="flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-deep-green text-sm font-black text-white">
-                                            {t.name.slice(0, 1)}
-                                        </span>
-                                        <div>
-                                            <div className="text-sm font-black text-navy">{t.name}</div>
-                                            <div className="flex items-center gap-1.5 text-xs text-navy/45">
-                                                {roleLabels[t.role] ?? t.role}
-                                                {t.rating ? (
-                                                    <span className="flex items-center gap-0.5 text-gold">
-                                                        <Star className="size-3 fill-gold" /> {formatNumber(t.rating)}
-                                                    </span>
-                                                ) : null}
-                                            </div>
-                                        </div>
-                                    </figcaption>
-                                </figure>
-                            ))}
                         </div>
                     </div>
                 </section>

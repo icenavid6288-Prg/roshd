@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, Bot, Crosshair, FileText, ListChecks, Megaphone, SendHorizontal, Settings, Sparkles } from 'lucide-react';
+import { BarChart3, Bot, Crosshair, FileText, ListChecks, Megaphone, SendHorizontal, Settings } from 'lucide-react';
+import { DesignSystemSwatchIcon } from '@/Components/ui/StudioIcons';
 import type { ReactNode } from 'react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import type { PageProps } from '@/types';
@@ -45,32 +46,30 @@ export default function EitaaDashboard() {
     ];
 
     return <div className="flex flex-col gap-6">
-        <section className="relative overflow-hidden rounded-[2rem] bg-deep-gradient p-6 text-white shadow-lift md:p-8">
+        <section className="relative overflow-hidden rounded-[2rem] border border-[var(--site-border)] bg-[var(--site-surface)] p-6 text-[var(--site-text)] shadow-[var(--site-shadow-card)] md:p-8">
             <div className="relative flex flex-wrap items-end justify-between gap-5">
                 <div>
-                    <div className="flex items-center gap-2 text-xs font-black text-brand-200"><Bot className="size-4" /> ربات ایتا</div>
+                    <div className="flex items-center gap-2 text-xs font-black text-[var(--site-accent-ink)]"><Bot className="size-4" /> ربات ایتا</div>
                     <h1 className="mt-3 text-2xl font-black md:text-3xl">داشبورد اتوماسیون ایتا</h1>
-                    <p className="mt-2 max-w-2xl text-sm leading-7 text-white/65">
+                    <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--site-text-muted)]">
                         ارسال انبوه، کمپین زمان‌بندی‌شده و پاسخ خودکار را از همین پنل مدیریت کنید.
-                        {bot && <> ربات فعلی: <strong className="text-white">{bot.username ? `@${bot.username}` : bot.name}</strong></>}
+                        {bot && <> ربات فعلی: <strong className="text-[var(--site-text)]">{bot.username ? `@${bot.username}` : bot.name}</strong></>}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <Link href="/admin/eitaa/send" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-black text-deep-green hover:bg-brand-100"><SendHorizontal className="size-4" /> ارسال پیام</Link>
-                    <Link href={`/admin/eitaa?range=${range === 7 ? 30 : 7}`} className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-xs font-black text-white hover:bg-white/20">بازه {range} روزه</Link>
+                    <Link href="/admin/eitaa/send" className="inline-flex items-center gap-2 rounded-xl bg-[var(--site-primary)] px-4 py-3 text-sm font-black text-[var(--site-primary-contrast)] hover:opacity-90"><SendHorizontal className="size-4" /> ارسال پیام</Link>
+                    <Link href={`/admin/eitaa?range=${range === 7 ? 30 : 7}`} className="inline-flex items-center gap-2 rounded-xl border border-[var(--site-border)] bg-[var(--site-card)] px-4 py-3 text-xs font-black text-[var(--site-text)] hover:border-[var(--site-primary)]">بازه {range} روزه</Link>
                 </div>
             </div>
         </section>
 
-        {(!bot || stats.test_mode) && <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
-            <strong className="text-sm font-black">{!bot ? 'هنوز رباتی ثبت نشده است.' : 'حالت آزمایشی فعال است.'}</strong>
-            <p className="mt-1 text-xs leading-6 text-amber-900/70">
-                {!bot
-                    ? 'برای شروع، در صفحه «ربات‌ها» یک ربات با توکن ایتا اضافه و اتصال را تست کنید.'
-                    : 'تا وقتی حالت آزمایشی روشن است، پیام‌ها شبیه‌سازی می‌شوند و چیزی واقعاً ارسال نمی‌شود. بعد از تست اتصال، آن را خاموش کنید.'}
+        <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900">
+            <strong className="text-sm font-black">نیازمند اتصال سرویس — پیش‌نمایش آزمایشی ایتا</strong>
+            <p className="mt-1 text-xs leading-6 text-amber-900/75">
+                در محیط پیش‌نمایش، هیچ پیامی به‌صورت واقعی به کانال یا مخاطبان ایتا ارسال نمی‌شود و اتصال نیازمند تنظیم توکن واقعی در سرور است.
             </p>
             <Link href="/admin/eitaa/bots" className="mt-3 inline-block rounded-xl bg-amber-900 px-4 py-2 text-xs font-black text-white hover:bg-amber-800">مدیریت ربات‌ها</Link>
-        </section>}
+        </section>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {cards.map(([label, value, tone]) => <div key={label} className="rounded-2xl border border-white/80 bg-white/80 p-4 shadow-soft">
@@ -120,7 +119,7 @@ export default function EitaaDashboard() {
 
         <section className="flex flex-wrap gap-3">
             <Link href="/admin/eitaa/settings" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-black text-navy shadow-soft ring-1 ring-navy/5"><Settings className="size-4 text-brand-600" /> تنظیمات ماژول</Link>
-            <Link href="/admin/eitaa/ai" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-black text-navy shadow-soft ring-1 ring-navy/5"><Sparkles className="size-4 text-brand-600" /> پیش‌نویس با هوش مصنوعی</Link>
+            <Link href="/admin/eitaa/ai" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-black text-navy shadow-soft ring-1 ring-navy/5"><DesignSystemSwatchIcon className="size-4 text-[var(--site-primary-ink)]" /> پیش‌نویس با هوش مصنوعی</Link>
             <Link href="/admin/eitaa/notifications" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-black text-navy shadow-soft ring-1 ring-navy/5"><ListChecks className="size-4 text-brand-600" /> اعلان‌ها</Link>
         </section>
     </div>;
