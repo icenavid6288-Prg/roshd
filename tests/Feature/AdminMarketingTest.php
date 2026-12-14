@@ -173,6 +173,7 @@ class AdminMarketingTest extends TestCase
             'name' => 'والد نمونه',
             'phone' => '09120000000',
             'need' => 'کشف استعداد',
+            'consent' => true,
         ])->assertSessionHas('success');
 
         $campaign = MarketingCampaign::firstOrFail();
