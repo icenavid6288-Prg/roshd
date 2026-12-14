@@ -30,5 +30,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+    <env name="ROSHD_DEMO_MODE" value="false"/>
+    <env name="ROSHD_PRIVACY_DRAFT" value="false"/>
     </php>
 </phpunit>
